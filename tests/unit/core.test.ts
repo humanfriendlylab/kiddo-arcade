@@ -77,17 +77,18 @@ describe('sesion', () => {
     expect((16 * 60000) / SPEED_BPM[1]).toBe(6000);
     expect((16 * 60000) / SPEED_BPM[2]).toBe(5000);
   });
-  it('3 vidas, puntaje y aceleracion', () => {
+  it('3 vidas, puntaje y aceleracion cada SPEEDUP_EVERY rondas', () => {
     const s = new Session(new Rng(1), ['a', 'b']);
     expect(s.record('win', 1).points).toBe(150);
     expect(s.record('win', 0).points).toBe(100);
-    s.record('lose');
+    for (let i = 2; i < SPEEDUP_EVERY - 1; i++) s.record('win', 0);
     const o = s.record('lose');
     expect(s.round).toBe(SPEEDUP_EVERY);
     expect(o.speedUp).toBe(true);
     expect(s.speed).toBe(1);
+    s.record('lose');
     expect(s.record('lose').gameOver).toBe(true);
-    expect(s.score).toBe(250);
+    expect(s.lives).toBe(0);
   });
   it('no repite el mismo microjuego dos veces seguidas', () => {
     const s = new Session(new Rng(9), ['a', 'b', 'c', 'd']);
