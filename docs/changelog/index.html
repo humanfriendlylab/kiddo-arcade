@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KIDDO ARCADE · Changelog</title>
+<style>
+:root{--navy:#101D35;--blue:#045699;--orange:#FF7A0D;--cream:#F2EFE4;--yellow:#FFCD53;--green:#81D759;--red:#F15A43}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--navy);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:var(--cream);padding:28px 24px}header h1{margin:0;font-size:26px;letter-spacing:.04em}header p{margin:4px 0 0;opacity:.8}
+main{max-width:1100px;margin:0 auto;padding:24px}
+section{background:#fff;border:2px solid var(--navy);border-radius:6px;padding:20px 22px;margin-bottom:22px}
+h2{margin:0 0 4px;font-size:20px}h3{margin:20px 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
+.tag{display:inline-block;background:var(--orange);color:#fff;font-weight:700;border-radius:3px;padding:1px 8px;font-size:12px;margin-right:6px}
+.ok{color:#2b8a2b;font-weight:700}.warn{color:#b45309;font-weight:700}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.shots figure{margin:0}.shots img{width:100%;image-rendering:pixelated;border:1px solid var(--navy);display:block}
+figcaption{font-size:12px;margin-top:4px}
+img.wide{width:100%;image-rendering:pixelated;border:1px solid var(--navy)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--cream)}
+code{background:var(--cream);padding:1px 4px;border-radius:3px;font-size:13px}
+</style></head><body>
+<header><h1>KIDDO ARCADE · Changelog</h1><p>Capturas reales de cada build. Lo ejecutado se distingue de lo propuesto.</p></header>
+<main>
+
+<section>
+<h2><span class="tag">v0.1-core</span>Fase 1 · Núcleo jugable — martes 1/12</h2>
+<p>Primer ciclo jugable completo: encendido → HUB → consigna → <b>Vuelta Justa</b> (greybox) → resultado → aceleración → game over → reintento, con pausa al ocultar la pestaña. Arte procedural de prueba con la paleta real; el arte final llega en la Fase 2.</p>
+
+<h3>Capturas reales (iPhone 14 emulado, 390×844 @3)</h3>
+<div class="shots">
+<figure><img src="img/01_encendido.png"><figcaption>Encendido (tap habilita audio en iOS)</figcaption></figure>
+<figure><img src="img/02_hub.png"><figcaption>HUB greybox: pedido, vidas, puntos</figcaption></figure>
+<figure><img src="img/03_consigna.png"><figcaption>Consigna sobre el juego ya activo</figcaption></figure>
+<figure><img src="img/04_ventana_dorada.png"><figcaption>Ventana dorada: AHORA</figcaption></figure>
+<figure><img src="img/05_vuelta.png"><figcaption>Vuelta con espátula</figcaption></figure>
+<figure><img src="img/06_resultado_gana.png"><figcaption>Bien ahí +107 (bonus por cercanía)</figcaption></figure>
+<figure><img src="img/07_resultado_cruda.png"><figcaption>Tap temprano: cruda</figcaption></figure>
+<figure><img src="img/08_quemada.png"><figcaption>Sin tap: quemada</figcaption></figure>
+<figure><img src="img/09_pausa.png"><figcaption>Pausa. La fila te espera.</figcaption></figure>
+</div>
+
+<h3>Comparativa de resolución (misma escena, dibujada nativa en cada densidad)</h3>
+<img class="wide" src="../research/resolucion/comparativa_estatica.png" alt="144, 180, 216 y 270 de ancho">
+<p>Teléfono 360×800 @3 (1080×2400). Escalas enteras: 144→×7 · 180→×6 · 216→×5 · 270→×4. Video en movimiento: <code>docs/research/resolucion/comparativa_movimiento.mp4</code>.</p>
+<table>
+<tr><th>Ancho</th><th>Cuerpo de texto 5×7 en pantalla</th><th>Lectura</th><th>Costo de arte relativo</th></tr>
+<tr><td>144×256</td><td>49 px de dispositivo (≈16 px CSS)</td><td>Muy GBA, pero el escenario de 124 px deja poco lugar para detalle y para 3 objetos.</td><td>0,64×</td></tr>
+<tr><td><b>180×320</b></td><td>42 px (≈14 px CSS)</td><td>Texto cómodo, objetos grandes, escenario 160×240 = GBA girada.</td><td>1×</td></tr>
+<tr><td>216×384</td><td>35 px (≈12 px CSS)</td><td>Legible; HUD empieza a quedar chico.</td><td>1,44×</td></tr>
+<tr><td>270×480</td><td>28 px (≈9 px CSS)</td><td>HUD y texto chicos para leer de reojo; se lee como "pixel HD".</td><td>2,25×</td></tr>
+</table>
+<p><b>Propuesta:</b> 180×320. <span class="warn">Pendiente de tu confirmación en la aprobación de la Fase 2.</span></p>
+
+<h3>Pruebas ejecutadas</h3>
+<table>
+<tr><th>Suite</th><th>Resultado</th><th>Qué cubre</th></tr>
+<tr><td><code>npm test</code> (vitest)</td><td class="ok">19/19</td><td>RNG determinista, escala entera en 7 resoluciones de dispositivo, simetría de elipses, gestos (press/tap/swipe/hold), sesión (vidas, puntaje, aceleración, sin repetición), ventana de Vuelta Justa, cobertura de glifos del microcopy.</td></tr>
+<tr><td><code>npm run e2e</code> (Playwright)</td><td class="ok">20/20</td><td>Chromium (Pixel 7) y WebKit (iPhone 14): ganar en la ventana, cruda, quemada, game over y reintento, aceleración 140→160→192 BPM, pausa que congela el reloj, framebuffer solo con índices de paleta.</td></tr>
+<tr><td>Grilla pixel-perfect</td><td class="ok">6/6 DPR</td><td>DPR 1 · 1,5 · 2 · 2,625 · 2,75 · 3: cada píxel lógico es un bloque s×s de un solo color (más de 30.000 bloques por caso).</td></tr>
+<tr><td>Teléfono real</td><td class="warn">pendiente</td><td>Necesita que lo abras en tu teléfono (misma red Wi-Fi).</td></tr>
+<tr><td>Prueba con personas</td><td class="warn">pendiente</td><td>Protocolo en preparación; no se simulan resultados.</td></tr>
+</table>
+
+<h3>Decisiones de esta iteración</h3>
+<ul>
+<li>Motor propio TS + Canvas2D con framebuffer <b>indexado</b> (imposible el antialiasing o un color fuera de paleta).</li>
+<li>Paleta: colores de marca muestreados de los PNG oficiales y del PDF; cuantizados a RGB555 (GBA).</li>
+<li>Tiempo en beats: 16 beats a 140/160/192 BPM = 6,86 / 6,0 / 5,0 s (fichas: 7→6→5 s). Sube la velocidad cada 4 rondas (a validar con el video).</li>
+<li>Microcopy sin signo de apertura (guía de tono) — el PDF usa "¡Dala vuelta!". <span class="warn">Contradicción entre documentos</span>: se siguió la guía de tono.</li>
+<li>La acción de timing se registra al apoyar el dedo (press), no al soltar: menos latencia.</li>
+<li>Corrección: algunos entornos emulados reportan mal los píxeles del dispositivo; se valida contra CSS×DPR.</li>
+</ul>
+
+<h3>Archivos</h3>
+<p><code>src/engine/</code> (palette, fb, font, present, loop, input, rng, spr, types) · <code>src/shell/</code> (game, session, layout, hud, resdemo) · <code>src/games/vuelta-justa/</code> · <code>assets/src/palette.json</code> · <code>tests/</code> · <code>tools/capture-res.mjs</code>, <code>tools/capture-states.mjs</code> · <code>docs/ARCADE_ROM.md</code>, <code>docs/LICENCIAS.md</code></p>
+
+<h3>Pendiente para la Fase 2</h3>
+<ul><li>Apertura Kiddtendo, carga, título y menú.</li><li>Vuelta Justa con arte final, animación y audio.</li><li>Comparación de pipelines A/B/C y costo medido del primer microjuego.</li><li>Fuente grande para consignas.</li></ul>
+</section>
+</main></body></html>
