@@ -6,8 +6,8 @@ import type { Result, Speed } from '../engine/types';
 /** 16 beats a estos BPM = 6,86 s / 6,0 s / 5,0 s (fichas PDF: 7 -> 6 -> 5 s). */
 export const SPEED_BPM: Record<Speed, number> = { 0: 140, 1: 160, 2: 192 };
 export const START_LIVES = 3;
-/** Cada cuantas rondas sube la velocidad. A validar contra el video de referencia. */
-export const SPEEDUP_EVERY = 4;
+/** Cada cuantas rondas sube la velocidad (medido en WarioWare GBA: cada 3 microjuegos). */
+export const SPEEDUP_EVERY = 3;
 export const WIN_POINTS = 100;
 export const BONUS_POINTS = 50;
 
@@ -33,7 +33,21 @@ export class Session {
     return SPEED_BPM[this.speed];
   }
 
+  private peeked: string | null = null;
+
+  /** Proximo microjuego sin consumirlo (para mostrar la consigna en el intermedio). */
+  peekNext(): string {
+    if (this.peeked === null) this.peeked = this.draw();
+    return this.peeked;
+  }
+
   nextGame(): string {
+    const g = this.peekNext();
+    this.peeked = null;
+    return g;
+  }
+
+  private draw(): string {
     if (this.opts.game) return this.opts.game;
     if (this.bag.length === 0) {
       this.bag = [...this.ids];

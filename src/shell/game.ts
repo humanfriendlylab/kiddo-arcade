@@ -16,8 +16,12 @@ import { Session, type RoundOutcome } from './session';
 
 export type StateName = 'power' | 'hub' | 'play' | 'result' | 'speedup' | 'over' | 'pause';
 
-/** Duraciones en beats. Valores iniciales, a ajustar con el analisis de video. */
-export const BEATS = { hub: 4, instr: 3, afterResolve: 2, result: 3, speedup: 4 };
+/**
+ * Duraciones en beats. Referencia medida (docs/research/REFERENCIAS_VIDEO.md):
+ * la consigna aparece grande al final del intermedio (~1,2 beats antes del juego)
+ * y queda 1 beat superpuesta al juego ya activo.
+ */
+export const BEATS = { hub: 4, hubVerb: 1.25, instr: 1, afterResolve: 2, result: 3, speedup: 4 };
 
 export interface ShellOptions {
   seed: number;
@@ -250,6 +254,14 @@ export class Shell {
     r.ellipse(cx - 12, scr.y + 170 + bounce, 24, 24, C.ORANGE, C.BLUE);
     r.rect(cx - 6, scr.y + 178 + bounce, 4, 4, C.BLUE);
     r.rect(cx + 2, scr.y + 178 + bounce, 4, 4, C.BLUE);
+    // Consigna grande en el ultimo tramo del intermedio
+    if (!speedup && this.stateT >= (BEATS.hub - BEATS.hubVerb) * mpb) {
+      const verb = GAMES[this.session.peekNext()]?.meta.verb ?? '';
+      r.rect(scr.x, scr.y + 140, scr.w, 26, C.YELLOW);
+      r.frame(scr.x, scr.y + 140, scr.w, 26, C.INK);
+      r.text(verb, cx, scr.y + 150, C.INK, { align: 'center' });
+      return;
+    }
     if (speedup) {
       if (Math.floor(beat * 2) % 2 === 0) r.text(T.speedup, cx, scr.y + 230, C.YELLOW, { align: 'center', outline: C.RED });
     } else {
