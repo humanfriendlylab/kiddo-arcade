@@ -27,7 +27,7 @@ export const meta = {
   title: 'Vuelta Justa',
   verb: 'DALA VUELTA!',
   gesture: 'tap',
-  beats: 16,
+  beats: 8,
   timeoutResult: 'lose',
 } as const;
 

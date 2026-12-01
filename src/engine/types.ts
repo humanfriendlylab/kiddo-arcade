@@ -14,7 +14,7 @@ export interface MicrogameMeta {
   title: string; // nombre interno (p. ej. "Vuelta Justa")
   verb: string; // consigna visible (p. ej. "¡Dala vuelta!")
   gesture: GestureFamily;
-  beats: number; // duracion en beats (16 por defecto)
+  beats: number; // duracion de la accion en beats (8 = ritmo WarioWare)
   timeoutResult: Result; // que pasa si el reloj termina sin resolver
   assets?: string[];
 }

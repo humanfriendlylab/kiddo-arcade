@@ -3,7 +3,7 @@
 import type { Rng } from '../engine/rng';
 import type { Result, Speed } from '../engine/types';
 
-/** 16 beats a estos BPM = 6,86 s / 6,0 s / 5,0 s (fichas PDF: 7 -> 6 -> 5 s). */
+/** Microjuego de 8 beats (ritmo WarioWare, decision 1/12) = 3,43 / 3,0 / 2,5 s. */
 export const SPEED_BPM: Record<Speed, number> = { 0: 140, 1: 160, 2: 192 };
 export const START_LIVES = 3;
 /** Cada cuantas rondas sube la velocidad (medido en WarioWare GBA: cada 3 microjuegos). */

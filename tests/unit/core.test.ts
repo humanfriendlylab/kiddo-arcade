@@ -6,7 +6,7 @@ import { GestureRecognizer, type RawEvent } from '../../src/engine/input';
 import { supportedChars } from '../../src/engine/font';
 import { to555 } from '../../src/engine/palette';
 import { Session, SPEED_BPM, SPEEDUP_EVERY } from '../../src/shell/session';
-import { judge, makeWindow, WINDOW_MS, doneness } from '../../src/games/vuelta-justa/logic';
+import { judge, makeWindow, WINDOW_BEATS, doneness } from '../../src/games/vuelta-justa/logic';
 import { T } from '../../src/i18n/es';
 
 describe('rng', () => {
@@ -72,10 +72,10 @@ describe('gestos', () => {
 });
 
 describe('sesion', () => {
-  it('16 beats por velocidad = 6,86 / 6,0 / 5,0 s', () => {
-    expect((16 * 60000) / SPEED_BPM[0]).toBeCloseTo(6857, 0);
-    expect((16 * 60000) / SPEED_BPM[1]).toBe(6000);
-    expect((16 * 60000) / SPEED_BPM[2]).toBe(5000);
+  it('8 beats por velocidad = 3,43 / 3,0 / 2,5 s', () => {
+    expect((8 * 60000) / SPEED_BPM[0]).toBeCloseTo(3429, 0);
+    expect((8 * 60000) / SPEED_BPM[1]).toBe(3000);
+    expect((8 * 60000) / SPEED_BPM[2]).toBe(2500);
   });
   it('3 vidas, puntaje y aceleracion cada SPEEDUP_EVERY rondas', () => {
     const s = new Session(new Rng(1), ['a', 'b']);
@@ -103,13 +103,14 @@ describe('sesion', () => {
 
 describe('Vuelta Justa', () => {
   const mpb = 60000 / 140;
-  it('ventana segun ficha (1,4 / 1,0 / 0,8 s) y dentro del juego', () => {
+  it('ventana en beats, despues de la consigna y antes del final', () => {
     for (const sp of [0, 1, 2] as const) {
       for (let seed = 0; seed < 50; seed++) {
-        const w = makeWindow(new Rng(seed), sp, 60000 / SPEED_BPM[sp]);
-        expect(w.end - w.start).toBeCloseTo(WINDOW_MS[sp]);
-        expect(w.end).toBeLessThan((16 * 60000) / SPEED_BPM[sp]);
-        expect(w.start).toBeGreaterThan(3 * (60000 / SPEED_BPM[sp])); // despues de la consigna
+        const mpbS = 60000 / SPEED_BPM[sp];
+        const w = makeWindow(new Rng(seed), sp, mpbS);
+        expect(w.end - w.start).toBeCloseTo(WINDOW_BEATS[sp] * mpbS);
+        expect(w.end).toBeLessThan(8 * mpbS);
+        expect(w.start).toBeGreaterThan(2 * mpbS); // despues de la consigna (1 beat) + reaccion
       }
     }
   });

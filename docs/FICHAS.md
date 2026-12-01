@@ -1,0 +1,27 @@
+# Fichas de los 10 microjuegos
+
+Fuente: *KIDDO ARCADE Creative Pitch* (fichas M01–M13) adaptado al **ritmo WarioWare** (decisión del 1/12): cada juego dura **8 beats** = 3,43 s a 140 BPM, 3,0 s a 160 y 2,5 s a 192 (velocidades 0/1/2). Los parámetros del PDF estaban pensados para 7/6/5 s; acá están convertidos a beats y son **de prototipo, sin balance validado** (se ajustan con la prueba humana). La consigna sigue la guía de tono: mayúsculas, sin signo de apertura.
+
+Puntaje común: 100 por ganar + hasta 50 de bonus (`bonus01`). Escenario 160×240.
+
+| # | id | Juego | Consigna | Gesto | Éxito | Fracaso | Dificultad (vel. 0 / 1 / 2) | Assets finales (Fase 4) | Depende de |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `vuelta-justa` | Vuelta Justa (M03) | DALA VUELTA! | tap con timing (press) | Tap dentro de la ventana dorada. Bonus: cercanía al centro. | Tap temprano = cruda. Sin tap / tarde = quemada. | Ventana 2,5 / 2 / 1,75 beats; centro entre beats 4,25 y 5,75 | patty (crudo/dorado/quemado), plancha, espátula | `_shared/cook` |
+| 2 | `en-su-punto` | En su punto (M08) | SACALAS! | swipe ↑ | Swipe hacia arriba con las papas doradas (ventana). Bonus: centro. | Swipe temprano = claras/crudas. Sin swipe / tarde = quemadas. | Igual a Vuelta Justa | freidora, canasta, papas (3 estados), aceite | `_shared/cook` |
+| 3 | `corta-papas` | Cortá las papas (concepto M02 con papa) | CORTALAS! | tap repetido | Completar los cortes (la papa se convierte en bastones). Bonus: tiempo sobrante. | No completar al timeout. | 6 / 7 / 8 cortes | papa, bastones, cuchillo, tabla | — |
+| 4 | `dale-sabor` | Dale sabor (M11) | SAZONÁ! | arrastre horizontal | Las 3 zonas de papas llegan al mínimo de cobertura sin pasar el máximo. El salero emite **solo mientras se mueve**. Bonus: uniformidad. | Una zona saturada (pierde al instante) o cobertura incompleta al timeout. | Banda 40–90 % / 45–85 % / 50–80 % | papas en 3 conos, salero, partículas | — |
+| 5 | `hasta-ahi` | Hasta ahí (M07) | LLENÁ! | mantener y soltar | Soltar con el vaso entre el mínimo y el máximo de la banda. Bonus: cercanía al 85 %. | Soltar fuera de la banda, pasar el 100 % (rebalsa) o timeout. | Flujo 20 / 22 / 24 % por beat; banda 80–90 % / 81–89 % / 82–88 % | vaso, máscara de líquido, pico dispensador | (validar con Kiddo: ¿vaso o lata?) |
+| 6 | `envuelta` | Envuelta y lista (M04) | ENVOLVÉ! | swipe guiado | Cerrar las 3 solapas en orden: izquierda → (swipe derecha), derecha → (swipe izquierda), inferior → (swipe arriba). La solapa activa brilla. Bonus: tiempo sobrante. | Timeout con solapas abiertas. Un swipe en otra dirección no avanza (no pierde). | 3 solapas en todas las velocidades | papel (4 estados), burger, sello | burgers compartidas |
+| 7 | `al-palito` | Al palito (M13) | EMBOCÁ! | tap con timing | El aro de cebolla oscila de lado a lado arriba; tap = cae vertical; entra si queda alineado con el palillo de comandas dentro de la tolerancia. 2 intentos. Bonus: alineación del acierto. | Dos fallos o timeout. | Tolerancia 12 / 10 / 8 px; período de oscilación 2 / 1,75 / 1,5 beats | aro de cebolla, palillo con banderín, mostrador | — |
+| 8 | `sale-esa` | Sale esa (M10) | ELEGÍ! | tap de selección | Tocar la burger que pide el ticket (CHEESE, MELVIN o PARK), N pedidos seguidos. Los 3 lugares no cambian. Bonus: tiempo sobrante. | Una elección incorrecta o timeout. | 2 / 3 / 3 pedidos | 3 burgers, ticket | burgers compartidas |
+| 9 | `en-que-bolsa` | ¿En qué bolsa? (M09) | RECORDÁ! | tap único (memoria) | Se ven las 3 burgers, después las bolsas se cierran (nunca se mezclan) y se pide una: tocar la bolsa correcta. Bonus: velocidad de respuesta. | Primera elección incorrecta o timeout. | Revelado 2 / 1,75 / 1,5 beats (empieza al terminar la consigna) | bolsa Kiddo, 3 burgers | burgers compartidas |
+| 10 | `fachero` | Fachero (M12) | PONELE LOS LENTES! | arrastrar y soltar | Soltar los lentes dentro del área de encaje sobre los ojos de Kiddito. Soltar afuera permite reintentar. Bonus: precisión. | Timeout. | Tolerancia 12 / 10 / 8 px; en velocidad 2 Kiddito se balancea suave | Kiddito (cuerpo), lentes | Kiddito |
+
+## Notas de fidelidad a validar con Kiddo (no bloquean)
+- Hasta ahí: ¿sirven bebida en vaso desde máquina o solo latas?
+- Cortá las papas: ¿cortan las papas en el local?
+- Al palito: ¿usan palillo/pincho de comandas?
+- Envuelta y lista / ¿En qué bolsa?: color de papel por burger (naranja, rojo o azul a cuadros).
+
+## Fuera de estos 10 (backlog)
+Corte Express con tomate, Papita Karateca, Un bocado más, Acá no pasás, Lluvia de nuggets.

@@ -6,7 +6,7 @@ const VJ = 'game=vuelta-justa&skip';
 test('tap en la ventana dorada gana y suma 100-150', async ({ page }) => {
   await k.open(page, `seed=11&${VJ}&speed=0`);
   let s = await k.until(page, (s) => s.state === 'play');
-  expect(s.totalMs).toBeCloseTo(6857, 0);
+  expect(s.totalMs).toBeCloseTo(3429, 0);
   const c = s.debug!.windowCenter;
   await page.evaluate((c) => { const a = (window as any).__kiddo; while (a.state().t < c) a.step(1); }, c);
   await k.press(page, 80, 150);
@@ -21,7 +21,7 @@ test('tap en la ventana dorada gana y suma 100-150', async ({ page }) => {
 
 test('tap temprano = cruda, pierde una vida', async ({ page }) => {
   await k.open(page, `seed=12&${VJ}`);
-  await k.until(page, (s) => s.state === 'play' && s.t > 600);
+  await k.until(page, (s) => s.state === 'play' && s.t > 300);
   await k.press(page, 80, 150);
   await k.step(page, 2);
   const s = await k.state(page);
@@ -55,13 +55,13 @@ test('acelera cada 4 rondas: 140 -> 160 -> 192 BPM', async ({ page }) => {
   await k.until(page, (s) => s.state === 'speedup', 6000);
   expect((await k.state(page)).bpm).toBe(160);
   const s = await k.until(page, (s) => s.state === 'play');
-  expect(s.totalMs).toBe(6000);
+  expect(s.totalMs).toBe(3000);
   await k.until(page, (s) => s.bpm === 192, 8000);
 });
 
 test('ocultar la pestana pausa y congela el reloj; tocar retoma exacto', async ({ page }) => {
   await k.open(page, `seed=16&${VJ}`);
-  const before = await k.until(page, (s) => s.state === 'play' && s.t > 1000);
+  const before = await k.until(page, (s) => s.state === 'play' && s.t > 500);
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
     document.dispatchEvent(new Event('visibilitychange'));
