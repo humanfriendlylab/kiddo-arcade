@@ -1,0 +1,23 @@
+{
+  "name": "kiddo-arcade",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "npm run gen && tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "gen": "node tools/palette.mjs && node tools/sprites.mjs && node tools/font.mjs",
+    "validate": "node tools/validate.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65",
+    "pngjs": "^7.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

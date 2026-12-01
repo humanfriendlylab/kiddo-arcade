@@ -1,0 +1,71 @@
+{
+  "_doc": "Paleta maestra KIDDO ARCADE. 16 bancos x 16 colores (modelo GBA 4bpp). Los hex se cuantizan a RGB555 al cargar. En sprites el indice 0 de cada banco es transparente. Convencion fija en todos los bancos: 1 = tinta (contorno), 2 = crema, 3 = blanco. 'src' indica procedencia: muestreado de un archivo oficial o derivado (decision de arte).",
+  "banks": [
+    {
+      "name": "kiddo",
+      "use": "Shell, HUD, menus, marca",
+      "colors": [
+        { "hex": "#101D35", "name": "fondo/backdrop", "src": "PDF Creative Pitch (fill dominante)" },
+        { "hex": "#101D35", "name": "tinta", "src": "PDF Creative Pitch" },
+        { "hex": "#F2EFE4", "name": "crema", "src": "imagenes_kiddo/w.png" },
+        { "hex": "#FFFFFF", "name": "blanco", "src": "PDF Creative Pitch" },
+        { "hex": "#045699", "name": "azul kiddo", "src": "imagenes_kiddo/w.png + PDF" },
+        { "hex": "#2A7BC0", "name": "azul medio", "src": "derivado (azul kiddo -> celeste)" },
+        { "hex": "#50B0E0", "name": "celeste", "src": "imagenes_kiddo/681260171 (post Combo BigKid)" },
+        { "hex": "#A8D8F0", "name": "celeste claro", "src": "derivado" },
+        { "hex": "#FF7A0D", "name": "naranja kiddo", "src": "imagenes_kiddo/w.png + PDF" },
+        { "hex": "#C8550A", "name": "naranja sombra", "src": "derivado" },
+        { "hex": "#FFCD53", "name": "amarillo", "src": "PDF Creative Pitch" },
+        { "hex": "#FFE5A0", "name": "amarillo claro", "src": "PDF Creative Pitch" },
+        { "hex": "#F15A43", "name": "rojo", "src": "PDF Creative Pitch" },
+        { "hex": "#81D759", "name": "verde", "src": "PDF Creative Pitch" },
+        { "hex": "#526076", "name": "pizarra", "src": "PDF Creative Pitch" },
+        { "hex": "#CCD0CF", "name": "gris", "src": "PDF Creative Pitch" }
+      ]
+    },
+    {
+      "name": "carne-pan",
+      "use": "Patty (rampa crudo -> dorado -> quemado), panes, queso",
+      "colors": [
+        { "hex": "#000000", "name": "transparente" },
+        { "hex": "#101D35", "name": "tinta" },
+        { "hex": "#F2EFE4", "name": "crema" },
+        { "hex": "#FFFFFF", "name": "blanco" },
+        { "hex": "#F4A8A0", "name": "crudo luz", "src": "derivado" },
+        { "hex": "#DC7280", "name": "crudo", "src": "derivado" },
+        { "hex": "#A8485A", "name": "crudo sombra", "src": "derivado" },
+        { "hex": "#C87438", "name": "dorado luz", "src": "derivado" },
+        { "hex": "#8D4A32", "name": "dorado", "src": "PDF Creative Pitch" },
+        { "hex": "#763B23", "name": "dorado sombra", "src": "PDF Creative Pitch" },
+        { "hex": "#4A2A22", "name": "quemado", "src": "derivado" },
+        { "hex": "#2A1A1C", "name": "carbon", "src": "derivado" },
+        { "hex": "#FFD27A", "name": "pan luz", "src": "derivado" },
+        { "hex": "#F0A040", "name": "pan", "src": "derivado" },
+        { "hex": "#C06A20", "name": "pan sombra", "src": "derivado" },
+        { "hex": "#FFC21A", "name": "queso", "src": "derivado" }
+      ]
+    },
+    {
+      "name": "cocina",
+      "use": "Acero, plancha, aceite, humo, azulejos, madera",
+      "colors": [
+        { "hex": "#000000", "name": "transparente" },
+        { "hex": "#101D35", "name": "tinta" },
+        { "hex": "#F2EFE4", "name": "crema" },
+        { "hex": "#FFFFFF", "name": "blanco" },
+        { "hex": "#DCE2E6", "name": "acero luz", "src": "derivado" },
+        { "hex": "#A8B2BC", "name": "acero", "src": "derivado" },
+        { "hex": "#6E7884", "name": "acero sombra", "src": "derivado" },
+        { "hex": "#3A404A", "name": "plancha", "src": "derivado" },
+        { "hex": "#22262E", "name": "plancha oscura", "src": "derivado" },
+        { "hex": "#E8B030", "name": "aceite", "src": "derivado" },
+        { "hex": "#FFE07A", "name": "aceite luz", "src": "derivado" },
+        { "hex": "#C8CCD2", "name": "humo", "src": "derivado" },
+        { "hex": "#9CCAE8", "name": "azulejo", "src": "derivado del celeste kiddo" },
+        { "hex": "#6A9CC8", "name": "azulejo sombra", "src": "derivado" },
+        { "hex": "#D08A4A", "name": "madera", "src": "derivado" },
+        { "hex": "#9A5A2A", "name": "madera sombra", "src": "derivado" }
+      ]
+    }
+  ]
+}

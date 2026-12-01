@@ -1,0 +1,51 @@
+// Contrato de microjuego. Un microjuego NO conoce el shell: recibe un contexto,
+// procesa input en coordenadas del escenario, dibuja dentro del escenario y
+// reporta un unico resultado con ctx.resolve().
+import type { Renderer, Sprite } from './fb';
+import type { InputFrame } from './input';
+import type { Rng } from './rng';
+
+export type Result = 'win' | 'lose';
+export type Speed = 0 | 1 | 2;
+export type GestureFamily = 'tap' | 'tap-repeat' | 'hold-release' | 'swipe' | 'drag-drop' | 'drag-x';
+
+export interface MicrogameMeta {
+  id: string;
+  title: string; // nombre interno (p. ej. "Vuelta Justa")
+  verb: string; // consigna visible (p. ej. "¡Dala vuelta!")
+  gesture: GestureFamily;
+  beats: number; // duracion en beats (16 por defecto)
+  timeoutResult: Result; // que pasa si el reloj termina sin resolver
+  assets?: string[];
+}
+
+export interface MicrogameCtx {
+  readonly stage: { w: number; h: number };
+  readonly rng: Rng;
+  readonly speed: Speed;
+  readonly bpm: number;
+  readonly msPerBeat: number;
+  readonly totalMs: number;
+  /** ms transcurridos desde el inicio del microjuego (avanza solo en ticks). */
+  readonly t: number;
+  /** beat actual (float). */
+  readonly beat: number;
+  readonly result: Result | null;
+  /** Reporta el resultado. Solo la primera llamada cuenta. bonus01 en [0,1]. */
+  resolve(r: Result, bonus01?: number): void;
+  sfx(id: string): void;
+  sprite(id: string): Sprite | undefined;
+}
+
+export interface Microgame {
+  update(input: InputFrame): void;
+  render(r: Renderer): void;
+  dispose?(): void;
+  /** Datos de depuracion/telemetria (ventanas, estados) para tests y overlay. */
+  debug?(): Record<string, unknown>;
+}
+
+export interface MicrogameModule {
+  meta: MicrogameMeta;
+  create(ctx: MicrogameCtx): Microgame;
+}

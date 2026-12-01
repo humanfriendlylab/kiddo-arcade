@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+# Referencias pesadas / con copyright: no van al repo
+gameplay_warioware/*.mp4
+assets/out/
+docs/research/frames_raw/
+test-results/
+playwright-report/
+*.log
