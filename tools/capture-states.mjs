@@ -20,10 +20,10 @@ await until(() => window.__kiddo.state().state === 'play' && window.__kiddo.stat
 await until(() => { const s = window.__kiddo.state(); return s.t > s.debug.windowStart + 100; }); await shot('04_ventana_dorada');
 await K(() => window.__kiddo.press(80, 150)); await K(() => window.__kiddo.step(9)); await shot('05_vuelta');
 await until(() => window.__kiddo.state().state === 'result'); await K(() => window.__kiddo.step(20)); await shot('06_resultado_gana');
-await until(() => window.__kiddo.state().state === 'play' && window.__kiddo.state().t > 900);
+await until(() => window.__kiddo.state().state === 'play' && window.__kiddo.state().t > 450);
 await K(() => window.__kiddo.press(80, 150)); await until(() => window.__kiddo.state().state === 'result'); await K(() => window.__kiddo.step(20)); await shot('07_resultado_cruda');
 await until(() => window.__kiddo.state().state === 'play' && window.__kiddo.state().result !== null); await K(() => window.__kiddo.step(40)); await shot('08_quemada');
-await until(() => window.__kiddo.state().state === 'play' && window.__kiddo.state().t > 1500);
+await until(() => window.__kiddo.state().state === 'play' && window.__kiddo.state().t > 700);
 await K(() => window.__kiddo.pause()); await K(() => window.__kiddo.step(1)); await shot('09_pausa');
 await ctx.close(); await browser.close();
 console.log('ok', out);

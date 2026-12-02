@@ -1,6 +1,7 @@
 // Shell: maquina de estados de la partida. Todo el tiempo del shell se mide en
 // beats al BPM de la velocidad actual (como WarioWare: acelerar = subir el tempo).
-//   power -> hub -> play -> result -> (speedup) -> hub ... -> over -> hub
+//   power -> boot (Kiddtendo) -> loading -> title -> menu -> hub -> play -> result
+//   -> (speedup) -> hub ... -> over -> hub
 //   pause puede interrumpir hub / play / result / speedup y retoma exacto.
 import type { Renderer } from '../engine/fb';
 import { C } from '../engine/palette';
@@ -10,11 +11,15 @@ import { Rng } from '../engine/rng';
 import type { Microgame, MicrogameCtx, MicrogameModule, Result, Speed } from '../engine/types';
 import { GAMES, GAME_IDS } from '../games/registry';
 import { T } from '../i18n/es';
+import { BIG_FONT } from '../engine/font-big';
 import { dim, drawBorder, drawLives, drawTimer } from './hud';
 import { screenRect, stageRect, stageSize, type Rect } from './layout';
 import { Session, type RoundOutcome } from './session';
+import { BOOT, LOADING_MIN_MS, menuRects, renderBoot, renderHowto, renderLoading, renderMenu, renderPower, renderTitle, type MenuItem } from './screens';
+import { KIDDITO, KIDDITO_FRAME } from './kiddito';
 
-export type StateName = 'power' | 'hub' | 'play' | 'result' | 'speedup' | 'over' | 'pause';
+export type StateName = 'power' | 'boot' | 'loading' | 'title' | 'menu' | 'howto' | 'hub' | 'play' | 'result' | 'speedup' | 'over' | 'pause';
+const NO_PAUSE: StateName[] = ['power', 'boot', 'loading', 'title', 'menu', 'howto', 'over', 'pause'];
 
 /**
  * Duraciones en beats. Referencia medida (docs/research/REFERENCIAS_VIDEO.md):
@@ -68,6 +73,12 @@ export class Shell {
   log: { id: string; speed: Speed; result: Result; firstInputMs: number | null; resolvedAt: number | null; debug?: Record<string, unknown> }[] = [];
   onSfx: (id: string) => void = () => {};
   onPowerOn: () => void = () => {};
+  onSoundToggle: (on: boolean) => void = () => {};
+  soundOn = true;
+  /** Fade de paleta pedido por el shell (lo aplica main antes de presentar). */
+  fade: { level: number; color: number } | null = null;
+  private menuPressed = -1;
+  private chimed = false;
   private paused: { state: StateName; t: number } | null = null;
   private rng: Rng;
   private firstInputMs: number | null = null;
@@ -93,22 +104,58 @@ export class Shell {
   }
 
   pause(): void {
-    if (this.state === 'power' || this.state === 'over' || this.state === 'pause') return;
+    if (NO_PAUSE.includes(this.state)) return;
     this.paused = { state: this.state, t: this.stateT };
     this.go('pause');
   }
 
-  tick(raws: RawEvent[], stage: Rect): void {
+  tick(raws: RawEvent[], stage: Rect, scr: Rect = stage): void {
     const input = this.gestures.process(raws, STEP_MS);
     const pressed = input.events.some((e) => e.type === 'press');
+    const tap = input.events.find((e) => e.type === 'tap');
     const mpb = this.msPerBeat;
+    this.fade = null;
     switch (this.state) {
       case 'power':
         this.stateT += STEP_MS;
         if (pressed) {
           this.onPowerOn();
-          this.go('hub');
+          this.chimed = false;
+          this.go('boot');
         }
+        break;
+      case 'boot':
+        this.stateT += STEP_MS;
+        if (!this.chimed && this.stateT >= BOOT.chime) {
+          this.chimed = true;
+          this.onSfx('chime');
+        }
+        if (this.stateT > BOOT.hold) this.fade = { level: ((this.stateT - BOOT.hold) / (BOOT.fade - BOOT.hold)) * 16, color: C.CREAM };
+        if (this.stateT >= BOOT.fade) this.go('loading');
+        break;
+      case 'loading':
+        this.stateT += STEP_MS;
+        if (this.stateT >= LOADING_MIN_MS) this.go('title');
+        break;
+      case 'title':
+        this.stateT += STEP_MS;
+        if (tap) { this.onSfx('select'); this.go('menu'); }
+        break;
+      case 'menu': {
+        this.stateT += STEP_MS;
+        const hit = (x: number, y: number) => menuRects(scr).findIndex((b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h);
+        this.menuPressed = input.pointer.down ? hit(input.pointer.downX, input.pointer.downY) : -1;
+        if (tap) {
+          const i = hit(tap.x, tap.y);
+          if (i === 0) { this.onSfx('select'); this.session = this.newSession(); this.go('hub'); }
+          else if (i === 1) { this.onSfx('select'); this.go('howto'); }
+          else if (i === 2) { this.soundOn = !this.soundOn; this.onSoundToggle(this.soundOn); this.onSfx('select'); }
+        }
+        break;
+      }
+      case 'howto':
+        this.stateT += STEP_MS;
+        if (tap) this.go('menu');
         break;
       case 'pause':
         if (pressed && this.paused) {
@@ -203,7 +250,23 @@ export class Shell {
     const view = this.state === 'pause' ? this.paused!.state : this.state;
     switch (view) {
       case 'power':
-        this.renderPower(r, scr);
+        renderPower(r, scr, this.stateT, false);
+        break;
+      case 'boot':
+        if (this.stateT < 150) renderPower(r, scr, this.stateT, true);
+        else renderBoot(r, scr, this.stateT - 150);
+        break;
+      case 'loading':
+        renderLoading(r, scr, this.stateT);
+        break;
+      case 'title':
+        renderTitle(r, scr, this.stateT, 60000 / 140, true);
+        break;
+      case 'menu':
+        renderMenu(r, scr, this.stateT, this.menuItems(), this.menuPressed);
+        break;
+      case 'howto':
+        renderHowto(r, scr);
         break;
       case 'hub':
       case 'speedup':
@@ -227,17 +290,12 @@ export class Shell {
     }
   }
 
-  private renderPower(r: Renderer, scr: Rect): void {
-    const cx = scr.x + scr.w / 2, cy = scr.y + scr.h / 2;
-    // Interruptor ON/OFF (guino al poster KIDDOFF)
-    r.rect(cx - 18, cy - 40, 36, 52, C.CREAM);
-    r.frame(cx - 18, cy - 40, 36, 52, C.BLUE);
-    r.text('ON', cx, cy - 34, C.BLUE, { align: 'center' });
-    r.rect(cx - 8, cy - 22, 16, 22, C.SKY);
-    r.frame(cx - 8, cy - 22, 16, 22, C.INK);
-    r.rect(cx - 8, cy - 12, 16, 10, C.BLUE_MID);
-    r.text('OFF', cx, cy + 3, C.BLUE, { align: 'center' });
-    if (Math.floor(this.stateT / 500) % 2 === 0) r.text(T.power, cx, cy + 40, C.YELLOW, { align: 'center', outline: C.INK });
+  private menuItems(): MenuItem[] {
+    return [
+      { id: 'play', label: 'JUGAR' },
+      { id: 'howto', label: 'CÓMO SE JUEGA' },
+      { id: 'sound', label: `SONIDO: ${this.soundOn ? 'SÍ' : 'NO'}` },
+    ];
   }
 
   private renderHub(r: Renderer, scr: Rect, speedup: boolean, mpb: number): void {
@@ -250,22 +308,21 @@ export class Shell {
     r.text(`#${String(this.session.round + 1).padStart(2, '0')}`, cx, scr.y + 74 + bounce, C.YELLOW, { align: 'center', outline: C.INK });
     drawLives(r, cx - 9 - 3 + 3, scr.y + 110, this.session.lives);
     r.text(`${this.session.score} ${T.points}`, cx, scr.y + 130, C.WHITE, { align: 'center', outline: C.INK });
-    // placeholder de Kiddito marcando el pulso
-    r.ellipse(cx - 12, scr.y + 170 + bounce, 24, 24, C.ORANGE, C.BLUE);
-    r.rect(cx - 6, scr.y + 178 + bounce, 4, 4, C.BLUE);
-    r.rect(cx + 2, scr.y + 178 + bounce, 4, 4, C.BLUE);
+    // Kiddito reacciona al ultimo pedido y marca el pulso
+    const last = this.session.round === 0 ? null : this.outcome?.result;
+    const pose = speedup ? KIDDITO_FRAME.run1 + (Math.floor(beat * 2) % 2) : last === 'win' ? KIDDITO_FRAME.cheer : last === 'lose' ? KIDDITO_FRAME.sad : KIDDITO_FRAME.idle;
+    r.ellipse(cx - 18, scr.y + 212, 36, 7, C.INK);
+    r.spr(KIDDITO, cx, scr.y + 214 + bounce, { frame: pose });
     // Consigna grande en el ultimo tramo del intermedio
     if (!speedup && this.stateT >= (BEATS.hub - BEATS.hubVerb) * mpb) {
       const verb = GAMES[this.session.peekNext()]?.meta.verb ?? '';
-      r.rect(scr.x, scr.y + 140, scr.w, 26, C.YELLOW);
-      r.frame(scr.x, scr.y + 140, scr.w, 26, C.INK);
-      r.text(verb, cx, scr.y + 150, C.INK, { align: 'center' });
+      drawVerb(r, cx, scr.y + 150, verb, scr.w - 8);
       return;
     }
     if (speedup) {
-      if (Math.floor(beat * 2) % 2 === 0) r.text(T.speedup, cx, scr.y + 230, C.YELLOW, { align: 'center', outline: C.RED });
+      if (Math.floor(beat * 2) % 2 === 0) r.text(T.speedup, cx, scr.y + 236, C.YELLOW, { align: 'center', outline: C.RED, font: BIG_FONT });
     } else {
-      r.text(this.session.round === 0 ? T.start : T.ready, cx, scr.y + 230, C.CREAM, { align: 'center', outline: C.INK });
+      r.text(this.session.round === 0 ? T.start : T.ready, cx, scr.y + 236, C.CREAM, { align: 'center', outline: C.INK });
     }
   }
 
@@ -282,21 +339,13 @@ export class Shell {
     r.resetView();
     r.frame(stg.x - 1, stg.y - 1, stg.w + 2, stg.h + 2, C.CREAM);
     // Consigna superpuesta los primeros beats (al estilo WarioWare)
-    if (!showResult && p.ctx.t < BEATS.instr * p.ctx.msPerBeat) {
-      r.rect(stg.x, stg.y + 28, stg.w, 21, C.YELLOW);
-      r.frame(stg.x, stg.y + 28, stg.w, 21, C.INK);
-      r.text(p.mod.meta.verb, stg.x + stg.w / 2, stg.y + 35, C.INK, { align: 'center' });
-    }
+    if (!showResult && p.ctx.t < BEATS.instr * p.ctx.msPerBeat) drawVerb(r, stg.x + stg.w / 2, stg.y + 30, p.mod.meta.verb, stg.w - 4);
     // Temporizador inferior
     const bottom: Rect = { x: scr.x, y: stg.y + stg.h, w: scr.w, h: scr.y + scr.h - (stg.y + stg.h) };
     drawTimer(r, bottom, Math.min(p.ctx.t, p.ctx.totalMs), p.ctx.totalMs, p.ctx.msPerBeat, p.ctx.t >= p.ctx.totalMs);
-    if (showResult && this.outcome) {
-      const win = this.outcome.result === 'win';
-      const cy = stg.y + stg.h / 2;
-      r.rect(stg.x, cy - 14, stg.w, 28, win ? C.GREEN : C.RED);
-      r.frame(stg.x, cy - 14, stg.w, 28, C.INK);
-      r.text(win ? T.win : T.lose, stg.x + stg.w / 2, cy - 9, C.WHITE, { align: 'center', outline: C.INK });
-      if (win) r.text(`+${this.outcome.points}`, stg.x + stg.w / 2, cy + 2, C.INK, { align: 'center' });
+    if (showResult && this.outcome?.result === 'win') {
+      // El resultado ya se ve en el juego (fondo y sello); aca solo los puntos.
+      r.text(`+${this.outcome.points}`, stg.x + stg.w - 4, stg.y + 4, C.YELLOW, { align: 'right', outline: C.INK });
     }
     void mpb;
   }
@@ -307,4 +356,18 @@ export class Shell {
     r.text(`${this.session.score} ${T.points}`, cx, cy - 10, C.YELLOW, { align: 'center', outline: C.INK });
     if (this.stateT > 800) r.text(T.retry, cx, cy + 20, C.CREAM, { align: 'center', outline: C.INK });
   }
+}
+
+/** Consigna en la fuente grande con contorno (blanca sobre tinta, como WarioWare). Parte en 2 lineas si no entra. */
+function drawVerb(r: Renderer, cx: number, y: number, verb: string, maxW: number): void {
+  const opts = { align: 'center' as const, outline: C.INK, font: BIG_FONT };
+  if (r.measure(verb, BIG_FONT) <= maxW) {
+    r.text(verb, cx, y, C.WHITE, { ...opts, shadow: C.INK });
+    return;
+  }
+  const words = verb.split(' ');
+  let best = 1;
+  for (let i = 1; i < words.length; i++) if (r.measure(words.slice(0, i).join(' '), BIG_FONT) <= maxW) best = i;
+  r.text(words.slice(0, best).join(' '), cx, y - 8, C.WHITE, opts);
+  r.text(words.slice(best).join(' '), cx, y + 8, C.WHITE, opts);
 }

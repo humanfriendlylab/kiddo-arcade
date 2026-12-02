@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 dist/
 .DS_Store
 # Referencias pesadas / con copyright: no van al repo
@@ -8,3 +8,4 @@ docs/research/frames_raw/
 test-results/
 playwright-report/
 *.log
+.claude/worktrees/

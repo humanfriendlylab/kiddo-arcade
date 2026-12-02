@@ -13,6 +13,7 @@ import type { Result, Speed } from './engine/types';
 import { Shell } from './shell/game';
 import { minHeight, screenRect, stageRect } from './shell/layout';
 import { renderResDemo } from './shell/resdemo';
+import { renderSheet } from './shell/sheet';
 
 const q = new URLSearchParams(location.search);
 const test = q.has('test');
@@ -55,7 +56,7 @@ function tick(): void {
   const l = presenter.layout;
   fb.resize(l.fbW, l.fbH);
   const raws = pointer.drain();
-  if (shell) shell.tick(raws, rects().stg);
+  if (shell) { const { stg, scr } = rects(); shell.tick(raws, stg, scr); }
   else demoT += STEP_MS;
 }
 
@@ -63,13 +64,16 @@ function render(): void {
   const l = presenter.layout;
   fb.resize(l.fbW, l.fbH);
   r.resetView();
-  if (shell) shell.render(r);
+  if (q.has('sheet')) renderSheet(r);
+  else if (shell) shell.render(r);
   else renderResDemo(r, coreW, demoT);
   if (debug) {
     r.resetView();
     r.rect(0, 0, 64, 9, C.INK);
     r.text(`${loop.frameCpuMs.toFixed(1)}MS ${l.fbW}X${l.fbH} S${l.s}`, 1, 1, C.GREEN);
   }
+  if (shell?.fade) pal.fadeTo(shell.fade.level, shell.fade.color);
+  else pal.reset();
   presenter.present(fb, pal.lut);
 }
 
