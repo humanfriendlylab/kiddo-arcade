@@ -10,12 +10,12 @@ import { STEP_MS } from '../engine/loop';
 import { Rng } from '../engine/rng';
 import type { Microgame, MicrogameCtx, MicrogameModule, Result, Speed } from '../engine/types';
 import { GAMES, GAME_IDS } from '../games/registry';
-import { T } from '../i18n/es';
-import { BIG_FONT } from '../engine/font-big';
-import { dim, drawBorder, drawLives, drawTimer } from './hud';
+import { dim, drawTimer } from './hud';
+import { display } from '../assets/fonts';
+import { cartel, checkerBg, circlePoly, stageFrame, topBar } from './ui';
 import { screenRect, stageRect, stageSize, type Rect } from './layout';
 import { Session, type RoundOutcome } from './session';
-import { BOOT, LOADING_MIN_MS, Q, menuRects, renderBoot, renderHowto, renderLoading, renderMenu, renderPower, renderTitle, type MenuItem } from './screens';
+import { BOOT, Q, menuRects, renderBoot, renderHowto, renderLoading, renderMenu, renderPower, renderTitle, type MenuItem } from './screens';
 import { gfx } from '../assets/gfx';
 
 export type StateName = 'power' | 'boot' | 'loading' | 'title' | 'menu' | 'howto' | 'hub' | 'play' | 'result' | 'speedup' | 'over' | 'pause';
@@ -84,6 +84,10 @@ export class Shell {
   /** Posicion musical en beats: avanza solo cuando el juego avanza (sync musica/juego). */
   musicBeat = 0;
   musicOn = false;
+  /** progreso de carga de recursos (0..1); la pantalla de carga espera esto, no un tiempo fijo */
+  loadProgress = 0;
+  /** reloj de animacion del shell (no avanza en pausa) */
+  clock = 0;
   private menuPressed = -1;
   private chimed = false;
   private paused: { state: StateName; t: number } | null = null;
@@ -123,6 +127,7 @@ export class Shell {
     const tap = input.events.find((e) => e.type === 'tap');
     const mpb = this.msPerBeat;
     this.fade = null;
+    if (this.state !== 'pause') this.clock += STEP_MS;
     const MUSIC: StateName[] = ['title', 'menu', 'howto', 'hub', 'play', 'result', 'speedup'];
     this.musicOn = MUSIC.includes(this.state);
     if (this.musicOn) this.musicBeat += STEP_MS / (['title', 'menu', 'howto'].includes(this.state) ? 60000 / 140 : mpb);
@@ -142,11 +147,11 @@ export class Shell {
           this.onSfx('chime');
         }
         if (this.stateT > BOOT.hold) this.fade = { level: ((this.stateT - BOOT.hold) / (BOOT.fade - BOOT.hold)) * 16, color: C.CREAM };
-        if (this.stateT >= BOOT.fade) this.go('loading');
+        if (this.stateT >= BOOT.fade) this.go(this.loadProgress >= 1 ? 'title' : 'loading');
         break;
       case 'loading':
         this.stateT += STEP_MS;
-        if (this.stateT >= LOADING_MIN_MS) this.go('title');
+        if (this.loadProgress >= 1) this.go('title');
         break;
       case 'title':
         this.stateT += STEP_MS;
@@ -260,7 +265,8 @@ export class Shell {
     const stg = stageRect(scr, this.opts.coreW);
     const mpb = this.msPerBeat;
     r.resetView();
-    drawBorder(r, fbW, fbH, 0);
+    // fuera de la pantalla 9:16 (telefonos mas largos o anchos): el mismo fondo de marca
+    checkerBg(r, 0, 0, fbW, fbH, this.clock);
     r.rect(scr.x, scr.y, scr.w, scr.h, C.INK);
 
     const view = this.state === 'pause' ? this.paused!.state : this.state;
@@ -273,7 +279,7 @@ export class Shell {
         else renderBoot(r, scr, this.stateT - 150);
         break;
       case 'loading':
-        renderLoading(r, scr, this.stateT);
+        renderLoading(r, scr, this.stateT, this.loadProgress);
         break;
       case 'title':
         renderTitle(r, scr, this.stateT, 60000 / 140, true);
@@ -290,7 +296,7 @@ export class Shell {
         break;
       case 'play':
       case 'result':
-        this.renderPlay(r, scr, stg, mpb, view === 'result');
+        this.renderPlay(r, scr, stg, view === 'result');
         break;
       case 'over':
         this.renderOver(r, scr);
@@ -299,18 +305,18 @@ export class Shell {
     if (this.state === 'pause') {
       r.resetView();
       dim(r, scr, 10);
-      const cy = scr.y + Math.floor(scr.h / 2);
-      r.text(T.pause, scr.x + scr.w / 2, cy - 16, C.WHITE, { align: 'center', outline: C.INK });
-      r.text(T.pauseSub, scr.x + scr.w / 2, cy - 4, C.CREAM, { align: 'center', outline: C.INK });
-      r.text(T.resume, scr.x + scr.w / 2, cy + 16, C.YELLOW, { align: 'center', outline: C.INK });
+      const cx = scr.x + scr.w / 2, cy = scr.y + Math.floor(scr.h / 2);
+      r.text('Pausa.', cx, cy - 34, C.WHITE, { align: 'center', font: display.at(24), outline: C.INK });
+      r.text('La fila te espera.', cx, cy - 4, C.CREAM, { align: 'center', font: display.at(16), outline: C.INK });
+      r.text('Tocá para seguir', cx, cy + 26, C.YELLOW, { align: 'center', font: display.at(16), outline: C.INK });
     }
   }
 
   private menuItems(): MenuItem[] {
     return [
-      { id: 'play', label: 'JUGAR' },
-      { id: 'howto', label: 'CÓMO SE JUEGA' },
-      { id: 'sound', label: `SONIDO: ${this.soundOn ? 'SÍ' : 'NO'}` },
+      { id: 'play', label: 'Jugar' },
+      { id: 'howto', label: 'Cómo se juega' },
+      { id: 'sound', label: `Sonido: ${this.soundOn ? 'sí' : 'no'}` },
     ];
   }
 
@@ -318,73 +324,66 @@ export class Shell {
     const cx = scr.x + scr.w / 2;
     const beat = this.stateT / mpb;
     const bounce = beat % 1 < 0.2 ? -2 : 0;
-    r.rect(scr.x, scr.y, scr.w, scr.h, C.BLUE);
-    r.dither(scr.x, scr.y, scr.w, scr.h, C.BLUE_MID, 4);
-    r.text(T.order, cx, scr.y + 60, C.CREAM, { align: 'center', outline: C.INK });
-    r.text(`#${String(this.session.round + 1).padStart(2, '0')}`, cx, scr.y + 74 + bounce, C.YELLOW, { align: 'center', outline: C.INK });
-    drawLives(r, cx - 9 - 3 + 3, scr.y + 110, this.session.lives);
-    r.text(`${this.session.score} ${T.points}`, cx, scr.y + 130, C.WHITE, { align: 'center', outline: C.INK });
-    // Kiddito reacciona al ultimo pedido y marca el pulso
+    checkerBg(r, scr.x, scr.y, scr.w, scr.h, this.clock);
+    // tarjeta del pedido
+    r.rect(scr.x + 16, scr.y + 22, scr.w - 32, 56, C.CREAM);
+    r.frame(scr.x + 16, scr.y + 22, scr.w - 32, 56, C.INK);
+    r.text(`Pedido ${this.session.round + 1}`, cx, scr.y + 30 + bounce, C.ORANGE, { align: 'center', font: display.at(24), outline: C.INK });
+    const h = gfx.get('ui/corazon');
+    for (let i = 0; i < 3; i++) r.img(h, cx - 10 + i * 10, scr.y + 64, { frame: i < this.session.lives ? 0 : 1 });
+    r.text(String(this.session.score), scr.x + scr.w - 22, scr.y + 61, C.INK, { align: 'right' });
+    // Quillito reacciona al ultimo pedido y marca el pulso
     const last = this.session.round === 0 ? null : this.outcome?.result;
     const alt = Math.floor(beat * 2) % 2;
     const pose = speedup ? (alt ? Q.festeja2 : Q.festeja1) : last === 'win' ? (alt ? Q.festeja2 : Q.festeja1) : last === 'lose' ? (alt ? Q.triste2 : Q.triste1) : alt ? Q.quieto2 : Q.quieto1;
-    r.ellipse(cx - 18, scr.y + 212, 36, 7, C.INK);
-    r.img(gfx.get('characters/quillito'), cx, scr.y + 214 + bounce, { frame: pose });
+    r.ellipse(cx - 24, scr.y + 262, 48, 9, C.ORANGE_DARK);
+    r.img(gfx.get('characters/quillito'), cx, scr.y + 265 + bounce, { frame: pose });
     // Consigna grande en el ultimo tramo del intermedio
-    if (!speedup && this.stateT >= (BEATS.hub - BEATS.hubVerb) * mpb) {
+    const verbAt = (BEATS.hub - BEATS.hubVerb) * mpb;
+    if (!speedup && this.stateT >= verbAt) {
       const verb = GAMES[this.session.peekNext()]?.meta.verb ?? '';
-      drawVerb(r, cx, scr.y + 150, verb, scr.w - 8);
+      cartel(r, cx, scr.y + 128, verb, this.stateT - verbAt, mpb);
       return;
     }
-    if (speedup) {
-      if (Math.floor(beat * 2) % 2 === 0) r.text(T.speedup, cx, scr.y + 236, C.YELLOW, { align: 'center', outline: C.RED, font: BIG_FONT });
-    } else {
-      r.text(this.session.round === 0 ? T.start : T.ready, cx, scr.y + 236, C.CREAM, { align: 'center', outline: C.INK });
-    }
+    if (speedup) cartel(r, cx, scr.y + 128, 'Hora pico!', this.stateT, mpb);
+    else r.text(this.session.round === 0 ? 'Dale, arrancamos.' : 'Atento...', cx, scr.y + 120, C.WHITE, { align: 'center', font: display.at(20), outline: C.INK });
   }
 
-  private renderPlay(r: Renderer, scr: Rect, stg: Rect, mpb: number, showResult: boolean): void {
+  private renderPlay(r: Renderer, scr: Rect, stg: Rect, showResult: boolean): void {
     const p = this.play;
     if (!p) return;
-    // HUD superior
+    const lost = showResult && this.outcome?.result === 'lose';
     r.resetView();
-    drawLives(r, scr.x + 8, scr.y + 14, this.session.lives + (showResult && this.outcome?.result === 'lose' ? 1 : 0));
-    r.text(`${T.order} #${String(this.session.round + (showResult ? 0 : 1)).padStart(2, '0')}`, scr.x + scr.w - 8, scr.y + 11, C.CREAM, { align: 'right' });
-    // Escenario del microjuego
+    checkerBg(r, scr.x, scr.y, scr.w, scr.h, this.clock);
+    topBar(r, scr, this.session.lives, this.session.round + (showResult ? 0 : 1), lost, this.clock);
+    // Escenario del microjuego; entra con un iris desde el centro (~0,25 s, medido en WarioWare)
+    const IRIS = 250;
+    const iris = !showResult && p.ctx.t < IRIS;
     r.setView(stg.x, stg.y, stg.w, stg.h);
+    if (iris) r.pushMask({ poly: circlePoly(stg.w / 2, stg.h / 2, 8 + (Math.hypot(stg.w, stg.h) / 2) * (p.ctx.t / IRIS)) });
     p.game.render(r);
+    if (iris) r.popMask();
     r.resetView();
-    r.frame(stg.x - 1, stg.y - 1, stg.w + 2, stg.h + 2, C.CREAM);
-    // Consigna superpuesta los primeros beats (al estilo WarioWare)
-    if (!showResult && p.ctx.t < BEATS.instr * p.ctx.msPerBeat) drawVerb(r, stg.x + stg.w / 2, stg.y + 30, p.mod.meta.verb, stg.w - 4);
+    stageFrame(r, stg);
+    // Consigna: sigue el cartel del intermedio durante el primer beat y se va de golpe
+    if (!showResult && p.ctx.t < BEATS.instr * p.ctx.msPerBeat) cartel(r, stg.x + stg.w / 2, stg.y + 40, p.mod.meta.verb, 1000 + p.ctx.t, p.ctx.msPerBeat);
     // Temporizador inferior
-    const bottom: Rect = { x: scr.x, y: stg.y + stg.h, w: scr.w, h: scr.y + scr.h - (stg.y + stg.h) };
+    const bottom: Rect = { x: scr.x, y: stg.y + stg.h + 5, w: scr.w, h: scr.y + scr.h - (stg.y + stg.h + 5) };
     drawTimer(r, bottom, Math.min(p.ctx.t, p.ctx.totalMs), p.ctx.totalMs, p.ctx.msPerBeat, p.ctx.t >= p.ctx.totalMs);
     if (showResult && this.outcome?.result === 'win') {
-      // El resultado ya se ve en el juego (fondo y sello); aca solo los puntos.
-      r.text(`+${this.outcome.points}`, stg.x + stg.w - 4, stg.y + 4, C.YELLOW, { align: 'right', outline: C.INK });
+      r.text(`+${this.outcome.points}`, stg.x + stg.w - 6, stg.y + 6, C.YELLOW, { align: 'right', font: display.at(16), outline: C.INK });
     }
-    void mpb;
   }
 
   private renderOver(r: Renderer, scr: Rect): void {
-    const cx = scr.x + scr.w / 2, cy = scr.y + scr.h / 2;
-    r.text(T.over, cx, cy - 30, C.WHITE, { align: 'center', outline: C.RED });
-    r.text(`${this.session.score} ${T.points}`, cx, cy - 10, C.YELLOW, { align: 'center', outline: C.INK });
-    if (this.stateT > 800) r.text(T.retry, cx, cy + 20, C.CREAM, { align: 'center', outline: C.INK });
+    const cx = scr.x + scr.w / 2;
+    checkerBg(r, scr.x, scr.y, scr.w, scr.h, this.clock);
+    r.rect(scr.x + 16, scr.y + 40, scr.w - 32, 96, C.CREAM);
+    r.frame(scr.x + 16, scr.y + 40, scr.w - 32, 96, C.INK);
+    r.text('Uh. Otra vuelta?', cx, scr.y + 52, C.ORANGE, { align: 'center', font: display.at(20), outline: C.INK });
+    r.text(`${this.session.score} puntos`, cx, scr.y + 84, C.INK, { align: 'center', font: display.at(20) });
+    r.text('SOLO EN KIDDO.', cx, scr.y + 116, C.BLUE, { align: 'center' });
+    r.img(gfx.get('characters/quillito'), cx, scr.y + 265, { frame: Math.floor(this.stateT / 428) % 2 ? Q.triste2 : Q.triste1 });
+    if (this.stateT > 800 && Math.floor(this.stateT / 450) % 2 === 0) r.text('Tocá para reintentar', cx, scr.y + 280, C.WHITE, { align: 'center', font: display.at(16), outline: C.INK });
   }
-}
-
-/** Consigna en la fuente grande con contorno (blanca sobre tinta, como WarioWare). Parte en 2 lineas si no entra. */
-function drawVerb(r: Renderer, cx: number, y: number, verb: string, maxW: number): void {
-  const opts = { align: 'center' as const, outline: C.INK, font: BIG_FONT };
-  if (r.measure(verb, BIG_FONT) <= maxW) {
-    r.text(verb, cx, y, C.WHITE, { ...opts, shadow: C.INK });
-    return;
-  }
-  const words = verb.split(' ');
-  let best = 1;
-  for (let i = 1; i < words.length; i++) if (r.measure(words.slice(0, i).join(' '), BIG_FONT) <= maxW) best = i;
-  r.text(words.slice(0, best).join(' '), cx, y - 8, C.WHITE, opts);
-  r.text(words.slice(best).join(' '), cx, y + 8, C.WHITE, opts);
 }

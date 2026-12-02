@@ -40,7 +40,55 @@ main{padding:16px 24px}h2{margin:28px 0 8px;border-bottom:3px solid #FF7A0D;padd
 <td><b>ui/campana</b><br><code>assets/graphics/ui/campana.png</code><br><span class="st prov">provisional</span></td>
 <td>Campana de mostrador al final del riel del temporizador.</td>
 <td>cuadro 20x16<br>2 cuadros: quieta, suena<br>pivote 10,15</td>
-<td>PNG RGBA, sin perfil de color · 40x16 px exactos · 2 cuadros de 20x16 en tira horizontal, sin margen · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr></table>
+<td>PNG RGBA, sin perfil de color · 40x16 px exactos · 2 cuadros de 20x16 en tira horizontal, sin margen · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="backgrounds/damero">
+<td class="pv"><img src="../../../assets/graphics/backgrounds/damero.png" style="width:64px"><br><a href="../guides/backgrounds/damero.guia.png">guía 4x</a> · <a href="../templates/backgrounds/damero.png">plantilla</a></td>
+<td><b>backgrounds/damero</b><br><code>assets/graphics/backgrounds/damero.png</code><br><span class="st prov">provisional</span></td>
+<td>Fondo a cuadros de marca (papel Kiddo) que rodea la pantalla y el escenario. Se repite en mosaico y se desplaza en diagonal: tiene que empalmar por los 4 lados.</td>
+<td>cuadro 16x16<br>1 cuadro<br>pivote 0,0</td>
+<td>PNG RGBA, sin perfil de color · 16x16 px exactos · totalmente opaco</td></tr>
+<tr id="ui/marco-escenario">
+<td class="pv"><img src="../../../assets/graphics/ui/marco-escenario.png" style="width:64px"><br><a href="../guides/ui/marco-escenario.guia.png">guía 4x</a> · <a href="../templates/ui/marco-escenario.png">plantilla</a></td>
+<td><b>ui/marco-escenario</b><br><code>assets/graphics/ui/marco-escenario.png</code><br><span class="st prov">provisional</span></td>
+<td>Marco blanco redondeado del escenario del microjuego (9-slice: esquinas de 5 px fijas, bordes repetidos; el centro queda transparente).</td>
+<td>cuadro 16x16<br>1 cuadro<br>pivote 0,0<br>9-slice 5/5/5/5</td>
+<td>PNG RGBA, sin perfil de color · 16x16 px exactos · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="ui/boton">
+<td class="pv"><img src="../../../assets/graphics/ui/boton.png" style="width:288px"><br><a href="../guides/ui/boton.guia.png">guía 4x</a> · <a href="../templates/ui/boton.png">plantilla</a></td>
+<td><b>ui/boton</b><br><code>assets/graphics/ui/boton.png</code><br><span class="st prov">provisional</span></td>
+<td>Botón secundario del menú (9-slice). El texto lo pone el juego con la fuente de titulares. presionado = el botón hundido (sin sombra).</td>
+<td>cuadro 24x24<br>3 cuadros: normal, presionado, apagado<br>pivote 0,0<br>9-slice 7/7/9/7</td>
+<td>PNG RGBA, sin perfil de color · 72x24 px exactos · 3 cuadros de 24x24 en tira horizontal, sin margen · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="ui/boton-principal">
+<td class="pv"><img src="../../../assets/graphics/ui/boton-principal.png" style="width:288px"><br><a href="../guides/ui/boton-principal.guia.png">guía 4x</a> · <a href="../templates/ui/boton-principal.png">plantilla</a></td>
+<td><b>ui/boton-principal</b><br><code>assets/graphics/ui/boton-principal.png</code><br><span class="st prov">provisional</span></td>
+<td>Botón principal (JUGAR), misma estructura que ui/boton.</td>
+<td>cuadro 24x24<br>3 cuadros: normal, presionado, apagado<br>pivote 0,0<br>9-slice 7/7/9/7</td>
+<td>PNG RGBA, sin perfil de color · 72x24 px exactos · 3 cuadros de 24x24 en tira horizontal, sin margen · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="ui/cartel">
+<td class="pv"><img src="../../../assets/graphics/ui/cartel.png" style="width:520px"><br><a href="../guides/ui/cartel.guia.png">guía 4x</a> · <a href="../templates/ui/cartel.png">plantilla</a></td>
+<td><b>ui/cartel</b><br><code>assets/graphics/ui/cartel.png</code><br><span class="st prov">provisional</span></td>
+<td>Estallido detrás de la consigna (DALA VUELTA!, LLENÁ!...). El texto lo pone el juego centrado; dejá el centro liso (unos 140x30 px) para que se lea.</td>
+<td>cuadro 168x72<br>1 cuadro<br>pivote 84,36</td>
+<td>PNG RGBA, sin perfil de color · 168x72 px exactos · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="brand/kiddo-sello-mini">
+<td class="pv"><img src="../../../assets/graphics/brand/kiddo-sello-mini.png" style="width:112px"><br><a href="../guides/brand/kiddo-sello-mini.guia.png">guía 4x</a> · <a href="../templates/brand/kiddo-sello-mini.png">plantilla</a></td>
+<td><b>brand/kiddo-sello-mini</b><br><code>assets/graphics/brand/kiddo-sello-mini.png</code><br><span class="st prov">provisional</span></td>
+<td>Sello Kiddo chico para la barra superior durante el juego.</td>
+<td>cuadro 28x28<br>1 cuadro<br>pivote 14,14</td>
+<td>PNG RGBA, sin perfil de color · 28x28 px exactos · alfa duro (cada pixel 100 % opaco o 100 % transparente)<br><span class="warn">616 px fuera de la paleta de referencia (aviso)</span></td></tr>
+<tr id="ui/riel">
+<td class="pv"><img src="../../../assets/graphics/ui/riel.png" style="width:32px"><br><a href="../guides/ui/riel.guia.png">guía 4x</a> · <a href="../templates/ui/riel.png">plantilla</a></td>
+<td><b>ui/riel</b><br><code>assets/graphics/ui/riel.png</code><br><span class="st prov">provisional</span></td>
+<td>Riel del temporizador por donde corre Quillito (se repite en horizontal).</td>
+<td>cuadro 8x8<br>1 cuadro<br>pivote 0,0</td>
+<td>PNG RGBA, sin perfil de color · 8x8 px exactos · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="ui/carga-burger">
+<td class="pv"><img src="../../../assets/graphics/ui/carga-burger.png" style="width:520px"><br><a href="../guides/ui/carga-burger.guia.png">guía 4x</a> · <a href="../templates/ui/carga-burger.png">plantilla</a></td>
+<td><b>ui/carga-burger</b><br><code>assets/graphics/ui/carga-burger.png</code><br><span class="st prov">provisional</span></td>
+<td>Pantalla de carga: Quillito arma una burger, una capa por cada parte cargada.</td>
+<td>cuadro 56x48<br>6 cuadros: plato, pan-abajo, carne, queso, lechuga, pan-arriba<br>pivote 28,47</td>
+<td>PNG RGBA, sin perfil de color · 336x48 px exactos · 6 cuadros de 56x48 en tira horizontal, sin margen · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr></table>
 <h2>vuelta-justa</h2><img class="ctx" src="../previews/contexto/vuelta-justa.png"><table><tr id="vuelta-justa/fondo">
 <td class="pv"><img src="../../../assets/graphics/games/vuelta-justa/fondo.png" style="width:520px"><br><a href="../guides/games/vuelta-justa/fondo.guia.png">guía 4x</a> · <a href="../templates/games/vuelta-justa/fondo.png">plantilla</a></td>
 <td><b>vuelta-justa/fondo</b><br><code>assets/graphics/games/vuelta-justa/fondo.png</code><br><span class="st prov">provisional</span></td>

@@ -42,3 +42,68 @@ registerPlaceholder('ui/campana', (r, f) => {
   r.rect(9 + s, 0, 2, 3, C.INK);
   if (f) { r.rect(0, 2, 1, 4, C.WHITE); r.rect(19, 2, 1, 4, C.WHITE); }
 });
+
+// ---------------------------------------------------------------- interfaz
+registerPlaceholder('backgrounds/damero', (r) => {
+  for (let y = 0; y < 16; y += 8) for (let x = 0; x < 16; x += 8) r.rect(x, y, 8, 8, ((x + y) / 8) % 2 ? C.CREAM : C.ORANGE);
+});
+
+/** Rectangulo redondeado relleno (radio en px). */
+function round(r: Parameters<Parameters<typeof registerPlaceholder>[1]>[0], x: number, y: number, w: number, h: number, rad: number, c: number): void {
+  for (let j = 0; j < h; j++) {
+    const dy = j < rad ? rad - j - 0.5 : j >= h - rad ? j - (h - rad) + 0.5 : 0;
+    const cut = dy > 0 ? Math.round(rad - Math.sqrt(Math.max(0, rad * rad - dy * dy))) : 0;
+    r.rect(x + cut, y + j, w - cut * 2, 1, c);
+  }
+}
+
+registerPlaceholder('ui/marco-escenario', (r) => {
+  round(r, 0, 0, 16, 16, 5, C.INK);
+  round(r, 1, 1, 14, 14, 4, C.WHITE);
+  round(r, 4, 4, 8, 8, 2, C.INK);
+  // centro transparente: se "borra" pintando con la mascara (el provisorio deja 1 px de tinta adentro)
+});
+
+function button(base: number, light: number, shade: number) {
+  return (r: Parameters<Parameters<typeof registerPlaceholder>[1]>[0], f: number) => {
+    const press = f === 1 ? 2 : 0;
+    const body = f === 2 ? C.GRAY : base, top = f === 2 ? C.WHITE : light;
+    if (f !== 1) round(r, 0, 3, 24, 21, 6, C.INK); // sombra dura
+    round(r, 0, press, 24, 21, 6, C.INK);
+    round(r, 1, 1 + press, 22, 19, 5, shade);
+    round(r, 1, 1 + press, 22, 16, 5, body);
+    r.rect(5, 2 + press, 14, 1, top);
+  };
+}
+registerPlaceholder('ui/boton', button(C.CREAM, C.WHITE, C.GRAY));
+registerPlaceholder('ui/boton-principal', button(C.ORANGE, C.YELLOW, C.ORANGE_DARK));
+
+registerPlaceholder('ui/cartel', (r) => {
+  const pts = (rx: number, ry: number, ri: number) => {
+    const p: number[] = [];
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2, k = i % 2 ? ri : 1;
+      p.push(84 + Math.cos(a) * rx * k, 36 + Math.sin(a) * ry * k);
+    }
+    return p;
+  };
+  r.fillPoly(pts(84, 36, 0.8), C.INK);
+  r.fillPoly(pts(81, 33, 0.8), C.YELLOW);
+  r.fillPoly(pts(66, 25, 0.92), C.YELLOW_LIGHT);
+  r.ellipse(18, 16, 132, 40, C.YELLOW);
+});
+
+registerPlaceholder('ui/riel', (r) => {
+  r.rect(0, 3, 8, 2, C.SLATE);
+  r.rect(0, 3, 8, 1, C.GRAY);
+  r.rect(2, 5, 2, 2, C.SLATE);
+});
+
+registerPlaceholder('ui/carga-burger', (r, f) => {
+  r.ellipse(2, 40, 52, 8, C.WHITE, C.INK); // plato
+  if (f >= 1) { r.ellipse(8, 33, 40, 9, 16 + 13, C.INK); }
+  if (f >= 2) { r.ellipse(6, 27, 44, 9, 16 + 8, C.INK); }
+  if (f >= 3) { r.fillPoly([6, 28, 50, 28, 44, 34, 28, 31, 12, 34], 16 + 15); }
+  if (f >= 4) { for (let x = 6; x < 50; x += 6) r.ellipse(x, 23, 8, 5, C.GREEN, C.INK); }
+  if (f >= 5) { r.ellipse(6, 6, 44, 22, 16 + 13, C.INK); r.rect(10, 22, 36, 3, 16 + 13); r.pset(18, 12, C.WHITE); r.pset(28, 10, C.WHITE); r.pset(36, 13, C.WHITE); }
+});

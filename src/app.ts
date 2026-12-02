@@ -18,6 +18,7 @@ import { onAssetChange } from './assets/boot';
 import { minHeight, screenRect, stageRect } from './shell/layout';
 import { renderResDemo } from './shell/resdemo';
 import { renderSheet } from './shell/sheet';
+import { renderFontSheet } from './shell/fontsheet';
 import { renderPlaceholders, setRedraw } from './assets/boot';
 import { renderSoundPlaceholders } from './assets/sound-placeholders';
 import { gfx } from './assets/gfx';
@@ -53,7 +54,7 @@ if (shell) {
   shell.onSfx = (id, game) => { sfxLog.push(id); sound.sfx(id, game); };
   shell.onLoop = (id, on, game) => sound.loop(id, on, game);
   shell.onStopLoops = () => sound.stopLoops();
-  shell.onPowerOn = () => void sound.unlock();
+  shell.onPowerOn = () => void sound.unlock((done, total) => (shell.loadProgress = done / total)).then(() => (shell.loadProgress = 1));
   shell.onSoundToggle = (on) => sound.setEnabled(on);
 }
 void sound.loadManifest();
@@ -91,7 +92,8 @@ function render(): void {
   const l = presenter.layout;
   fb.resize(l.fbW, l.fbH);
   r.resetView();
-  if (q.has('sheet')) renderSheet(r, demoT);
+  if (q.has('fonts')) renderFontSheet(r);
+  else if (q.has('sheet')) renderSheet(r, demoT);
   else if (shell) shell.render(r);
   else renderResDemo(r, coreW, demoT);
   if (debug) {

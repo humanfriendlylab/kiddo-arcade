@@ -4,8 +4,14 @@
     {
       "id": "brand/kiddtendo-logo",
       "file": "brand/kiddtendo-logo.png",
-      "size": [140, 31],
-      "anchor": [70, 15],
+      "size": [
+        140,
+        31
+      ],
+      "anchor": [
+        70,
+        15
+      ],
       "game": "shell",
       "role": "Logo de la apertura. Dibujalo en BLANCO puro sobre transparente: el barrido arcoíris se aplica por código usando su silueta.",
       "status": "provisional",
@@ -14,8 +20,14 @@
     {
       "id": "brand/kiddo-sello",
       "file": "brand/kiddo-sello.png",
-      "size": [96, 96],
-      "anchor": [48, 48],
+      "size": [
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
       "game": "shell",
       "role": "Sello oficial de Kiddo para título y menú. Reducción pixel a pixel del logo original (no reescribir el nombre con otra tipografía).",
       "status": "provisional",
@@ -24,11 +36,31 @@
     {
       "id": "characters/quillito",
       "file": "characters/quillito/quillito.png",
-      "size": [80, 112],
+      "size": [
+        80,
+        112
+      ],
       "frames": 8,
-      "frameNames": ["quieto-1", "quieto-2", "parpadeo", "festeja-1", "festeja-2", "triste-1", "triste-2", "señala"],
-      "anchor": [40, 111],
-      "points": { "cabeza": [40, 30] },
+      "frameNames": [
+        "quieto-1",
+        "quieto-2",
+        "parpadeo",
+        "festeja-1",
+        "festeja-2",
+        "triste-1",
+        "triste-2",
+        "señala"
+      ],
+      "anchor": [
+        40,
+        111
+      ],
+      "points": {
+        "cabeza": [
+          40,
+          30
+        ]
+      },
       "game": "shell",
       "role": "Quillito grande para título, menú e intermedio. Pies apoyados en la última fila (ancla). Altura del personaje: 90 a 108 px. quieto-1/2 se alternan al ritmo (respiración); festeja y triste reaccionan al pedido anterior.",
       "status": "pendiente"
@@ -36,10 +68,24 @@
     {
       "id": "characters/quillito-mini",
       "file": "characters/quillito/quillito-mini.png",
-      "size": [24, 32],
+      "size": [
+        24,
+        32
+      ],
       "frames": 7,
-      "frameNames": ["corre-1", "corre-2", "corre-3", "corre-4", "sprint-1", "sprint-2", "campana"],
-      "anchor": [12, 31],
+      "frameNames": [
+        "corre-1",
+        "corre-2",
+        "corre-3",
+        "corre-4",
+        "sprint-1",
+        "sprint-2",
+        "campana"
+      ],
+      "anchor": [
+        12,
+        31
+      ],
       "game": "shell",
       "role": "Quillito del temporizador: corre por el riel hacia la campana. corre-1..4 = ciclo de carrera (1 ciclo por beat); sprint = últimos 3 beats; campana = golpea la campana al terminar el tiempo.",
       "status": "pendiente"
@@ -47,10 +93,19 @@
     {
       "id": "ui/corazon",
       "file": "ui/corazon.png",
-      "size": [7, 7],
+      "size": [
+        7,
+        7
+      ],
       "frames": 2,
-      "frameNames": ["lleno", "vacio"],
-      "anchor": [3, 3],
+      "frameNames": [
+        "lleno",
+        "vacio"
+      ],
+      "anchor": [
+        3,
+        3
+      ],
       "game": "shell",
       "role": "Vida del HUD (3 en fila).",
       "status": "provisional"
@@ -58,10 +113,19 @@
     {
       "id": "ui/campana",
       "file": "ui/campana.png",
-      "size": [20, 16],
+      "size": [
+        20,
+        16
+      ],
       "frames": 2,
-      "frameNames": ["quieta", "suena"],
-      "anchor": [10, 15],
+      "frameNames": [
+        "quieta",
+        "suena"
+      ],
+      "anchor": [
+        10,
+        15
+      ],
       "game": "shell",
       "role": "Campana de mostrador al final del riel del temporizador.",
       "status": "provisional"
@@ -69,10 +133,20 @@
     {
       "id": "vuelta-justa/fondo",
       "file": "games/vuelta-justa/fondo.png",
-      "size": [160, 240],
+      "size": [
+        160,
+        240
+      ],
       "frames": 3,
-      "frameNames": ["normal", "acierto", "error"],
-      "anchor": [0, 0],
+      "frameNames": [
+        "normal",
+        "acierto",
+        "error"
+      ],
+      "anchor": [
+        0,
+        0
+      ],
       "alpha": "opaque",
       "game": "vuelta-justa",
       "role": "Cocina con plancha. 3 versiones: normal, acierto (pared amarilla) y error (pared oscura): el resultado se comunica con el fondo, sin cartel. La carne va centrada en (80,132).",
@@ -81,10 +155,26 @@
     {
       "id": "vuelta-justa/carne",
       "file": "games/vuelta-justa/carne.png",
-      "size": [96, 56],
+      "size": [
+        96,
+        56
+      ],
       "frames": 9,
-      "frameNames": ["cruda-0", "cruda-1", "cruda-2", "jugos-a", "jugos-b", "quemada-arriba", "sellada", "palida", "carbonizada"],
-      "anchor": [48, 25],
+      "frameNames": [
+        "cruda-0",
+        "cruda-1",
+        "cruda-2",
+        "jugos-a",
+        "jugos-b",
+        "quemada-arriba",
+        "sellada",
+        "palida",
+        "carbonizada"
+      ],
+      "anchor": [
+        48,
+        25
+      ],
       "game": "vuelta-justa",
       "role": "Smash burger en la plancha. cruda-0..2: el borde se dora de a poco; jugos-a/b alternan en el momento justo; quemada-arriba si se pasa; después de dar vuelta: sellada (gana), palida (cruda) o carbonizada (tarde).",
       "status": "provisional"
@@ -92,8 +182,14 @@
     {
       "id": "vuelta-justa/espatula",
       "file": "games/vuelta-justa/espatula.png",
-      "size": [72, 16],
-      "anchor": [20, 7],
+      "size": [
+        72,
+        16
+      ],
+      "anchor": [
+        20,
+        7
+      ],
       "game": "vuelta-justa",
       "role": "Espátula (la sostiene el guante de Quillito).",
       "status": "provisional"
@@ -101,10 +197,177 @@
     {
       "id": "vuelta-justa/guante",
       "file": "games/vuelta-justa/guante.png",
-      "size": [30, 26],
-      "anchor": [12, 12],
+      "size": [
+        30,
+        26
+      ],
+      "anchor": [
+        12,
+        12
+      ],
       "game": "vuelta-justa",
       "role": "Guante blanco de Quillito agarrando el mango.",
+      "status": "provisional"
+    },
+    {
+      "id": "backgrounds/damero",
+      "file": "backgrounds/damero.png",
+      "size": [
+        16,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": "opaque",
+      "game": "shell",
+      "role": "Fondo a cuadros de marca (papel Kiddo) que rodea la pantalla y el escenario. Se repite en mosaico y se desplaza en diagonal: tiene que empalmar por los 4 lados.",
+      "status": "provisional"
+    },
+    {
+      "id": "ui/marco-escenario",
+      "file": "ui/marco-escenario.png",
+      "size": [
+        16,
+        16
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "nineSlice": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "game": "shell",
+      "role": "Marco blanco redondeado del escenario del microjuego (9-slice: esquinas de 5 px fijas, bordes repetidos; el centro queda transparente).",
+      "status": "provisional"
+    },
+    {
+      "id": "ui/boton",
+      "file": "ui/boton.png",
+      "size": [
+        24,
+        24
+      ],
+      "frames": 3,
+      "frameNames": [
+        "normal",
+        "presionado",
+        "apagado"
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "nineSlice": [
+        7,
+        7,
+        9,
+        7
+      ],
+      "game": "shell",
+      "role": "Botón secundario del menú (9-slice). El texto lo pone el juego con la fuente de titulares. presionado = el botón hundido (sin sombra).",
+      "status": "provisional"
+    },
+    {
+      "id": "ui/boton-principal",
+      "file": "ui/boton-principal.png",
+      "size": [
+        24,
+        24
+      ],
+      "frames": 3,
+      "frameNames": [
+        "normal",
+        "presionado",
+        "apagado"
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "nineSlice": [
+        7,
+        7,
+        9,
+        7
+      ],
+      "game": "shell",
+      "role": "Botón principal (JUGAR), misma estructura que ui/boton.",
+      "status": "provisional"
+    },
+    {
+      "id": "ui/cartel",
+      "file": "ui/cartel.png",
+      "size": [
+        168,
+        72
+      ],
+      "anchor": [
+        84,
+        36
+      ],
+      "game": "shell",
+      "role": "Estallido detrás de la consigna (DALA VUELTA!, LLENÁ!...). El texto lo pone el juego centrado; dejá el centro liso (unos 140x30 px) para que se lea.",
+      "status": "provisional"
+    },
+    {
+      "id": "brand/kiddo-sello-mini",
+      "file": "brand/kiddo-sello-mini.png",
+      "size": [
+        28,
+        28
+      ],
+      "anchor": [
+        14,
+        14
+      ],
+      "game": "shell",
+      "role": "Sello Kiddo chico para la barra superior durante el juego.",
+      "status": "provisional",
+      "placeholderFrom": "production/graphics/references/brand/kiddo-sello.png"
+    },
+    {
+      "id": "ui/riel",
+      "file": "ui/riel.png",
+      "size": [
+        8,
+        8
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "game": "shell",
+      "role": "Riel del temporizador por donde corre Quillito (se repite en horizontal).",
+      "status": "provisional"
+    },
+    {
+      "id": "ui/carga-burger",
+      "file": "ui/carga-burger.png",
+      "size": [
+        56,
+        48
+      ],
+      "frames": 6,
+      "frameNames": [
+        "plato",
+        "pan-abajo",
+        "carne",
+        "queso",
+        "lechuga",
+        "pan-arriba"
+      ],
+      "anchor": [
+        28,
+        47
+      ],
+      "game": "shell",
+      "role": "Pantalla de carga: Quillito arma una burger, una capa por cada parte cargada.",
       "status": "provisional"
     }
   ]

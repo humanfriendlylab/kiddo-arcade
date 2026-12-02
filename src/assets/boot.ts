@@ -1,5 +1,6 @@
 // Carga de recursos al arrancar + recarga en caliente durante el desarrollo.
 import { gfx, type GfxSpec } from './gfx';
+import { display } from './fonts';
 import { showProblems } from './overlay';
 import { PAINTERS, paint } from './placeholders';
 import '../shell/placeholders';
@@ -29,7 +30,7 @@ export function onAssetChange(fn: (e: AssetEvent) => Promise<void> | void): void
 export async function loadGraphics(onProgress?: (done: number, total: number) => void): Promise<void> {
   await gfx.loadManifest();
   registerFallbacks();
-  await gfx.loadAll(onProgress);
+  await Promise.all([gfx.loadAll(onProgress), display.load()]);
   showProblems(gfx.problems);
   gfx.onChange = () => showProblems(gfx.problems);
 }
@@ -46,6 +47,7 @@ if (import.meta.hot) {
       await gfx.reload(e.file);
       if (e.file === 'graphics/manifest.json') registerFallbacks();
     }
+    if (e.file.startsWith('fonts/display')) await display.load();
     for (const fn of listeners) await fn(e);
     redraw();
   });

@@ -1,19 +1,25 @@
 // Pantallas del shell: encendido, apertura Kiddtendo, carga, titulo, menu y
-// "como se juega". Todo dibujado en el framebuffer con la paleta de marca.
+// "como se juega". Graficos desde el manifiesto (reemplazables) + fuente de
+// titulares; animaciones y efectos por codigo.
 import type { Renderer } from '../engine/fb';
-import { BIG_FONT } from '../engine/font-big';
-import { C } from '../engine/palette';
+import { C, packABGR } from '../engine/palette';
 import { gfx } from '../assets/gfx';
+import { display } from '../assets/fonts';
 import type { Rect } from './layout';
+import { button, checkerBg, sunburst, type ButtonState } from './ui';
 
 /** Cuadros de Quillito grande por nombre (characters/quillito). */
 export const Q = { quieto1: 0, quieto2: 1, parpadeo: 2, festeja1: 3, festeja2: 4, triste1: 5, triste2: 6, senala: 7 } as const;
 
-/** Tiempos de la apertura (ms). */
-export const BOOT = { on: 350, slideEnd: 1250, chime: 1250, hold: 2300, fade: 2750 };
-export const LOADING_MIN_MS = 1200;
+/**
+ * Apertura (ms): encendido de pantalla, el logo cae con un degradado arcoiris
+ * que se desplaza, un barrido blanco lo deja limpio de izquierda a derecha,
+ * destello + campana, y fundido a crema.
+ */
+export const BOOT = { on: 320, slideEnd: 1000, sweepStart: 1050, sweepEnd: 2150, chime: 2150, hold: 2900, fade: 3300 };
 
 const ease = (k: number) => 1 - (1 - k) ** 3;
+const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 
 export function renderPower(r: Renderer, scr: Rect, t: number, on: boolean): void {
   const cx = scr.x + scr.w / 2, cy = scr.y + scr.h / 2;
@@ -30,7 +36,16 @@ export function renderPower(r: Renderer, scr: Rect, t: number, on: boolean): voi
   r.rect(cx - 8, ty, 16, 12, C.BLUE_MID);
   r.rect(cx - 8, ty, 16, 2, C.SKY_LIGHT);
   r.frame(cx - 8, ty, 16, 12, C.INK);
-  if (!on && Math.floor(t / 500) % 2 === 0) r.text('TOCÁ PARA ENCENDER', cx, cy + 44, C.YELLOW, { align: 'center', outline: C.INK });
+  if (!on && Math.floor(t / 500) % 2 === 0) r.text('Tocá para encender', cx, cy + 42, C.YELLOW, { align: 'center', font: display.at(16), outline: C.INK });
+}
+
+/** Color de arcoiris cuantizado en 12 tonos (bandas visibles, como en consola). */
+function rainbow(h: number): number {
+  const q = (Math.floor((((h % 1) + 1) % 1) * 12) / 12) * 6;
+  const i = Math.floor(q), f = q - i;
+  const v = 255, p = 40, up = Math.round(p + (v - p) * f), dn = Math.round(v - (v - p) * f);
+  const [rr, gg, bb] = [[v, up, p], [dn, v, p], [p, v, up], [p, dn, v], [up, p, v], [v, p, dn]][i % 6];
+  return packABGR(rr, gg, bb);
 }
 
 export function renderBoot(r: Renderer, scr: Rect, t: number): void {
@@ -45,110 +60,103 @@ export function renderBoot(r: Renderer, scr: Rect, t: number): void {
     return;
   }
   r.rect(scr.x, scr.y, scr.w, scr.h, C.BLUE);
-  // el logo cae desde arriba con un rebote corto
+  const g = gfx.get('brand/kiddtendo-logo');
   const k = Math.min(1, (t - BOOT.on) / (BOOT.slideEnd - BOOT.on));
-  const bounce = k >= 1 ? Math.max(0, Math.round(Math.sin(((t - BOOT.slideEnd) / 140) * Math.PI) * 3 * Math.max(0, 1 - (t - BOOT.slideEnd) / 280))) : 0;
+  const bounce = t > BOOT.slideEnd ? Math.max(0, Math.round(Math.sin(((t - BOOT.slideEnd) / 130) * Math.PI) * 3 * Math.max(0, 1 - (t - BOOT.slideEnd) / 260))) : 0;
   const y = Math.round(scr.y - 40 + (cy - scr.y + 40) * ease(k)) - bounce;
-  r.img(gfx.get('brand/kiddtendo-logo'), cx, y);
+  // barrido: borde del blanco que avanza de izquierda a derecha
+  const sk = Math.max(0, Math.min(1, (t - BOOT.sweepStart) / (BOOT.sweepEnd - BOOT.sweepStart)));
+  const W = g.frameW, band = 26;
+  const front = -band + (W + band * 2) * easeInOut(sk);
+  const x0 = Math.round(cx) - g.ax, y0 = y - g.ay;
+  for (let j = 0; j < g.frameH; j++)
+    for (let i = 0; i < W; i++) {
+      const v = g.img.px[j * g.img.w + i];
+      if (v >>> 24 < 128) continue;
+      let col: number;
+      if (sk >= 1 || i < front - band) col = r.color(C.WHITE);
+      else if (i < front - band + 2) col = packABGR(255, 255, 230); // filo brillante del barrido
+      else col = rainbow((i - front) / 90 - t / 700); // degradado que se desplaza
+      r.psetRGBA(x0 + i, y0 + j, col);
+    }
   // destello en la esquina del logo
   if (t >= BOOT.chime && t < BOOT.chime + 420) {
     const f = Math.floor((t - BOOT.chime) / 70);
     const sx = cx + 62, sy = y - 17, s = [1, 3, 5, 3, 1, 0][f] ?? 0;
     r.rect(sx - s, sy, s * 2 + 1, 1, C.WHITE);
     r.rect(sx, sy - s, 1, s * 2 + 1, C.WHITE);
-    if (s > 2) { r.pset(sx - 1, sy - 1, C.YELLOW_LIGHT); r.pset(sx + 1, sy + 1, C.YELLOW_LIGHT); r.pset(sx + 1, sy - 1, C.YELLOW_LIGHT); r.pset(sx - 1, sy + 1, C.YELLOW_LIGHT); }
   }
   if (t > BOOT.chime) r.text('KIDDO GAMES', cx, cy + 26, C.SKY_LIGHT, { align: 'center' });
 }
 
-export function renderLoading(r: Renderer, scr: Rect, t: number): void {
-  const cy = scr.y + Math.floor(scr.h / 2);
-  r.rect(scr.x, scr.y, scr.w, scr.h, C.CREAM);
-  const p = Math.min(1, t / LOADING_MIN_MS);
-  const x0 = scr.x + 24, w = scr.w - 48, y = cy + 20;
-  r.rect(x0, y, w, 6, C.GRAY);
-  r.rect(x0, y, Math.round(w * p), 6, C.ORANGE);
-  r.frame(x0 - 1, y - 1, w + 2, 8, C.BLUE);
-  const kx = x0 + Math.round((w - 4) * p);
-  r.img(gfx.get('characters/quillito-mini'), kx, y - 1, { frame: Math.floor(t / 107) % 4 });
-  r.text('CARGANDO' + '.'.repeat(Math.floor(t / 250) % 4), x0, y + 14, C.BLUE);
+/**
+ * Carga real (sin espera artificial): Quillito arma una burger, una capa por
+ * tramo cargado. Si todo ya estaba cargado, el shell saltea esta pantalla.
+ */
+export function renderLoading(r: Renderer, scr: Rect, t: number, progress: number): void {
+  const cx = scr.x + scr.w / 2, cy = scr.y + Math.floor(scr.h / 2);
+  checkerBg(r, scr.x, scr.y, scr.w, scr.h, t);
+  r.rect(scr.x + 20, cy - 70, scr.w - 40, 120, C.CREAM);
+  r.frame(scr.x + 20, cy - 70, scr.w - 40, 120, C.INK);
+  const burger = gfx.get('ui/carga-burger');
+  const layer = Math.min(burger.frames - 1, Math.floor(progress * (burger.frames - 1) + 0.0001));
+  r.img(burger, cx + 12, cy + 18, { frame: layer });
+  r.img(gfx.get('characters/quillito-mini'), cx - 36, cy + 18, { frame: Math.floor(t / 107) % 4 });
+  r.text('Armando tu pedido', cx, cy - 58, C.INK, { align: 'center', font: display.at(16) });
+  r.rect(scr.x + 32, cy + 30, scr.w - 64, 4, C.GRAY);
+  r.rect(scr.x + 32, cy + 30, Math.round((scr.w - 64) * progress), 4, C.ORANGE);
 }
 
-/** Rayos de sol detras (como las piezas de Kiddo: Combo BigKid, KIDDOFF). */
-function sunburst(r: Renderer, scr: Rect, cx: number, cy: number, t: number, a: number, b: number): void {
-  r.rect(scr.x, scr.y, scr.w, scr.h, a);
-  const rot = t / 6000;
-  for (let y = scr.y; y < scr.y + scr.h; y++)
-    for (let x = scr.x; x < scr.x + scr.w; x++) {
-      const ang = Math.atan2(y + 0.5 - cy, x + 0.5 - cx) / (Math.PI * 2) + rot;
-      if ((((ang * 16) % 1) + 1) % 1 < 0.5) r.pset(x, y, b);
-    }
-}
-
-/** Letras "apiladas" con extrusion (estilo grafico de Kiddo). */
-function stacked(r: Renderer, s: string, x: number, y: number, face: number, depth: number): void {
-  for (let d = depth; d > 0; d--) r.text(s, x, y + d, C.ORANGE_DARK, { align: 'center', outline: C.BLUE, font: BIG_FONT });
-  r.text(s, x, y, face, { align: 'center', outline: C.BLUE, font: BIG_FONT });
+function logoBlock(r: Renderer, cx: number, y: number, bob: number): void {
+  r.img(gfx.get('brand/kiddo-sello'), cx, y + 48 + bob);
+  r.text('ARCADE', cx, y + 100, C.WHITE, { align: 'center', font: display.at(24), outline: C.INK });
 }
 
 export function renderTitle(r: Renderer, scr: Rect, t: number, beatMs: number, showTap: boolean): void {
   const cx = scr.x + scr.w / 2;
-  sunburst(r, scr, cx, scr.y + 150, t, C.SKY, C.SKY_LIGHT);
+  sunburst(r, scr, cx, scr.y + 140, t, C.SKY, C.SKY_LIGHT);
   const bob = Math.floor(t / (beatMs / 2)) % 2;
-  stacked(r, 'KIDDO', cx, scr.y + 48 + bob, C.CREAM, 3);
-  r.rect(scr.x + 26, scr.y + 70, scr.w - 52, 18, C.ORANGE);
-  r.frame(scr.x + 26, scr.y + 70, scr.w - 52, 18, C.BLUE);
-  r.text('ARCADE', cx, scr.y + 74, C.WHITE, { align: 'center', outline: C.BLUE, font: BIG_FONT });
+  logoBlock(r, cx, scr.y + 12, bob);
   // piso a cuadros
-  const fy = scr.y + 228;
-  for (let x = scr.x; x < scr.x + scr.w; x += 8)
-    for (let y = fy; y < scr.y + scr.h; y += 8) r.rect(x, y, 8, 8, ((x - scr.x) / 8 + (y - fy) / 8) % 2 ? C.CREAM : C.ORANGE);
-  r.rect(scr.x, fy, scr.w, 2, C.BLUE);
-  // Kiddito: pestanea cada ~3 s y marca el pulso
+  const fy = scr.y + scr.h - 56;
+  checkerBg(r, scr.x, fy, scr.w, scr.y + scr.h - fy, 0);
+  r.rect(scr.x, fy, scr.w, 2, C.INK);
   const blink = t % 3000 > 2850;
-  r.ellipse(cx - 18, fy - 4, 36, 7, C.BLUE_MID);
+  r.ellipse(cx - 22, fy - 3, 44, 7, C.BLUE_MID);
   r.img(gfx.get('characters/quillito'), cx, fy, { frame: blink ? Q.parpadeo : bob ? Q.quieto2 : Q.quieto1 });
-  if (showTap && Math.floor(t / 450) % 2 === 0) r.text('TOCÁ PARA JUGAR', cx, scr.y + 250, C.WHITE, { align: 'center', outline: C.BLUE });
-  r.text('SOLO EN KIDDO.', cx, scr.y + scr.h - 14, C.BLUE, { align: 'center' });
+  if (showTap) {
+    const s = 0.5 + 0.5 * Math.sin((t / beatMs) * Math.PI);
+    r.text('Tocá para jugar', cx, fy + 18, s > 0.25 ? C.WHITE : C.YELLOW, { align: 'center', font: display.at(20), outline: C.INK });
+  }
+  r.text('SOLO EN KIDDO.', cx, scr.y + scr.h - 12, C.INK, { align: 'center', outline: C.CREAM });
 }
 
 export interface MenuItem { id: 'play' | 'howto' | 'sound'; label: string }
 
 export function menuRects(scr: Rect): Rect[] {
-  return [0, 1, 2].map((i) => ({ x: scr.x + 30, y: scr.y + 128 + i * 30, w: scr.w - 60, h: 24 }));
+  return [0, 1, 2].map((i) => ({ x: scr.x + 26, y: scr.y + 132 + i * 34, w: scr.w - 52, h: 28 }));
 }
 
 export function renderMenu(r: Renderer, scr: Rect, t: number, items: MenuItem[], pressed: number): void {
   const cx = scr.x + scr.w / 2;
-  sunburst(r, scr, cx, scr.y + 150, t, C.SKY, C.SKY_LIGHT);
-  stacked(r, 'KIDDO', cx, scr.y + 48, C.CREAM, 3);
-  r.rect(scr.x + 26, scr.y + 70, scr.w - 52, 18, C.ORANGE);
-  r.frame(scr.x + 26, scr.y + 70, scr.w - 52, 18, C.BLUE);
-  r.text('ARCADE', cx, scr.y + 74, C.WHITE, { align: 'center', outline: C.BLUE, font: BIG_FONT });
+  sunburst(r, scr, cx, scr.y + 140, t, C.SKY, C.SKY_LIGHT);
+  logoBlock(r, cx, scr.y + 4, 0);
   menuRects(scr).forEach((b, i) => {
-    const down = pressed === i ? 2 : 0;
-    r.rect(b.x + 2, b.y + 2, b.w, b.h, C.BLUE); // sombra dura
-    r.rect(b.x + down, b.y + down, b.w, b.h, i === 0 ? C.ORANGE : C.CREAM);
-    r.frame(b.x + down, b.y + down, b.w, b.h, C.BLUE);
-    r.rect(b.x + 1 + down, b.y + 1 + down, b.w - 2, 1, i === 0 ? C.YELLOW : C.WHITE);
-    r.text(items[i].label, cx + down, b.y + 9 + down, i === 0 ? C.WHITE : C.BLUE, { align: 'center', outline: i === 0 ? C.BLUE : undefined });
+    const st: ButtonState = pressed === i ? 'presionado' : 'normal';
+    button(r, b, items[i].label, st, i === 0);
   });
-  const fy = scr.y + 240;
-  for (let x = scr.x; x < scr.x + scr.w; x += 8)
-    for (let y = fy; y < scr.y + scr.h; y += 8) r.rect(x, y, 8, 8, ((x - scr.x) / 8 + (y - fy) / 8) % 2 ? C.CREAM : C.ORANGE);
-  r.rect(scr.x, fy, scr.w, 2, C.BLUE);
-  r.img(gfx.get('characters/quillito'), scr.x + scr.w - 26, fy, { frame: Math.floor(t / 428) % 2 ? Q.festeja2 : Q.festeja1 });
+  const fy = scr.y + scr.h - 30;
+  checkerBg(r, scr.x, fy, scr.w, scr.y + scr.h - fy, 0);
+  r.rect(scr.x, fy, scr.w, 2, C.INK);
+  r.img(gfx.get('characters/quillito'), scr.x + scr.w - 30, fy + 4, { frame: Math.floor(t / 428) % 2 ? Q.festeja2 : Q.festeja1 });
 }
 
 export function renderHowto(r: Renderer, scr: Rect): void {
   const cx = scr.x + scr.w / 2;
   r.rect(scr.x, scr.y, scr.w, scr.h, C.CREAM);
-  r.text('CÓMO SE JUEGA', cx, scr.y + 28, C.ORANGE, { align: 'center', outline: C.BLUE, font: BIG_FONT });
-  const lines = [
-    'HACÉ LO QUE DICE', 'LA PANTALLA', 'ANTES DE QUE QUILLITO', 'TOQUE LA CAMPANA.', '',
-    'TOCÁ. MANTENÉ.', 'DESLIZÁ. ARRASTRÁ.', '',
-    '3 VIDAS.', 'CADA 3 PEDIDOS:', 'HORA PICO.',
-  ];
-  lines.forEach((l, i) => r.text(l, cx, scr.y + 64 + i * 12, C.BLUE, { align: 'center' }));
-  r.text('TOCÁ PARA VOLVER', cx, scr.y + scr.h - 30, C.INK, { align: 'center' });
+  r.text('Cómo se juega', cx, scr.y + 20, C.ORANGE, { align: 'center', font: display.at(24), outline: C.INK });
+  const f = display.at(16);
+  const lines = ['Hacé lo que dice', 'la pantalla antes de', 'que Quillito toque', 'la campana.', '', 'Tocá · Mantené', 'Deslizá · Arrastrá', '', '3 vidas.', 'Cada 3 pedidos:', 'hora pico.'];
+  lines.forEach((l, i) => r.text(l, cx, scr.y + 62 + i * (f.lineHeight + 2), C.INK, { align: 'center', font: f }));
+  r.text('Tocá para volver', cx, scr.y + scr.h - 30, C.BLUE, { align: 'center', font: f });
 }

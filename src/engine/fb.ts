@@ -372,6 +372,47 @@ export class Renderer {
       }
   }
 
+  /**
+   * Copia un sub-rectangulo (sx,sy,sw,sh) de un cuadro a (dx,dy) sin ancla, repitiendo
+   * (tiling) si el destino es mas grande. Base de 9-slice y fondos en mosaico.
+   */
+  imgRect(d: Drawable, frame: number, sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, dw = sw, dh = sh, offX = 0, offY = 0): void {
+    if (sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0) return;
+    const f = clampFrame(frame, d.frames);
+    const X0 = Math.round(dx) + this.ox, Y0 = Math.round(dy) + this.oy;
+    const { pix, w: fw } = this.fb;
+    const src = d.img.px, sw0 = d.img.w;
+    const m = this.mask;
+    for (let j = 0; j < Math.round(dh); j++) {
+      const Y = Y0 + j;
+      if (Y < this.cy0 || Y >= this.cy1) continue;
+      const v = sy + ((((j + offY) % sh) + sh) % sh);
+      for (let i = 0; i < Math.round(dw); i++) {
+        const X = X0 + i;
+        if (X < this.cx0 || X >= this.cx1) continue;
+        const k = Y * fw + X;
+        if (m && !m[k]) continue;
+        const u = sx + ((((i + offX) % sw) + sw) % sw);
+        writePx(pix, k, src[v * sw0 + f * d.frameW + u], d.alpha, 16);
+      }
+    }
+  }
+
+  /** 9-slice: esquinas fijas, bordes y centro repetidos. b = [arriba, derecha, abajo, izquierda]. */
+  nine(d: Drawable, frame: number, b: [number, number, number, number], x: number, y: number, w: number, h: number, center = true): void {
+    const [t, r, bo, l] = b, W = d.frameW, H = d.frameH, X = Math.round(x), Y = Math.round(y), Ww = Math.round(w), Hh = Math.round(h);
+    const cw = W - l - r, ch = H - t - bo, iw = Ww - l - r, ih = Hh - t - bo;
+    this.imgRect(d, frame, 0, 0, l, t, X, Y);
+    this.imgRect(d, frame, W - r, 0, r, t, X + Ww - r, Y);
+    this.imgRect(d, frame, 0, H - bo, l, bo, X, Y + Hh - bo);
+    this.imgRect(d, frame, W - r, H - bo, r, bo, X + Ww - r, Y + Hh - bo);
+    this.imgRect(d, frame, l, 0, cw, t, X + l, Y, iw, t);
+    this.imgRect(d, frame, l, H - bo, cw, bo, X + l, Y + Hh - bo, iw, bo);
+    this.imgRect(d, frame, 0, t, l, ch, X, Y + t, l, ih);
+    this.imgRect(d, frame, W - r, t, r, ch, X + Ww - r, Y + t, r, ih);
+    if (center) this.imgRect(d, frame, l, t, cw, ch, X + l, Y + t, iw, ih);
+  }
+
   /** Dibuja un sprite indexado heredado. El ancla del sprite queda en (x,y). */
   spr(s: Sprite, x: number, y: number, o: SprOpts = {}): void {
     const frame = clampFrame(o.frame ?? 0, s.frames);
