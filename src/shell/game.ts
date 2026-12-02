@@ -77,6 +77,9 @@ export class Shell {
   soundOn = true;
   /** Fade de paleta pedido por el shell (lo aplica main antes de presentar). */
   fade: { level: number; color: number } | null = null;
+  /** Posicion musical en beats: avanza solo cuando el juego avanza (sync musica/juego). */
+  musicBeat = 0;
+  musicOn = false;
   private menuPressed = -1;
   private chimed = false;
   private paused: { state: StateName; t: number } | null = null;
@@ -115,6 +118,9 @@ export class Shell {
     const tap = input.events.find((e) => e.type === 'tap');
     const mpb = this.msPerBeat;
     this.fade = null;
+    const MUSIC: StateName[] = ['title', 'menu', 'howto', 'hub', 'play', 'result', 'speedup'];
+    this.musicOn = MUSIC.includes(this.state);
+    if (this.musicOn) this.musicBeat += STEP_MS / (['title', 'menu', 'howto'].includes(this.state) ? 60000 / 140 : mpb);
     switch (this.state) {
       case 'power':
         this.stateT += STEP_MS;
@@ -216,6 +222,9 @@ export class Shell {
     const { ctx } = p;
     if (this.firstInputMs === null && input.events.some((e) => e.type === 'press')) this.firstInputMs = ctx.t;
     if (!ctx.result) p.game.update(input);
+    // cuenta regresiva audible en los ultimos 3 beats (con pista visual 3-2-1 en el HUD)
+    const left = (ctx.totalMs - ctx.t) / ctx.msPerBeat, leftNext = (ctx.totalMs - ctx.t - STEP_MS) / ctx.msPerBeat;
+    if (!ctx.result && left <= 3 && Math.ceil(leftNext) < Math.ceil(left) && leftNext > 0) this.onSfx('tick');
     if (this.opts.force && !ctx.result && ctx.t >= ctx.msPerBeat) ctx.resolve(this.opts.force, 0.5);
     if (!ctx.result && ctx.t >= ctx.totalMs) ctx.resolve(p.mod.meta.timeoutResult, 0);
     if (ctx.result && ctx.resolvedAt !== null && ctx.t >= ctx.resolvedAt + BEATS.afterResolve * ctx.msPerBeat) {

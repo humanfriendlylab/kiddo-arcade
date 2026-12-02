@@ -11,6 +11,7 @@ import { C, Palette } from './engine/palette';
 import { Presenter } from './engine/present';
 import type { Result, Speed } from './engine/types';
 import { Shell } from './shell/game';
+import { Audio } from './engine/audio';
 import { minHeight, screenRect, stageRect } from './shell/layout';
 import { renderResDemo } from './shell/resdemo';
 import { renderSheet } from './shell/sheet';
@@ -43,7 +44,12 @@ const shell = res
 let demoT = 0;
 let ticks = 0;
 const sfxLog: string[] = [];
-if (shell) shell.onSfx = (id) => sfxLog.push(id);
+const audio = new Audio();
+if (shell) {
+  shell.onSfx = (id) => { sfxLog.push(id); audio.sfx(id); };
+  shell.onPowerOn = () => audio.unlock();
+  shell.onSoundToggle = (on) => audio.setEnabled(on);
+}
 
 const rects = () => {
   const l = presenter.layout;
@@ -56,7 +62,11 @@ function tick(): void {
   const l = presenter.layout;
   fb.resize(l.fbW, l.fbH);
   const raws = pointer.drain();
-  if (shell) { const { stg, scr } = rects(); shell.tick(raws, stg, scr); }
+  if (shell) {
+    const { stg, scr } = rects();
+    shell.tick(raws, stg, scr);
+    audio.update(shell.musicBeat, shell.state === 'play' || shell.state === 'hub' || shell.state === 'result' || shell.state === 'speedup' ? shell.session.bpm : 140, shell.musicOn);
+  }
   else demoT += STEP_MS;
 }
 
@@ -86,7 +96,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     shell?.pause();
     pointer.reset();
-  }
+    audio.suspend();
+  } else audio.resume();
 });
 
 // API de pruebas (Playwright). Coordenadas en pixeles del escenario del microjuego.
@@ -115,6 +126,7 @@ const api = {
       ticks,
     },
   sfx: () => [...sfxLog],
+  audio: () => ({ state: audio.ctx?.state ?? 'none', step: (audio as unknown as { scheduledStep: number }).scheduledStep }),
   fbHash: () => {
     let h = 0x811c9dc5;
     for (let i = 0; i < fb.pix.length; i++) h = Math.imul(h ^ fb.pix[i], 0x01000193);
