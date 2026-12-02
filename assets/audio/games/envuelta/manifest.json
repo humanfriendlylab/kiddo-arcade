@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "envuelta.fold",
+      "file": "games/envuelta/pliegue.wav",
+      "category": "sfx",
+      "game": "envuelta",
+      "when": "Cada solapa de papel que se pliega.",
+      "duration": "0,1 s",
+      "status": "provisional"
+    },
+    {
+      "id": "envuelta.wrong",
+      "file": "games/envuelta/pliegue-mal.wav",
+      "category": "sfx",
+      "game": "envuelta",
+      "when": "Gesto hacia una solapa que no corresponde.",
+      "duration": "0,15 s",
+      "status": "provisional"
+    }
+  ]
+}

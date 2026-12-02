@@ -29,6 +29,8 @@ export interface GfxSpec {
 
 export interface GfxManifest {
   version: number;
+  /** manifiestos por microjuego (relativos a assets/graphics/) */
+  include?: string[];
   assets: GfxSpec[];
 }
 
@@ -114,8 +116,17 @@ export class GraphicStore {
     try {
       const res = await fetch(`${BASE}graphics/manifest.json?v=${Date.now()}`);
       const m = (await res.json()) as GfxManifest;
+      const all = [...m.assets];
+      for (const inc of m.include ?? []) {
+        try {
+          const r2 = await fetch(`${BASE}graphics/${inc}?v=${Date.now()}`);
+          if (r2.ok && !(r2.headers.get('content-type') ?? '').includes('text/html')) all.push(...((await r2.json()) as GfxManifest).assets);
+        } catch (e) {
+          this.problem({ id: inc, kind: 'spec', msg: `manifiesto con error: graphics/${inc} (${(e as Error).message})` });
+        }
+      }
       this.specs.clear();
-      for (const s of m.assets) {
+      for (const s of all) {
         if (this.specs.has(s.id)) this.problem({ id: s.id, kind: 'spec', msg: `id repetido en el manifiesto` });
         this.specs.set(s.id, s);
       }
@@ -169,7 +180,7 @@ export class GraphicStore {
 
   /** Recarga un archivo cambiado (relativo a assets/). Devuelve los ids afectados. */
   async reload(file: string): Promise<string[]> {
-    if (file === 'graphics/manifest.json') {
+    if (file.endsWith('manifest.json')) {
       await this.loadManifest();
       const ids = [...this.specs.keys()];
       await Promise.all(ids.map((id) => this.loadOne(id)));

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "corta-papas.chop",
+      "file": "games/corta-papas/corte.wav",
+      "category": "sfx",
+      "game": "corta-papas",
+      "when": "Cada corte del cuchillo (suena muchas veces seguidas: corto y con variación).",
+      "duration": "menos de 0,1 s",
+      "status": "provisional",
+      "pitchVar": 1.5
+    }
+  ]
+}

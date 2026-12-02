@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "fachero.grab",
+      "file": "games/fachero/agarra.wav",
+      "category": "sfx",
+      "game": "fachero",
+      "when": "Se agarran los lentes.",
+      "duration": "0,06 s",
+      "status": "provisional"
+    },
+    {
+      "id": "fachero.miss",
+      "file": "games/fachero/casi.wav",
+      "category": "sfx",
+      "game": "fachero",
+      "when": "Se sueltan los lentes fuera del lugar.",
+      "duration": "0,15 s",
+      "status": "provisional"
+    }
+  ]
+}

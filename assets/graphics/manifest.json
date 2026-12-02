@@ -1,5 +1,18 @@
 {
   "version": 1,
+  "_doc": "Recursos del shell y compartidos. Cada microjuego tiene su propio manifiesto en games/<id>/manifest.json (las rutas 'file' son relativas a assets/graphics/).",
+  "include": [
+    "games/vuelta-justa/manifest.json",
+    "games/en-su-punto/manifest.json",
+    "games/corta-papas/manifest.json",
+    "games/dale-sabor/manifest.json",
+    "games/hasta-ahi/manifest.json",
+    "games/envuelta/manifest.json",
+    "games/al-palito/manifest.json",
+    "games/sale-esa/manifest.json",
+    "games/en-que-bolsa/manifest.json",
+    "games/fachero/manifest.json"
+  ],
   "assets": [
     {
       "id": "brand/kiddtendo-logo",
@@ -128,85 +141,6 @@
       ],
       "game": "shell",
       "role": "Campana de mostrador al final del riel del temporizador.",
-      "status": "provisional"
-    },
-    {
-      "id": "vuelta-justa/fondo",
-      "file": "games/vuelta-justa/fondo.png",
-      "size": [
-        160,
-        240
-      ],
-      "frames": 3,
-      "frameNames": [
-        "normal",
-        "acierto",
-        "error"
-      ],
-      "anchor": [
-        0,
-        0
-      ],
-      "alpha": "opaque",
-      "game": "vuelta-justa",
-      "role": "Cocina con plancha. 3 versiones: normal, acierto (pared amarilla) y error (pared oscura): el resultado se comunica con el fondo, sin cartel. La carne va centrada en (80,132).",
-      "status": "provisional"
-    },
-    {
-      "id": "vuelta-justa/carne",
-      "file": "games/vuelta-justa/carne.png",
-      "size": [
-        96,
-        56
-      ],
-      "frames": 9,
-      "frameNames": [
-        "cruda-0",
-        "cruda-1",
-        "cruda-2",
-        "jugos-a",
-        "jugos-b",
-        "quemada-arriba",
-        "sellada",
-        "palida",
-        "carbonizada"
-      ],
-      "anchor": [
-        48,
-        25
-      ],
-      "game": "vuelta-justa",
-      "role": "Smash burger en la plancha. cruda-0..2: el borde se dora de a poco; jugos-a/b alternan en el momento justo; quemada-arriba si se pasa; después de dar vuelta: sellada (gana), palida (cruda) o carbonizada (tarde).",
-      "status": "provisional"
-    },
-    {
-      "id": "vuelta-justa/espatula",
-      "file": "games/vuelta-justa/espatula.png",
-      "size": [
-        72,
-        16
-      ],
-      "anchor": [
-        20,
-        7
-      ],
-      "game": "vuelta-justa",
-      "role": "Espátula (la sostiene el guante de Quillito).",
-      "status": "provisional"
-    },
-    {
-      "id": "vuelta-justa/guante",
-      "file": "games/vuelta-justa/guante.png",
-      "size": [
-        30,
-        26
-      ],
-      "anchor": [
-        12,
-        12
-      ],
-      "game": "vuelta-justa",
-      "role": "Guante blanco de Quillito agarrando el mango.",
       "status": "provisional"
     },
     {

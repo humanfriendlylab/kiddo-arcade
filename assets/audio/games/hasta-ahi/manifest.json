@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "hasta-ahi.press",
+      "file": "games/hasta-ahi/boton.wav",
+      "category": "sfx",
+      "game": "hasta-ahi",
+      "when": "Se aprieta el botón de la máquina.",
+      "duration": "0,08 s",
+      "status": "provisional"
+    },
+    {
+      "id": "hasta-ahi.pour",
+      "file": "games/hasta-ahi/chorro.wav",
+      "category": "loop",
+      "game": "hasta-ahi",
+      "when": "Chorro de gaseosa mientras se mantiene apretado.",
+      "duration": "loop de 1 s",
+      "status": "pendiente",
+      "loop": true,
+      "volume": 0.6
+    }
+  ]
+}

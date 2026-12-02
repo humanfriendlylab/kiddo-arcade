@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "dale-sabor.shake",
+      "file": "games/dale-sabor/salero.wav",
+      "category": "loop",
+      "game": "dale-sabor",
+      "when": "Mientras se mueve el salero sobre las papas.",
+      "duration": "loop de 1 s",
+      "status": "pendiente",
+      "loop": true,
+      "volume": 0.5
+    }
+  ]
+}

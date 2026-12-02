@@ -1,5 +1,18 @@
 {
   "version": 1,
+  "_doc": "Eventos del shell, compartidos y musica. Cada microjuego tiene sus eventos en games/<id>/manifest.json (las rutas 'file' son relativas a assets/audio/).",
+  "include": [
+    "games/vuelta-justa/manifest.json",
+    "games/en-su-punto/manifest.json",
+    "games/corta-papas/manifest.json",
+    "games/dale-sabor/manifest.json",
+    "games/hasta-ahi/manifest.json",
+    "games/envuelta/manifest.json",
+    "games/al-palito/manifest.json",
+    "games/sale-esa/manifest.json",
+    "games/en-que-bolsa/manifest.json",
+    "games/fachero/manifest.json"
+  ],
   "events": [
     {
       "id": "music.titulo",
@@ -110,150 +123,6 @@
       "game": "shared",
       "when": "Error dentro de cualquier microjuego que no tenga uno propio.",
       "duration": "0,18 a 0,25 s",
-      "status": "provisional"
-    },
-    {
-      "id": "vuelta-justa.flip",
-      "file": "games/vuelta-justa/vuelta.wav",
-      "category": "sfx",
-      "game": "vuelta-justa",
-      "when": "La espátula da vuelta la carne.",
-      "duration": "0,1 a 0,2 s",
-      "status": "pendiente"
-    },
-    {
-      "id": "vuelta-justa.sizzle",
-      "file": "games/vuelta-justa/plancha.wav",
-      "category": "loop",
-      "game": "vuelta-justa",
-      "when": "Chisporroteo continuo de la carne en la plancha mientras dura el juego.",
-      "duration": "loop de 1 s sin cortes",
-      "status": "pendiente",
-      "loop": true,
-      "volume": 0.5
-    },
-    {
-      "id": "en-su-punto.fry",
-      "file": "games/en-su-punto/aceite.wav",
-      "category": "loop",
-      "game": "en-su-punto",
-      "when": "Burbujeo del aceite mientras la canasta está sumergida (más intenso al principio, se calma cuando están doradas).",
-      "duration": "loop de 1 s",
-      "status": "pendiente",
-      "loop": true,
-      "volume": 0.5
-    },
-    {
-      "id": "en-su-punto.wrong",
-      "file": "games/en-su-punto/canasta-mal.wav",
-      "category": "sfx",
-      "game": "en-su-punto",
-      "when": "Gesto en una dirección que no corresponde.",
-      "duration": "0,15 s",
-      "status": "pendiente"
-    },
-    {
-      "id": "corta-papas.chop",
-      "file": "games/corta-papas/corte.wav",
-      "category": "sfx",
-      "game": "corta-papas",
-      "when": "Cada corte del cuchillo (suena muchas veces seguidas: corto y con variación).",
-      "duration": "menos de 0,1 s",
-      "status": "provisional",
-      "pitchVar": 1.5
-    },
-    {
-      "id": "dale-sabor.shake",
-      "file": "games/dale-sabor/salero.wav",
-      "category": "loop",
-      "game": "dale-sabor",
-      "when": "Mientras se mueve el salero sobre las papas.",
-      "duration": "loop de 1 s",
-      "status": "pendiente",
-      "loop": true,
-      "volume": 0.5
-    },
-    {
-      "id": "hasta-ahi.press",
-      "file": "games/hasta-ahi/boton.wav",
-      "category": "sfx",
-      "game": "hasta-ahi",
-      "when": "Se aprieta el botón de la máquina.",
-      "duration": "0,08 s",
-      "status": "provisional"
-    },
-    {
-      "id": "hasta-ahi.pour",
-      "file": "games/hasta-ahi/chorro.wav",
-      "category": "loop",
-      "game": "hasta-ahi",
-      "when": "Chorro de gaseosa mientras se mantiene apretado.",
-      "duration": "loop de 1 s",
-      "status": "pendiente",
-      "loop": true,
-      "volume": 0.6
-    },
-    {
-      "id": "envuelta.fold",
-      "file": "games/envuelta/pliegue.wav",
-      "category": "sfx",
-      "game": "envuelta",
-      "when": "Cada solapa de papel que se pliega.",
-      "duration": "0,1 s",
-      "status": "provisional"
-    },
-    {
-      "id": "envuelta.wrong",
-      "file": "games/envuelta/pliegue-mal.wav",
-      "category": "sfx",
-      "game": "envuelta",
-      "when": "Gesto hacia una solapa que no corresponde.",
-      "duration": "0,15 s",
-      "status": "provisional"
-    },
-    {
-      "id": "al-palito.drop",
-      "file": "games/al-palito/lanzamiento.wav",
-      "category": "sfx",
-      "game": "al-palito",
-      "when": "Se lanza el aro.",
-      "duration": "0,1 s",
-      "status": "provisional"
-    },
-    {
-      "id": "al-palito.miss",
-      "file": "games/al-palito/afuera.wav",
-      "category": "sfx",
-      "game": "al-palito",
-      "when": "El aro cae afuera.",
-      "duration": "0,2 s",
-      "status": "provisional"
-    },
-    {
-      "id": "sale-esa.ok",
-      "file": "games/sale-esa/pedido-ok.wav",
-      "category": "sfx",
-      "game": "sale-esa",
-      "when": "Burger correcta entregada (antes del último pedido).",
-      "duration": "0,1 s",
-      "status": "provisional"
-    },
-    {
-      "id": "fachero.grab",
-      "file": "games/fachero/agarra.wav",
-      "category": "sfx",
-      "game": "fachero",
-      "when": "Se agarran los lentes.",
-      "duration": "0,06 s",
-      "status": "provisional"
-    },
-    {
-      "id": "fachero.miss",
-      "file": "games/fachero/casi.wav",
-      "category": "sfx",
-      "game": "fachero",
-      "when": "Se sueltan los lentes fuera del lugar.",
-      "duration": "0,15 s",
       "status": "provisional"
     }
   ]

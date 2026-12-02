@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "al-palito.drop",
+      "file": "games/al-palito/lanzamiento.wav",
+      "category": "sfx",
+      "game": "al-palito",
+      "when": "Se lanza el aro.",
+      "duration": "0,1 s",
+      "status": "provisional"
+    },
+    {
+      "id": "al-palito.miss",
+      "file": "games/al-palito/afuera.wav",
+      "category": "sfx",
+      "game": "al-palito",
+      "when": "El aro cae afuera.",
+      "duration": "0,2 s",
+      "status": "provisional"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "en-su-punto.fry",
+      "file": "games/en-su-punto/aceite.wav",
+      "category": "loop",
+      "game": "en-su-punto",
+      "when": "Burbujeo del aceite mientras la canasta está sumergida (más intenso al principio, se calma cuando están doradas).",
+      "duration": "loop de 1 s",
+      "status": "pendiente",
+      "loop": true,
+      "volume": 0.5
+    },
+    {
+      "id": "en-su-punto.wrong",
+      "file": "games/en-su-punto/canasta-mal.wav",
+      "category": "sfx",
+      "game": "en-su-punto",
+      "when": "Gesto en una dirección que no corresponde.",
+      "duration": "0,15 s",
+      "status": "pendiente"
+    }
+  ]
+}

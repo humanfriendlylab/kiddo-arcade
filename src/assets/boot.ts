@@ -45,7 +45,7 @@ if (import.meta.hot) {
   import.meta.hot.on('kiddo:asset', async (e: AssetEvent) => {
     if (e.file.startsWith('graphics/')) {
       await gfx.reload(e.file);
-      if (e.file === 'graphics/manifest.json') registerFallbacks();
+      if (e.file.endsWith('manifest.json')) registerFallbacks();
     }
     if (e.file.startsWith('fonts/display')) await display.load();
     for (const fn of listeners) await fn(e);

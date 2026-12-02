@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "sale-esa.ok",
+      "file": "games/sale-esa/pedido-ok.wav",
+      "category": "sfx",
+      "game": "sale-esa",
+      "when": "Burger correcta entregada (antes del último pedido).",
+      "duration": "0,1 s",
+      "status": "provisional"
+    }
+  ]
+}

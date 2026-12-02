@@ -62,8 +62,17 @@ export class SoundOut {
   async loadManifest(): Promise<void> {
     try {
       const res = await fetch(`${BASE}audio/manifest.json?v=${Date.now()}`);
-      const m = (await res.json()) as { events: SoundSpec[] };
-      this.specs = new Map(m.events.map((e) => [e.id, e]));
+      const m = (await res.json()) as { events: SoundSpec[]; include?: string[] };
+      const all = [...m.events];
+      for (const inc of m.include ?? []) {
+        try {
+          const r2 = await fetch(`${BASE}audio/${inc}?v=${Date.now()}`);
+          if (r2.ok && !(r2.headers.get('content-type') ?? '').includes('text/html')) all.push(...((await r2.json()) as { events: SoundSpec[] }).events);
+        } catch (e) {
+          this.problems.push({ id: inc, msg: `manifiesto con error: audio/${inc} (${(e as Error).message})` });
+        }
+      }
+      this.specs = new Map(all.map((e) => [e.id, e]));
     } catch (e) {
       this.problems.push({ id: 'manifest', msg: `no se pudo leer audio/manifest.json (${(e as Error).message})` });
     }
@@ -98,7 +107,7 @@ export class SoundOut {
   /** Recarga un archivo cambiado (relativo a assets/). */
   async reload(file: string): Promise<void> {
     if (!this.ctx) return;
-    if (file === 'audio/manifest.json') {
+    if (file.endsWith('manifest.json')) {
       await this.loadManifest();
       await Promise.all([...this.specs.keys()].map((id) => this.loadOne(id)));
       return;

@@ -16,10 +16,15 @@ const CHECK = process.argv.includes('--check');
 const GFX_DIR = 'assets/graphics';
 const PROD = 'production/graphics';
 const MARK = 'kiddo:placeholder';
-const gfxManifest = JSON.parse(readFileSync(`${GFX_DIR}/manifest.json`, 'utf8'));
+function loadManifest(dir, key) {
+  const m = JSON.parse(readFileSync(`${dir}/manifest.json`, 'utf8'));
+  for (const inc of m.include ?? []) if (existsSync(`${dir}/${inc}`)) m[key].push(...JSON.parse(readFileSync(`${dir}/${inc}`, 'utf8'))[key]);
+  return m;
+}
+const gfxManifest = loadManifest(GFX_DIR, 'assets');
 const AUD_DIR = 'assets/audio';
 const AUD_PROD = 'production/audio';
-const audManifest = JSON.parse(readFileSync(`${AUD_DIR}/manifest.json`, 'utf8'));
+const audManifest = loadManifest(AUD_DIR, 'events');
 const isPlaceholderWav = (path) => existsSync(path) && readFileSync(path).subarray(0, 512).includes('kiddo-synth');
 const palette = JSON.parse(readFileSync('src/data/palette.json', 'utf8'));
 
