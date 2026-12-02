@@ -1,45 +1,38 @@
-# Biblia visual y técnica — KIDDO ARCADE (v0.2, operativa)
+# Biblia visual y técnica — KIDDO ARCADE (v0.3)
 
-Estado: **propuesta en aprobación (Fase 2)**. Lo marcado ⚑ requiere tu OK antes de producir los otros 9 juegos con arte final.
+Desde el 2/12 el arte final lo produce la diseñadora. Este documento fija lo que **el juego necesita** (pantalla, piso de legibilidad, especificación de recursos). El **estilo** lo define ella y lo aprueba Nacho.
 
-## Pantalla
-- ⚑ **Resolución interna 180×320** (comparativa: `docs/research/resolucion/`). Escenario del microjuego **160×240** = pantalla GBA girada. Escala entera en píxeles del dispositivo; el borde a cuadros llena el sobrante.
-- Unidad: 1 píxel lógico. Nada se dibuja fuera de la grilla: framebuffer indexado, sin blending, sin rotación libre (espejados; giros de 90°).
-- Zonas: HUD superior 0–40 (vidas izq., pedido der.), escenario 40–280, temporizador 280–320. La consigna ocupa y 28–49 del escenario el primer beat: ahí no va lo único tocable.
+## Aprobado
+- Resolución interna **180×320**, escenario **160×240**, escala entera en píxeles de dispositivo (sin suavizado). Filas o columnas extra en teléfonos más largos: fondo a cuadros de marca.
+- Formato vertical. Temporizador: **Quillito corre hacia la campana**.
 
-## Paleta (`assets/src/palette.json`, RGB555)
-- Banco 0 **marca** (shell/HUD): tinta `#101D35`, crema `#F2EFE4`, azul `#045699`, celeste `#50B0E0`, naranja `#FF7A0D`, amarillo `#FFCD53`, rojo, verde, pizarra, gris. Muestreados de archivos oficiales.
-- Banco 1 **carne/pan**, banco 2 **cocina**. Índices 1/2/3 = tinta/crema/blanco en todos los bancos. Máx. 15 colores por sprite.
-- Juegos nuevos pueden sumar 1 banco propio (rampas de 3–4 tonos).
+## Piso de legibilidad (a aprobar) — ver `production/graphics/references/estandar-visual.html`
+1. Protagonista grande: 40–60 % del ancho del escenario.
+2. Contorno de 1 px (azul de marca en personajes y packaging; tinta en comida y utensilios).
+3. Luz desde arriba a la izquierda, 2–4 tonos por material.
+4. Estados legibles por imagen, sin depender de texto ni medidores.
+5. 2–4 cuadros por acción: anticipación, acción, impacto.
 
-## Dibujo
-- Contorno 1 px: **azul de marca** para personajes y objetos de marca (Kiddito, packaging); **tinta** para comida y utensilios.
-- Luz arriba-izquierda. Sombreado por **manchas agrupadas** (ruido suave), nunca ruido píxel a píxel; dither Bayer solo en superficies grandes (plancha, sombras).
-- Perspectiva **3/4 alta** en todas las mesadas; objeto protagonista del 40 al 60 % del ancho del escenario.
-- Comida fiel al proceso real: la smash burger se dora **por el borde** primero, aparecen jugos arriba = momento de dar vuelta, después el borde se quema y sale humo.
-- Las manos del jugador son los **guantes blancos de Kiddito** (rubber hose).
+## Recursos (cómo se especifican)
+- Todo gráfico tiene un id estable y una entrada en su manifiesto (`assets/graphics/manifest.json` y `assets/graphics/games/<id>/manifest.json`): tamaño de cuadro exacto, cuadros con nombre en tira horizontal, pivote, puntos con nombre, alfa (`binary` por defecto, `soft` para vidrio/líquido/humo, `opaque` para fondos), función y estado.
+- Plantilla del tamaño exacto + guía a 4× (pivote, cuadros, 9-slice, puntos) + catálogo: `npm run assets`.
+- La lógica nunca depende del tamaño de una imagen: hitboxes y tolerancias en `logic.ts`; puntos de encaje en el manifiesto (`points`).
+- Paleta de marca como guía (`production/graphics/kiddo-paleta.ase`): naranja `#FF7A0D`, azul `#045699`, crema `#F2EFE4`, celeste `#50B0E0`, tinta `#101D35`. Los colores fuera de paleta solo generan un aviso.
 
-## Tipografía (bitmap, dentro del framebuffer)
-- HUD 5×7 (mayúsculas, acentos, ñ, ¡¿). Consignas: fuente propia de 11 px, trazo de 2 px, contorno tinta.
-- Barlow / Baloo quedan para documentos (no son dibujables a esta escala).
+## Tipografía
+- **Titulares** (consignas, carteles, botones, títulos): fuente reemplazable `assets/fonts/display.ttf` (provisoria: Lilita One, OFL), rasterizada a la resolución del juego. Tamaño mínimo 16 px; consignas 20–24 px; contorno tinta de 1 px sobre fondos activos.
+- **Pixelada 5×7**: solo números chicos e indicadores (pedido, puntaje).
+- Pendiente de Kiddo: tipografías del manual y wordmark "Kiddo" original. El logo usado es el **sello oficial**.
+
+## Interfaz (kit `src/shell/ui.ts`)
+- Fondo a cuadros de marca que se desplaza en diagonal; marco blanco redondeado del escenario (9-slice); botones 9-slice (normal / presionado / apagado); barra superior con sello, vidas y pedido.
+- **Cartel de consigna**: estallido + texto de titulares, entra con sobrepaso de escala (~140 ms), late al beat, sigue sobre el juego el primer beat y se va de golpe.
+- Transición intermedio → juego: **iris** desde el centro (~0,25 s, medido en WarioWare).
+- Resultado: el fondo del juego cambia al instante (amarillo = bien, oscuro = mal) + palabra corta; en el intermedio Quillito festeja o se pone triste.
+- Apertura: logo Kiddtendo con degradado arcoíris en movimiento y barrido a blanco, destello y campana. (Riesgo de marca del logo: ver `docs/LICENCIAS.md`.)
+- Carga: solo si realmente se está cargando; Quillito arma una burger con el progreso real.
 
 ## Animación y feedback
-- 2–4 frames por acción, con anticipación (la espátula espera a la derecha y "late" en la ventana) e impacto (salto, canto, caída).
-- ⚑ **Acierto/fallo sin texto**, como WarioWare: la pared del escenario cambia al instante (amarillo = bien, oscuro = mal) + palabra corta (JUSTO! / CRUDA / QUEMADA).
-- Todo se sincroniza al beat (140/160/192 BPM). Microjuego = 8 beats.
-
-## HUD y temporizador
-- ⚑ **Temporizador "Kiddito corre a la campana"** (reemplaza la bomba): avanza por la pista inferior; 3-2-1 en los últimos beats con tic audible; "DING!" al timeout.
-- Vidas: 3 corazones (⚑ alternativa propuesta: 3 burgers).
-
-## Pipelines de assets (medido sobre Vuelta Justa y Kiddito)
-| Pipeline | Uso | Resultado |
-|---|---|---|
-| A — grilla a mano (`*.spr.txt`) | íconos chicos (corazones) | preciso, lento para > 16 px |
-| B — IA + normalización | **descartado por ahora** | no se generó: con 180 px de ancho, reducir una ilustración IA da los mismos problemas que las referencias (píxeles mixtos); se reservan los créditos de Magnific |
-| C — procedural horneado a sprite (`src/engine/bake.ts`) | comida, utensilios, Kiddito, fondos | **elegido**: variantes y estados gratis (9 frames de carne del mismo código), paleta garantizada |
-| D — reducción de originales de marca (`tools/reduce.mjs`, `tools/logo.mjs`) | logos y referencias de proporción | logo Kiddtendo limpio a 140×31; Kiddito reducido sirve de guía, no de asset |
-
-## Validación automática
-- Tests: framebuffer solo con índices definidos; grilla s×s de un color en 6 DPR; cada juego gana/pierde/timeout.
-- Hoja de contactos a 1× (`?sheet`) para silueta y lectura.
+- Todo al beat (140/160/192 BPM; microjuego = 8 beats).
+- Respuesta al input en el mismo cuadro; impacto con 1–2 px de sacudida; sin partículas o textos decorativos que tapen la lectura.
+- Escala por profundidad (pseudo-3D) con `imgX` en pasos de 1/16; oclusión dibujando mitades por separado.

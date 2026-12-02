@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Estándar visual · qué quise decir con "nivel de dibujo"</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#F2EFE4;color:#101D35}
+header{background:#101D35;color:#F2EFE4;padding:20px 28px}h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.85;max-width:900px}
+main{padding:20px 28px;max-width:1200px}h2{border-bottom:3px solid #FF7A0D;padding-bottom:4px;margin-top:32px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}figure{margin:0;background:#fff;border:2px solid #101D35;border-radius:8px;padding:8px;max-width:660px}
+figure img{display:block;image-rendering:pixelated;max-width:100%}figcaption{font-size:13px;margin-top:6px}
+table{border-collapse:collapse;background:#fff;width:100%;margin-top:10px}td,th{border:1px solid #ddd;padding:8px;vertical-align:top;text-align:left}th{background:#101D35;color:#F2EFE4}
+.ok{color:#2b8a2b;font-weight:700}.no{color:#c0392b;font-weight:700}.note{background:#FFE5A0;border-left:4px solid #FF7A0D;padding:10px 14px;margin:16px 0}
+</style></head><body>
+<header><h1>Qué quise decir con "nivel de dibujo"</h1>
+<p>No era "el dibujo de Vuelta Justa está aprobado". Era el <b>grado de terminación y legibilidad</b> que tiene que alcanzar cada microjuego: cinco criterios concretos que se pueden revisar en cualquier pantalla. Con la diseñadora en el equipo, esto deja de ser un dibujo mío y pasa a ser una <b>especificación</b>: ella define el estilo; estos criterios garantizan que el juego se lea y se juegue bien.</p></header>
+<main>
+
+<h2>1. El mismo juego en dos grados de terminación</h2>
+<div class="row">
+<figure><img src="estandar/vj-plancha.png" width="640"><figcaption><b>Vuelta Justa (v0.2)</b>: la carne ocupa media pantalla, tiene contorno, luz, volumen (el canto) y cambia de estado por color. Arte provisorio hecho por código: <i>el piso de legibilidad</i>, no el estilo final.</figcaption></figure>
+<figure><img src="estandar/greybox-papas.png" width="640"><figcaption><b>Freír las papas (greybox)</b>: bloques planos sin volumen ni contorno; las papas "parecen manteca" (tu observación). Es lo que hay que superar.</figcaption></figure>
+</div>
+
+<h2>2. Los cinco criterios</h2>
+<table>
+<tr><th>Criterio</th><th>Qué significa</th><th>Vuelta Justa v0.2</th><th>Greybox</th><th>Referencia</th></tr>
+<tr><td><b>Protagonista grande</b></td><td>El objeto de la acción ocupa del 40 al 60 % del ancho del escenario (160 px) y se lee en 1 segundo.</td><td class="ok">96 px (60 %)</td><td class="no">papas de 6 px</td><td>WarioWare: el objeto ocupa la escena; PDF "Objeto grande".</td></tr>
+<tr><td><b>Contorno de 1 px</b></td><td>Silueta separada del fondo con una línea oscura (azul de marca para personajes, tinta para comida).</td><td class="ok">sí</td><td class="no">no</td><td>Ilustración Kiddo: "línea fina azul, rellenos planos".</td></tr>
+<tr><td><b>Luz desde arriba a la izquierda</b></td><td>2 a 4 tonos por material, siempre con la misma dirección de luz: da volumen sin ruido.</td><td class="ok">sí</td><td class="no">un tono</td><td>Pixel art GBA.</td></tr>
+<tr><td><b>Estados legibles por imagen</b></td><td>Cada estado de juego (crudo, dorado, quemado; lleno, rebalsado) cambia color o forma sin necesidad de texto.</td><td class="ok">9 estados</td><td class="no">depende de un medidor y del texto "AHORA"</td><td>WarioWare: el fondo cambia al instante al ganar o perder.</td></tr>
+<tr><td><b>2 a 4 cuadros por acción</b></td><td>Anticipación → acción → impacto. Menos cuadros bien elegidos, no animación decorativa.</td><td class="ok">vuelta: subir, canto, caer</td><td class="no">sin animación</td><td>Medición del video: transiciones de 0,23 s.</td></tr>
+</table>
+
+<h2>3. Ejemplo de "estados legibles": la carne en 9 cuadros</h2>
+<figure><img src="estandar/vj-carne-estados.png" width="1152"><figcaption>Tira real que usa el juego (<code>assets/graphics/games/vuelta-justa/carne.png</code>, provisorio). De izquierda a derecha: cruda con el borde dorándose (3), jugos arriba = momento justo (2), quemada arriba, y la cara de abajo después de dar vuelta: sellada (gana), pálida (temprano), carbonizada (tarde). La diseñadora puede redibujar los 9 con su estilo: lo que se mantiene es la <b>secuencia de lectura</b>.</figcaption></figure>
+
+<h2>4. Contra qué se compara</h2>
+<div class="row">
+<figure><img src="estandar/warioware-ref.png" width="480"><figcaption><b>WarioWare (GBA)</b>, captura de análisis (no se usa en el juego): fondo plano, objeto grande, contorno oscuro, consigna enorme. Lo que importa es la <b>claridad</b>, no copiar su dibujo.</figcaption></figure>
+<figure><img src="estandar/ia-freir.png" width="480"><figcaption><b>Referencia IA</b> (intención, no especificación): composición y tono Kiddo. Ojo: mezcla tamaños de píxel y degradados; no hay que reproducir eso.</figcaption></figure>
+</div>
+
+<div class="note"><b>Propuesta para aprobar (o cambiar):</b> estos cinco criterios quedan como <i>piso técnico</i> que yo verifico en cada microjuego. El <i>estilo</i> (trazo, paleta fina, personalidad de Quillito y de la comida) lo define la diseñadora y lo aprobás vos.</div>
+</main></body></html>
