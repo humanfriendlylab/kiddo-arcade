@@ -21,6 +21,52 @@ code{background:var(--cream);padding:1px 4px;border-radius:3px;font-size:13px}
 <main>
 
 <section>
+<h2><span class="tag">v0.2-fase2</span>Fase 2 · Base estética para aprobar — miércoles 2/12</h2>
+<p>Experiencia completa desde el encendido: <b>apertura Kiddtendo → carga → título → menú → intermedio → microjuego</b>, con música y efectos originales. <b>Vuelta Justa</b> con arte final como estándar. Los otros 9 microjuegos están <b>jugables en greybox</b> (lógica y tests completos, arte pendiente de tu aprobación). Ritmo WarioWare: 8 beats por microjuego.</p>
+
+<h3>Shell (capturas reales, 360×640 @3)</h3>
+<div class="shots"><figure><img src="img/v0.2/s01_power.png"><figcaption>Encendido (habilita el audio)</figcaption></figure><figure><img src="img/v0.2/s03_boot_logo.png"><figcaption>Apertura Kiddtendo + campana</figcaption></figure><figure><img src="img/v0.2/s04_loading.png"><figcaption>Carga: Kiddito corre</figcaption></figure><figure><img src="img/v0.2/s05_title.png"><figcaption>Título</figcaption></figure><figure><img src="img/v0.2/s06_menu.png"><figcaption>Menú</figcaption></figure><figure><img src="img/v0.2/s07_hub.png"><figcaption>Intermedio: Kiddito</figcaption></figure><figure><img src="img/v0.2/s08_hub_consigna.png"><figcaption>Consigna grande antes del juego</figcaption></figure></div>
+
+<h3>Vuelta Justa con arte final</h3>
+<div class="shots"><figure><img src="img/v0.2/vj/03_consigna.png"><figcaption>Consigna sobre el juego</figcaption></figure><figure><img src="img/v0.2/vj/04_ventana_dorada.png"><figcaption>Borde dorado + jugos: AHORA</figcaption></figure><figure><img src="img/v0.2/vj/05_vuelta.png"><figcaption>Vuelta con espátula y guante</figcaption></figure><figure><img src="img/v0.2/vj/06_resultado_gana.png"><figcaption>Acierto: pared amarilla</figcaption></figure><figure><img src="img/v0.2/vj/07_resultado_cruda.png"><figcaption>Temprano: cruda</figcaption></figure><figure><img src="img/v0.2/vj/08_quemada.png"><figcaption>Tarde: quemada y humo</figcaption></figure></div>
+
+<h3>Los 10 microjuegos en plena acción</h3>
+<div class="shots"><figure><img src="img/v0.2/g_vuelta-justa.png"><figcaption>Vuelta Justa · ARTE FINAL (en aprobación)</figcaption></figure><figure><img src="img/v0.2/g_en-su-punto.png"><figcaption>En su punto · greybox</figcaption></figure><figure><img src="img/v0.2/g_corta-papas.png"><figcaption>Cortá las papas · greybox</figcaption></figure><figure><img src="img/v0.2/g_dale-sabor.png"><figcaption>Dale sabor · greybox</figcaption></figure><figure><img src="img/v0.2/g_hasta-ahi.png"><figcaption>Hasta ahí · greybox</figcaption></figure><figure><img src="img/v0.2/g_envuelta.png"><figcaption>Envuelta y lista · greybox</figcaption></figure><figure><img src="img/v0.2/g_al-palito.png"><figcaption>Al palito · greybox</figcaption></figure><figure><img src="img/v0.2/g_sale-esa.png"><figcaption>Sale esa · greybox</figcaption></figure><figure><img src="img/v0.2/g_en-que-bolsa.png"><figcaption>¿En qué bolsa? · greybox</figcaption></figure><figure><img src="img/v0.2/g_fachero.png"><figcaption>Fachero · greybox</figcaption></figure></div>
+
+<h3>Video de gameplay</h3>
+<p><code>docs/changelog/video/gameplay_v0.2.mp4</code> — 31 s, 720×1280, grabado cuadro a cuadro desde el framebuffer nativo (sin audio: el audio no se puede capturar así). Recorre de la apertura al game over.</p>
+
+<h3>Pruebas ejecutadas</h3>
+<table>
+<tr><th>Suite</th><th>Resultado</th><th>Qué cubre</th></tr>
+<tr><td><code>npm test</code></td><td class="ok">95/95</td><td>Núcleo + lógica pura de los 10 juegos (incluye chequeos de jugabilidad: ventanas mínimas de 150 ms en Hasta ahí y 90 ms en Al palito).</td></tr>
+<tr><td><code>npm run e2e</code></td><td class="ok">171/171 (18 omitidos a propósito)</td><td>Chromium + WebKit: ganar / cada forma de perder / timeout en cada juego, velocidades 0 y 2; flujo, pausa, grilla en 6 DPR; audio (se habilita al tocar, sigue al juego, se congela en pausa).</td></tr>
+<tr><td>Audio a oído</td><td class="warn">pendiente</td><td>No puedo escucharlo: necesita tu oído (abrilo en el teléfono con sonido).</td></tr>
+<tr><td>Teléfono real · personas</td><td class="warn">pendiente</td><td>Sin cambios desde v0.1.</td></tr>
+</table>
+
+<h3>Decisiones</h3>
+<ul>
+<li><b>Ritmo WarioWare</b> (tu decisión 1/12): 8 beats = 3,4 / 3,0 / 2,5 s. Acelera cada 3 pedidos (medido en el video).</li>
+<li>Consigna en fuente grande propia, sin banda amarilla; resultado comunicado con el color de la pared (como WarioWare), sin cartel.</li>
+<li>Pipeline elegido: <b>procedural horneado a sprite</b> (C) + reducción de originales de marca (D) para logos. IA (B) no se usó: no se gastaron créditos de Magnific.</li>
+<li>Audio 100 % original (no Suno, no samples): chiptune con 4 voces tipo GBA, conducido por el reloj del juego.</li>
+<li>Recalibrados Hasta ahí y Al palito: con los valores de la ficha, la ventana a máxima velocidad era de 78 ms y 38 ms (injugable).</li>
+<li>Logo Kiddtendo usado tal como vino; <span class="warn">riesgo de marca alto</span> (ver <code>docs/LICENCIAS.md</code>).</li>
+</ul>
+
+<h3>Costo del primer microjuego</h3>
+<p><span class="warn">No pude medirlo limpio</span>: el cronómetro arrancó el 1/12 a las 17:02 y la sesión se cortó por el límite de uso. Estimación, no medición: ~1 h de producción activa para el set de Vuelta Justa (9 estados de carne, espátula, guante, cocina) en 3 iteraciones. Con kits compartidos (cocina, mostrador, burgers, Kiddito) los 9 restantes deberían costar menos cada uno.</p>
+
+<h3>Bugs y pendientes conocidos</h3>
+<ul>
+<li>El dibujo de las burgers está duplicado en Sale esa y ¿En qué bolsa? → mover a un kit compartido al producir arte.</li>
+<li>Los 9 juegos greybox mezclan azulejos/maderas propios: se unifican con los kits en la Fase 4.</li>
+<li>Al palito: el aro se ve plano (sin agujero legible) en greybox.</li>
+</ul>
+</section>
+
+<section>
 <h2><span class="tag">v0.1-core</span>Fase 1 · Núcleo jugable — martes 1/12</h2>
 <p>Primer ciclo jugable completo: encendido → HUB → consigna → <b>Vuelta Justa</b> (greybox) → resultado → aceleración → game over → reintento, con pausa al ocultar la pestaña. Arte procedural de prueba con la paleta real; el arte final llega en la Fase 2.</p>
 

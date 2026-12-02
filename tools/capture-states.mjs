@@ -12,10 +12,9 @@ const K = (fn, arg) => page.evaluate(fn, arg);
 const until = async (cond) => { for (let i = 0; i < 4000; i++) { if (await K(cond)) return; await K(() => window.__kiddo.step(1)); } throw new Error('timeout'); };
 const shot = (name) => page.screenshot({ path: `${out}/${name}.png`, scale: 'css' });
 
-await page.goto('http://localhost:5173/?test&seed=11&game=vuelta-justa');
+await page.goto('http://localhost:5173/?test&seed=11&game=vuelta-justa&skip');
 await page.waitForFunction(() => window.__kiddo);
-await K(() => window.__kiddo.step(1)); await shot('01_encendido');
-await K(() => window.__kiddo.press(80, 100)); await K(() => window.__kiddo.step(30)); await shot('02_hub');
+await K(() => window.__kiddo.step(30)); await shot('02_hub');
 await until(() => window.__kiddo.state().state === 'play' && window.__kiddo.state().t > 500); await shot('03_consigna');
 await until(() => { const s = window.__kiddo.state(); return s.t > s.debug.windowStart + 100; }); await shot('04_ventana_dorada');
 await K(() => window.__kiddo.press(80, 150)); await K(() => window.__kiddo.step(9)); await shot('05_vuelta');
