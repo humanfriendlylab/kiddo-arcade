@@ -1,0 +1,68 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Catálogo de gráficos · KIDDO ARCADE</title>
+<style>body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#F2EFE4;color:#101D35}header{background:#101D35;color:#F2EFE4;padding:18px 24px}h1{margin:0;font-size:22px}
+main{padding:16px 24px}h2{margin:28px 0 8px;border-bottom:3px solid #FF7A0D;padding-bottom:4px}table{border-collapse:collapse;width:100%;background:#fff}td{border-bottom:1px solid #ddd;padding:8px;vertical-align:top}
+.pv{background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px;min-width:140px}.pv img{image-rendering:pixelated;display:block;margin-bottom:4px}
+.st{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}.st.ok{background:#81D759}.st.prov{background:#FFCD53}.st.falta{background:#F15A43;color:#fff}
+.warn{color:#b45309}.ctx{float:right;width:180px;margin:0 0 8px 12px;border:2px solid #101D35;border-radius:6px}code{font-size:12px}</style></head><body>
+<header><h1>Catálogo de gráficos — KIDDO ARCADE</h1><p>Generado por <code>npm run assets</code>. Para reemplazar un gráfico: exportá un PNG con el mismo nombre y las mismas medidas en la carpeta indicada. El juego se actualiza solo.</p></header><main>
+<h2>shell</h2><table><tr id="brand/kiddtendo-logo">
+<td class="pv"><img src="../../../assets/graphics/brand/kiddtendo-logo.png" style="width:520px"><br><a href="../guides/brand/kiddtendo-logo.guia.png">guía 4x</a> · <a href="../templates/brand/kiddtendo-logo.png">plantilla</a></td>
+<td><b>brand/kiddtendo-logo</b><br><code>assets/graphics/brand/kiddtendo-logo.png</code><br><span class="st prov">provisional</span></td>
+<td>Logo de la apertura. Dibujalo en BLANCO puro sobre transparente: el barrido arcoíris se aplica por código usando su silueta.<br><i>Riesgo de marca alto (forma de píldora similar a Nintendo). Ver docs/LICENCIAS.md.</i></td>
+<td>cuadro 140x31<br>1 cuadro<br>pivote 70,15</td>
+<td>PNG RGBA, sin perfil de color · 140x31 px exactos · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="brand/kiddo-sello">
+<td class="pv"><img src="../../../assets/graphics/brand/kiddo-sello.png" style="width:384px"><br><a href="../guides/brand/kiddo-sello.guia.png">guía 4x</a> · <a href="../templates/brand/kiddo-sello.png">plantilla</a></td>
+<td><b>brand/kiddo-sello</b><br><code>assets/graphics/brand/kiddo-sello.png</code><br><span class="st prov">provisional</span></td>
+<td>Sello oficial de Kiddo para título y menú. Reducción pixel a pixel del logo original (no reescribir el nombre con otra tipografía).</td>
+<td>cuadro 96x96<br>1 cuadro<br>pivote 48,48</td>
+<td>PNG RGBA, sin perfil de color · 96x96 px exactos · alfa duro (cada pixel 100 % opaco o 100 % transparente)<br><span class="warn">7226 px fuera de la paleta de referencia (aviso)</span></td></tr>
+<tr id="characters/quillito">
+<td class="pv"><img src="../../../assets/graphics/characters/quillito/quillito.png" style="width:520px"><br><a href="../guides/characters/quillito/quillito.guia.png">guía 4x</a> · <a href="../templates/characters/quillito/quillito.png">plantilla</a></td>
+<td><b>characters/quillito</b><br><code>assets/graphics/characters/quillito/quillito.png</code><br><span class="st prov">provisional · pendiente de diseño</span></td>
+<td>Quillito grande para título, menú e intermedio. Pies apoyados en la última fila (ancla). Altura del personaje: 90 a 108 px. quieto-1/2 se alternan al ritmo (respiración); festeja y triste reaccionan al pedido anterior.</td>
+<td>cuadro 80x112<br>8 cuadros: quieto-1, quieto-2, parpadeo, festeja-1, festeja-2, triste-1, triste-2, señala<br>pivote 40,111<br>puntos: cabeza 40,30</td>
+<td>PNG RGBA, sin perfil de color · 640x112 px exactos · 8 cuadros de 80x112 en tira horizontal, sin margen · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="characters/quillito-mini">
+<td class="pv"><img src="../../../assets/graphics/characters/quillito/quillito-mini.png" style="width:520px"><br><a href="../guides/characters/quillito/quillito-mini.guia.png">guía 4x</a> · <a href="../templates/characters/quillito/quillito-mini.png">plantilla</a></td>
+<td><b>characters/quillito-mini</b><br><code>assets/graphics/characters/quillito/quillito-mini.png</code><br><span class="st prov">provisional · pendiente de diseño</span></td>
+<td>Quillito del temporizador: corre por el riel hacia la campana. corre-1..4 = ciclo de carrera (1 ciclo por beat); sprint = últimos 3 beats; campana = golpea la campana al terminar el tiempo.</td>
+<td>cuadro 24x32<br>7 cuadros: corre-1, corre-2, corre-3, corre-4, sprint-1, sprint-2, campana<br>pivote 12,31</td>
+<td>PNG RGBA, sin perfil de color · 168x32 px exactos · 7 cuadros de 24x32 en tira horizontal, sin margen · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="ui/corazon">
+<td class="pv"><img src="../../../assets/graphics/ui/corazon.png" style="width:56px"><br><a href="../guides/ui/corazon.guia.png">guía 4x</a> · <a href="../templates/ui/corazon.png">plantilla</a></td>
+<td><b>ui/corazon</b><br><code>assets/graphics/ui/corazon.png</code><br><span class="st prov">provisional</span></td>
+<td>Vida del HUD (3 en fila).</td>
+<td>cuadro 7x7<br>2 cuadros: lleno, vacio<br>pivote 3,3</td>
+<td>PNG RGBA, sin perfil de color · 14x7 px exactos · 2 cuadros de 7x7 en tira horizontal, sin margen · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="ui/campana">
+<td class="pv"><img src="../../../assets/graphics/ui/campana.png" style="width:160px"><br><a href="../guides/ui/campana.guia.png">guía 4x</a> · <a href="../templates/ui/campana.png">plantilla</a></td>
+<td><b>ui/campana</b><br><code>assets/graphics/ui/campana.png</code><br><span class="st prov">provisional</span></td>
+<td>Campana de mostrador al final del riel del temporizador.</td>
+<td>cuadro 20x16<br>2 cuadros: quieta, suena<br>pivote 10,15</td>
+<td>PNG RGBA, sin perfil de color · 40x16 px exactos · 2 cuadros de 20x16 en tira horizontal, sin margen · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr></table>
+<h2>vuelta-justa</h2><img class="ctx" src="../previews/contexto/vuelta-justa.png"><table><tr id="vuelta-justa/fondo">
+<td class="pv"><img src="../../../assets/graphics/games/vuelta-justa/fondo.png" style="width:520px"><br><a href="../guides/games/vuelta-justa/fondo.guia.png">guía 4x</a> · <a href="../templates/games/vuelta-justa/fondo.png">plantilla</a></td>
+<td><b>vuelta-justa/fondo</b><br><code>assets/graphics/games/vuelta-justa/fondo.png</code><br><span class="st prov">provisional</span></td>
+<td>Cocina con plancha. 3 versiones: normal, acierto (pared amarilla) y error (pared oscura): el resultado se comunica con el fondo, sin cartel. La carne va centrada en (80,132).</td>
+<td>cuadro 160x240<br>3 cuadros: normal, acierto, error<br>pivote 0,0</td>
+<td>PNG RGBA, sin perfil de color · 480x240 px exactos · 3 cuadros de 160x240 en tira horizontal, sin margen · totalmente opaco</td></tr>
+<tr id="vuelta-justa/carne">
+<td class="pv"><img src="../../../assets/graphics/games/vuelta-justa/carne.png" style="width:520px"><br><a href="../guides/games/vuelta-justa/carne.guia.png">guía 4x</a> · <a href="../templates/games/vuelta-justa/carne.png">plantilla</a></td>
+<td><b>vuelta-justa/carne</b><br><code>assets/graphics/games/vuelta-justa/carne.png</code><br><span class="st prov">provisional</span></td>
+<td>Smash burger en la plancha. cruda-0..2: el borde se dora de a poco; jugos-a/b alternan en el momento justo; quemada-arriba si se pasa; después de dar vuelta: sellada (gana), palida (cruda) o carbonizada (tarde).</td>
+<td>cuadro 96x56<br>9 cuadros: cruda-0, cruda-1, cruda-2, jugos-a, jugos-b, quemada-arriba, sellada, palida, carbonizada<br>pivote 48,25</td>
+<td>PNG RGBA, sin perfil de color · 864x56 px exactos · 9 cuadros de 96x56 en tira horizontal, sin margen · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="vuelta-justa/espatula">
+<td class="pv"><img src="../../../assets/graphics/games/vuelta-justa/espatula.png" style="width:288px"><br><a href="../guides/games/vuelta-justa/espatula.guia.png">guía 4x</a> · <a href="../templates/games/vuelta-justa/espatula.png">plantilla</a></td>
+<td><b>vuelta-justa/espatula</b><br><code>assets/graphics/games/vuelta-justa/espatula.png</code><br><span class="st prov">provisional</span></td>
+<td>Espátula (la sostiene el guante de Quillito).</td>
+<td>cuadro 72x16<br>1 cuadro<br>pivote 20,7</td>
+<td>PNG RGBA, sin perfil de color · 72x16 px exactos · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr>
+<tr id="vuelta-justa/guante">
+<td class="pv"><img src="../../../assets/graphics/games/vuelta-justa/guante.png" style="width:120px"><br><a href="../guides/games/vuelta-justa/guante.guia.png">guía 4x</a> · <a href="../templates/games/vuelta-justa/guante.png">plantilla</a></td>
+<td><b>vuelta-justa/guante</b><br><code>assets/graphics/games/vuelta-justa/guante.png</code><br><span class="st prov">provisional</span></td>
+<td>Guante blanco de Quillito agarrando el mango.</td>
+<td>cuadro 30x26<br>1 cuadro<br>pivote 12,12</td>
+<td>PNG RGBA, sin perfil de color · 30x26 px exactos · alfa duro (cada pixel 100 % opaco o 100 % transparente)</td></tr></table>
+</main></body></html>

@@ -1,12 +1,8 @@
 // HUD y elementos constantes del shell (greybox de Fase 1, paleta Kiddo real).
 import type { Renderer } from '../engine/fb';
 import { C } from '../engine/palette';
-import { sprite } from '../engine/spr';
+import { gfx } from '../assets/gfx';
 import type { Rect } from './layout';
-
-// Corazon 7x7, banco 0: 1 tinta, c rojo, 3 blanco (brillo), e pizarra (vida perdida)
-const HEART = sprite('hud/heart', 0, ['.11.11.', '1cc1cc1', '1c3ccc1', '1ccccc1', '.1ccc1.', '..1c1..', '...1...'], 3, 3);
-const HEART_EMPTY = sprite('hud/heart-empty', 0, ['.11.11.', '1ee1ee1', '1eeeee1', '1eeeee1', '.1eee1.', '..1e1..', '...1...'], 3, 3);
 
 /** Borde de marca: damero naranja/crema de 8 px como el papel de envolver Kiddo. */
 export function drawBorder(r: Renderer, w: number, h: number, scroll = 0): void {
@@ -19,11 +15,12 @@ export function drawBorder(r: Renderer, w: number, h: number, scroll = 0): void 
 }
 
 export function drawLives(r: Renderer, x: number, y: number, lives: number, max = 3): void {
-  for (let i = 0; i < max; i++) r.spr(i < lives ? HEART : HEART_EMPTY, x + i * 9, y);
+  const h = gfx.get('ui/corazon');
+  for (let i = 0; i < max; i++) r.img(h, x + i * 9, y, { frame: i < lives ? 0 : 1 });
 }
 
 /**
- * Temporizador "Kiddito corre a la campana" (greybox): pista inferior, el
+ * Temporizador "Quillito corre a la campana": pista inferior, el
  * corredor avanza hacia la campana de mostrador; en los ultimos 3 beats
  * aparece el conteo y al final suena la campana.
  */
@@ -35,18 +32,15 @@ export function drawTimer(r: Renderer, area: Rect, t: number, total: number, msP
   // campana de mostrador
   const bx = x1 + 12;
   const shake = rang ? ((Math.floor(t / 50) & 1) ? 1 : -1) : 0;
-  r.ellipse(bx - 7 + shake, y - 4, 14, 10, C.YELLOW, C.INK);
-  r.rect(bx - 9, y + 4, 18, 3, C.GRAY);
-  r.frame(bx - 9, y + 4, 18, 3, C.INK);
-  r.rect(bx - 1 + shake, y - 6, 2, 2, C.INK);
-  // corredor (placeholder de Kiddito: bola naranja con lentes)
+  r.img(gfx.get('ui/campana'), bx + shake, y + 6, { frame: rang ? 1 : 0 });
+  // Quillito corre hacia la campana: un ciclo de carrera por beat, sprint al final
   const p = Math.max(0, Math.min(1, t / total));
   const rx = x0 + Math.round((x1 - x0 - 8) * p);
   const beatsLeft = (total - t) / msPerBeat;
-  const hop = Math.floor(t / (msPerBeat / 2)) & 1 ? 1 : 0;
-  r.ellipse(rx, y - 6 - hop, 10, 10, C.ORANGE, C.BLUE);
-  r.rect(rx + 3, y - 3 - hop, 2, 2, C.BLUE);
-  r.rect(rx + 6, y - 3 - hop, 2, 2, C.BLUE);
+  const q = gfx.get('characters/quillito-mini');
+  const cyc = Math.floor((t / msPerBeat) * 4) % 4;
+  const frame = rang ? 6 : beatsLeft <= 3 ? 4 + (Math.floor((t / msPerBeat) * 4) % 2) : cyc;
+  r.img(q, rang ? bx - 14 : rx + 4, y + 6, { frame });
   if (!rang && beatsLeft <= 3 && beatsLeft > 0) {
     r.text(String(Math.ceil(beatsLeft)), bx, y - 18, C.WHITE, { align: 'center', outline: C.INK });
   }

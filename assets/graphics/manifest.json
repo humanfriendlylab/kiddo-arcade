@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "brand/kiddtendo-logo",
+      "file": "brand/kiddtendo-logo.png",
+      "size": [140, 31],
+      "anchor": [70, 15],
+      "game": "shell",
+      "role": "Logo de la apertura. Dibujalo en BLANCO puro sobre transparente: el barrido arcoíris se aplica por código usando su silueta.",
+      "status": "provisional",
+      "notes": "Riesgo de marca alto (forma de píldora similar a Nintendo). Ver docs/LICENCIAS.md."
+    },
+    {
+      "id": "brand/kiddo-sello",
+      "file": "brand/kiddo-sello.png",
+      "size": [96, 96],
+      "anchor": [48, 48],
+      "game": "shell",
+      "role": "Sello oficial de Kiddo para título y menú. Reducción pixel a pixel del logo original (no reescribir el nombre con otra tipografía).",
+      "status": "provisional",
+      "placeholderFrom": "production/graphics/references/brand/kiddo-sello.png"
+    },
+    {
+      "id": "characters/quillito",
+      "file": "characters/quillito/quillito.png",
+      "size": [80, 112],
+      "frames": 8,
+      "frameNames": ["quieto-1", "quieto-2", "parpadeo", "festeja-1", "festeja-2", "triste-1", "triste-2", "señala"],
+      "anchor": [40, 111],
+      "points": { "cabeza": [40, 30] },
+      "game": "shell",
+      "role": "Quillito grande para título, menú e intermedio. Pies apoyados en la última fila (ancla). Altura del personaje: 90 a 108 px. quieto-1/2 se alternan al ritmo (respiración); festeja y triste reaccionan al pedido anterior.",
+      "status": "pendiente"
+    },
+    {
+      "id": "characters/quillito-mini",
+      "file": "characters/quillito/quillito-mini.png",
+      "size": [24, 32],
+      "frames": 7,
+      "frameNames": ["corre-1", "corre-2", "corre-3", "corre-4", "sprint-1", "sprint-2", "campana"],
+      "anchor": [12, 31],
+      "game": "shell",
+      "role": "Quillito del temporizador: corre por el riel hacia la campana. corre-1..4 = ciclo de carrera (1 ciclo por beat); sprint = últimos 3 beats; campana = golpea la campana al terminar el tiempo.",
+      "status": "pendiente"
+    },
+    {
+      "id": "ui/corazon",
+      "file": "ui/corazon.png",
+      "size": [7, 7],
+      "frames": 2,
+      "frameNames": ["lleno", "vacio"],
+      "anchor": [3, 3],
+      "game": "shell",
+      "role": "Vida del HUD (3 en fila).",
+      "status": "provisional"
+    },
+    {
+      "id": "ui/campana",
+      "file": "ui/campana.png",
+      "size": [20, 16],
+      "frames": 2,
+      "frameNames": ["quieta", "suena"],
+      "anchor": [10, 15],
+      "game": "shell",
+      "role": "Campana de mostrador al final del riel del temporizador.",
+      "status": "provisional"
+    },
+    {
+      "id": "vuelta-justa/fondo",
+      "file": "games/vuelta-justa/fondo.png",
+      "size": [160, 240],
+      "frames": 3,
+      "frameNames": ["normal", "acierto", "error"],
+      "anchor": [0, 0],
+      "alpha": "opaque",
+      "game": "vuelta-justa",
+      "role": "Cocina con plancha. 3 versiones: normal, acierto (pared amarilla) y error (pared oscura): el resultado se comunica con el fondo, sin cartel. La carne va centrada en (80,132).",
+      "status": "provisional"
+    },
+    {
+      "id": "vuelta-justa/carne",
+      "file": "games/vuelta-justa/carne.png",
+      "size": [96, 56],
+      "frames": 9,
+      "frameNames": ["cruda-0", "cruda-1", "cruda-2", "jugos-a", "jugos-b", "quemada-arriba", "sellada", "palida", "carbonizada"],
+      "anchor": [48, 25],
+      "game": "vuelta-justa",
+      "role": "Smash burger en la plancha. cruda-0..2: el borde se dora de a poco; jugos-a/b alternan en el momento justo; quemada-arriba si se pasa; después de dar vuelta: sellada (gana), palida (cruda) o carbonizada (tarde).",
+      "status": "provisional"
+    },
+    {
+      "id": "vuelta-justa/espatula",
+      "file": "games/vuelta-justa/espatula.png",
+      "size": [72, 16],
+      "anchor": [20, 7],
+      "game": "vuelta-justa",
+      "role": "Espátula (la sostiene el guante de Quillito).",
+      "status": "provisional"
+    },
+    {
+      "id": "vuelta-justa/guante",
+      "file": "games/vuelta-justa/guante.png",
+      "size": [30, 26],
+      "anchor": [12, 12],
+      "game": "vuelta-justa",
+      "role": "Guante blanco de Quillito agarrando el mango.",
+      "status": "provisional"
+    }
+  ]
+}

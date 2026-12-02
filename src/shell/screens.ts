@@ -3,12 +3,11 @@
 import type { Renderer } from '../engine/fb';
 import { BIG_FONT } from '../engine/font-big';
 import { C } from '../engine/palette';
-import { parseSpr } from '../engine/spr';
-import kiddtendoSrc from '../data/kiddtendo.spr.txt?raw';
-import { KIDDITO, KIDDITO_FRAME } from './kiddito';
+import { gfx } from '../assets/gfx';
 import type { Rect } from './layout';
 
-export const KIDDTENDO = parseSpr(kiddtendoSrc, 'shell/kiddtendo');
+/** Cuadros de Quillito grande por nombre (characters/quillito). */
+export const Q = { quieto1: 0, quieto2: 1, parpadeo: 2, festeja1: 3, festeja2: 4, triste1: 5, triste2: 6, senala: 7 } as const;
 
 /** Tiempos de la apertura (ms). */
 export const BOOT = { on: 350, slideEnd: 1250, chime: 1250, hold: 2300, fade: 2750 };
@@ -50,7 +49,7 @@ export function renderBoot(r: Renderer, scr: Rect, t: number): void {
   const k = Math.min(1, (t - BOOT.on) / (BOOT.slideEnd - BOOT.on));
   const bounce = k >= 1 ? Math.max(0, Math.round(Math.sin(((t - BOOT.slideEnd) / 140) * Math.PI) * 3 * Math.max(0, 1 - (t - BOOT.slideEnd) / 280))) : 0;
   const y = Math.round(scr.y - 40 + (cy - scr.y + 40) * ease(k)) - bounce;
-  r.spr(KIDDTENDO, cx, y);
+  r.img(gfx.get('brand/kiddtendo-logo'), cx, y);
   // destello en la esquina del logo
   if (t >= BOOT.chime && t < BOOT.chime + 420) {
     const f = Math.floor((t - BOOT.chime) / 70);
@@ -71,7 +70,7 @@ export function renderLoading(r: Renderer, scr: Rect, t: number): void {
   r.rect(x0, y, Math.round(w * p), 6, C.ORANGE);
   r.frame(x0 - 1, y - 1, w + 2, 8, C.BLUE);
   const kx = x0 + Math.round((w - 4) * p);
-  r.spr(KIDDITO, kx, y - 3, { frame: Math.floor(t / 120) % 2 ? KIDDITO_FRAME.run1 : KIDDITO_FRAME.run2 });
+  r.img(gfx.get('characters/quillito-mini'), kx, y - 1, { frame: Math.floor(t / 107) % 4 });
   r.text('CARGANDO' + '.'.repeat(Math.floor(t / 250) % 4), x0, y + 14, C.BLUE);
 }
 
@@ -108,7 +107,7 @@ export function renderTitle(r: Renderer, scr: Rect, t: number, beatMs: number, s
   // Kiddito: pestanea cada ~3 s y marca el pulso
   const blink = t % 3000 > 2850;
   r.ellipse(cx - 18, fy - 4, 36, 7, C.BLUE_MID);
-  r.spr(KIDDITO, cx, fy - bob, { frame: blink ? KIDDITO_FRAME.idleBlink : KIDDITO_FRAME.idle });
+  r.img(gfx.get('characters/quillito'), cx, fy, { frame: blink ? Q.parpadeo : bob ? Q.quieto2 : Q.quieto1 });
   if (showTap && Math.floor(t / 450) % 2 === 0) r.text('TOCÁ PARA JUGAR', cx, scr.y + 250, C.WHITE, { align: 'center', outline: C.BLUE });
   r.text('SOLO EN KIDDO.', cx, scr.y + scr.h - 14, C.BLUE, { align: 'center' });
 }
@@ -138,7 +137,7 @@ export function renderMenu(r: Renderer, scr: Rect, t: number, items: MenuItem[],
   for (let x = scr.x; x < scr.x + scr.w; x += 8)
     for (let y = fy; y < scr.y + scr.h; y += 8) r.rect(x, y, 8, 8, ((x - scr.x) / 8 + (y - fy) / 8) % 2 ? C.CREAM : C.ORANGE);
   r.rect(scr.x, fy, scr.w, 2, C.BLUE);
-  r.spr(KIDDITO, scr.x + scr.w - 26, fy, { frame: KIDDITO_FRAME.cheer });
+  r.img(gfx.get('characters/quillito'), scr.x + scr.w - 26, fy, { frame: Math.floor(t / 428) % 2 ? Q.festeja2 : Q.festeja1 });
 }
 
 export function renderHowto(r: Renderer, scr: Rect): void {
@@ -146,7 +145,7 @@ export function renderHowto(r: Renderer, scr: Rect): void {
   r.rect(scr.x, scr.y, scr.w, scr.h, C.CREAM);
   r.text('CÓMO SE JUEGA', cx, scr.y + 28, C.ORANGE, { align: 'center', outline: C.BLUE, font: BIG_FONT });
   const lines = [
-    'HACÉ LO QUE DICE', 'LA PANTALLA', 'ANTES DE QUE KIDDITO', 'TOQUE LA CAMPANA.', '',
+    'HACÉ LO QUE DICE', 'LA PANTALLA', 'ANTES DE QUE QUILLITO', 'TOQUE LA CAMPANA.', '',
     'TOCÁ. MANTENÉ.', 'DESLIZÁ. ARRASTRÁ.', '',
     '3 VIDAS.', 'CADA 3 PEDIDOS:', 'HORA PICO.',
   ];

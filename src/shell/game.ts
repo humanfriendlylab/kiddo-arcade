@@ -15,8 +15,8 @@ import { BIG_FONT } from '../engine/font-big';
 import { dim, drawBorder, drawLives, drawTimer } from './hud';
 import { screenRect, stageRect, stageSize, type Rect } from './layout';
 import { Session, type RoundOutcome } from './session';
-import { BOOT, LOADING_MIN_MS, menuRects, renderBoot, renderHowto, renderLoading, renderMenu, renderPower, renderTitle, type MenuItem } from './screens';
-import { KIDDITO, KIDDITO_FRAME } from './kiddito';
+import { BOOT, LOADING_MIN_MS, Q, menuRects, renderBoot, renderHowto, renderLoading, renderMenu, renderPower, renderTitle, type MenuItem } from './screens';
+import { gfx } from '../assets/gfx';
 
 export type StateName = 'power' | 'boot' | 'loading' | 'title' | 'menu' | 'howto' | 'hub' | 'play' | 'result' | 'speedup' | 'over' | 'pause';
 const NO_PAUSE: StateName[] = ['power', 'boot', 'loading', 'title', 'menu', 'howto', 'over', 'pause'];
@@ -319,9 +319,10 @@ export class Shell {
     r.text(`${this.session.score} ${T.points}`, cx, scr.y + 130, C.WHITE, { align: 'center', outline: C.INK });
     // Kiddito reacciona al ultimo pedido y marca el pulso
     const last = this.session.round === 0 ? null : this.outcome?.result;
-    const pose = speedup ? KIDDITO_FRAME.run1 + (Math.floor(beat * 2) % 2) : last === 'win' ? KIDDITO_FRAME.cheer : last === 'lose' ? KIDDITO_FRAME.sad : KIDDITO_FRAME.idle;
+    const alt = Math.floor(beat * 2) % 2;
+    const pose = speedup ? (alt ? Q.festeja2 : Q.festeja1) : last === 'win' ? (alt ? Q.festeja2 : Q.festeja1) : last === 'lose' ? (alt ? Q.triste2 : Q.triste1) : alt ? Q.quieto2 : Q.quieto1;
     r.ellipse(cx - 18, scr.y + 212, 36, 7, C.INK);
-    r.spr(KIDDITO, cx, scr.y + 214 + bounce, { frame: pose });
+    r.img(gfx.get('characters/quillito'), cx, scr.y + 214 + bounce, { frame: pose });
     // Consigna grande en el ultimo tramo del intermedio
     if (!speedup && this.stateT >= (BEATS.hub - BEATS.hubVerb) * mpb) {
       const verb = GAMES[this.session.peekNext()]?.meta.verb ?? '';
