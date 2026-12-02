@@ -7,9 +7,9 @@ import type { Rng } from '../../engine/rng';
 import type { Speed } from '../../engine/types';
 
 /** Tolerancia horizontal centro del aro <-> palillo (px). */
-export const TOL_PX: Record<Speed, number> = { 0: 12, 1: 10, 2: 8 };
+export const TOL_PX: Record<Speed, number> = { 0: 14, 1: 12, 2: 10 };
 /** Periodo de la oscilacion completa (ida y vuelta) en beats. */
-export const PERIOD_BEATS: Record<Speed, number> = { 0: 2, 1: 1.75, 2: 1.5 };
+export const PERIOD_BEATS: Record<Speed, number> = { 0: 3, 1: 2.75, 2: 2.5 };
 /** Duracion de la caida en beats. */
 export const FALL_BEATS = 0.4;
 export const MAX_MISSES = 2;
@@ -18,9 +18,9 @@ export const MAX_MISSES = 2;
  * el aro barre x 48..112 y pasa por el palillo a <= 0,29 px/ms a vel. 0
  * (ventana >= ~100 ms por pasada) y <= 0,43 px/ms a vel. 2 (>= ~38 ms).
  */
-export const AMPLITUDE = 32;
+export const AMPLITUDE = 26;
 /** El palillo queda corrido del centro entre estos px, a un lado al azar. */
-export const STICK_OFFSET: [number, number] = [8, 24];
+export const STICK_OFFSET: [number, number] = [6, 18];
 
 export interface Swing {
   cx: number;

@@ -6,9 +6,9 @@
 import type { Speed } from '../../engine/types';
 
 /** Flujo en % del vaso por beat. A 140 BPM, 20 %/beat = 0 -> 85 % en 4,25 beats. */
-export const FLOW_PER_BEAT: Record<Speed, number> = { 0: 20, 1: 22, 2: 24 };
+export const FLOW_PER_BEAT: Record<Speed, number> = { 0: 16, 1: 16, 2: 16 };
 /** Banda objetivo [min, max] en % (inclusiva). */
-export const BAND: Record<Speed, [number, number]> = { 0: [80, 90], 1: [81, 89], 2: [82, 88] };
+export const BAND: Record<Speed, [number, number]> = { 0: [78, 92], 1: [80, 90], 2: [81, 89] };
 /** Nivel ideal (bonus maximo). */
 export const TARGET = 85;
 /** Desde este nivel el vaso rebalsa. */

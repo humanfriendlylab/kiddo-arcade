@@ -10,10 +10,16 @@ const SPEEDS: Speed[] = [0, 1, 2];
 const swing = (over: Partial<Swing> = {}): Swing => ({ cx: 80, amp: AMPLITUDE, periodMs: 1000, phase: 0, stickX: 80, tol: 10, ...over });
 
 describe('al-palito: parametros', () => {
-  it('tolerancia 12/10/8 px y periodo 2/1,75/1,5 beats', () => {
-    expect(TOL_PX).toEqual({ 0: 12, 1: 10, 2: 8 });
-    expect(PERIOD_BEATS).toEqual({ 0: 2, 1: 1.75, 2: 1.5 });
+  it('tolerancia 14/12/10 px y periodo 3/2,75/2,5 beats (recalibrado 2/12)', () => {
+    expect(TOL_PX).toEqual({ 0: 14, 1: 12, 2: 10 });
+    expect(PERIOD_BEATS).toEqual({ 0: 3, 1: 2.75, 2: 2.5 });
     expect(MAX_MISSES).toBe(2);
+  });
+
+  it.each(SPEEDS)('vel %i: la pasada mas rapida por el palillo deja al menos 90 ms para tocar', (s) => {
+    const w = makeSwing(new Rng(1), s, MPB[s], 160);
+    const vMax = (w.amp * 2 * Math.PI) / w.periodMs; // px/ms en el centro
+    expect((2 * w.tol) / vMax).toBeGreaterThanOrEqual(90);
   });
 
   it.each(SPEEDS)('vel %i: swing determinista por semilla, palillo corrido del centro', (s) => {

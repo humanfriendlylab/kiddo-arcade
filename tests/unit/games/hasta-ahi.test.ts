@@ -8,10 +8,15 @@ const SPEEDS: Speed[] = [0, 1, 2];
 const msFor = (level: number, s: Speed) => level / flowPerMs(s, MPB[s]);
 
 describe('hasta-ahi: parametros por velocidad', () => {
-  it('flujo 20/22/24 % por beat y banda 80-90 / 81-89 / 82-88', () => {
-    expect(FLOW_PER_BEAT).toEqual({ 0: 20, 1: 22, 2: 24 });
-    expect(BAND).toEqual({ 0: [80, 90], 1: [81, 89], 2: [82, 88] });
+  it('flujo 16 % por beat y banda 78-92 / 80-90 / 81-89 (recalibrado 2/12)', () => {
+    expect(FLOW_PER_BEAT).toEqual({ 0: 16, 1: 16, 2: 16 });
+    expect(BAND).toEqual({ 0: [78, 92], 1: [80, 90], 2: [81, 89] });
     for (const s of SPEEDS) expect(flowPerMs(s, MPB[s]) * MPB[s]).toBeCloseTo(FLOW_PER_BEAT[s]);
+  });
+
+  it.each(SPEEDS)('vel %i: la ventana para soltar dura al menos 150 ms (jugable)', (s) => {
+    const [lo, hi] = BAND[s];
+    expect(((hi - lo) / FLOW_PER_BEAT[s]) * MPB[s]).toBeGreaterThanOrEqual(150);
   });
 
   it.each(SPEEDS)('vel %i: llegar al 85 %% entra en los 8 beats aunque se empiece despues de la consigna', (s) => {
@@ -30,8 +35,8 @@ describe('hasta-ahi: juicio al soltar', () => {
 
   it('bonus maximo en 85 % y 0 en los bordes', () => {
     expect(judgeRelease(85, 0).bonus01).toBe(1);
-    expect(judgeRelease(80, 0).bonus01).toBeCloseTo(0);
-    expect(judgeRelease(87.5, 0).bonus01).toBeCloseTo(0.5);
+    expect(judgeRelease(78, 0).bonus01).toBeCloseTo(0);
+    expect(judgeRelease(88.5, 0).bonus01).toBeCloseTo(0.5);
     expect(judgeRelease(70, 0).bonus01).toBe(0);
   });
 });
