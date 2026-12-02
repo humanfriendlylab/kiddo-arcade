@@ -13,11 +13,13 @@ import { C, fadeFrame } from './engine/palette';
 import { Presenter } from './engine/present';
 import type { Result, Speed } from './engine/types';
 import { Shell } from './shell/game';
-import { Audio } from './engine/audio';
+import { sound } from './assets/sound';
+import { onAssetChange } from './assets/boot';
 import { minHeight, screenRect, stageRect } from './shell/layout';
 import { renderResDemo } from './shell/resdemo';
 import { renderSheet } from './shell/sheet';
 import { renderPlaceholders, setRedraw } from './assets/boot';
+import { renderSoundPlaceholders } from './assets/sound-placeholders';
 import { gfx } from './assets/gfx';
 
 const q = new URLSearchParams(location.search);
@@ -47,11 +49,21 @@ const shell = res
 let demoT = 0;
 let ticks = 0;
 const sfxLog: string[] = [];
-const audio = new Audio();
 if (shell) {
-  shell.onSfx = (id) => { sfxLog.push(id); audio.sfx(id); };
-  shell.onPowerOn = () => audio.unlock();
-  shell.onSoundToggle = (on) => audio.setEnabled(on);
+  shell.onSfx = (id, game) => { sfxLog.push(id); sound.sfx(id, game); };
+  shell.onLoop = (id, on, game) => sound.loop(id, on, game);
+  shell.onStopLoops = () => sound.stopLoops();
+  shell.onPowerOn = () => void sound.unlock();
+  shell.onSoundToggle = (on) => sound.setEnabled(on);
+}
+void sound.loadManifest();
+onAssetChange((e) => (e.file.startsWith('audio/') ? sound.reload(e.file) : undefined));
+
+/** Que musica corresponde a cada estado del shell. */
+function musicFor(state: string): string | null {
+  if (state === 'title' || state === 'menu' || state === 'howto') return 'music.titulo';
+  if (state === 'hub' || state === 'play' || state === 'result' || state === 'speedup') return 'music.juego';
+  return null;
 }
 
 const rects = () => {
@@ -68,7 +80,8 @@ function tick(): void {
   if (shell) {
     const { stg, scr } = rects();
     shell.tick(raws, stg, scr);
-    audio.update(shell.musicBeat, shell.state === 'play' || shell.state === 'hub' || shell.state === 'result' || shell.state === 'speedup' ? shell.session.bpm : 140, shell.musicOn);
+    const id = musicFor(shell.state);
+    sound.updateMusic(id, shell.musicBeat, id === 'music.juego' ? shell.session.bpm : 140, shell.musicOn);
   }
   else demoT += STEP_MS;
   if (q.has('sheet')) demoT += STEP_MS;
@@ -100,8 +113,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     shell?.pause();
     pointer.reset();
-    audio.suspend();
-  } else audio.resume();
+    sound.suspend();
+  } else sound.resume();
 });
 
 // API de pruebas (Playwright). Coordenadas en pixeles del escenario del microjuego.
@@ -130,7 +143,12 @@ const api = {
       ticks,
     },
   sfx: () => [...sfxLog],
-  audio: () => ({ state: audio.ctx?.state ?? 'none', step: (audio as unknown as { scheduledStep: number }).scheduledStep }),
+  audio: () => ({ state: sound.ctx?.state ?? 'none', step: sound.scheduledStep }),
+  sound: (id: string) => sound.info(id),
+  playSfx: (id: string, game?: string) => sound.sfx(id, game),
+  soundLog: () => [...sound.log],
+  soundProblems: () => sound.problems.map((p) => ({ ...p })),
+  soundPlaceholders: (ids?: string[]) => renderSoundPlaceholders(ids),
   fbHash: () => {
     let h = 0x811c9dc5;
     for (let i = 0; i < fb.pix.length; i++) h = Math.imul(h ^ fb.pix[i], 0x01000193);

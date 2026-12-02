@@ -17,6 +17,10 @@ const GFX_DIR = 'assets/graphics';
 const PROD = 'production/graphics';
 const MARK = 'kiddo:placeholder';
 const gfxManifest = JSON.parse(readFileSync(`${GFX_DIR}/manifest.json`, 'utf8'));
+const AUD_DIR = 'assets/audio';
+const AUD_PROD = 'production/audio';
+const audManifest = JSON.parse(readFileSync(`${AUD_DIR}/manifest.json`, 'utf8'));
+const isPlaceholderWav = (path) => existsSync(path) && readFileSync(path).subarray(0, 512).includes('kiddo-synth');
 const palette = JSON.parse(readFileSync('src/data/palette.json', 'utf8'));
 
 const errors = [], warnings = [], log = [];
@@ -259,18 +263,94 @@ ${[...groups].map(([g, list]) => `<h2>${esc(g)}</h2>${ctxImg(g)}<table>${rows(li
   writeFileSync(join(dir, 'index.html'), html);
 }
 
+// ------------------------------------------------------------------ audio
+function wavInfo(buf) {
+  if (buf.toString('latin1', 0, 4) !== 'RIFF' || buf.toString('latin1', 8, 12) !== 'WAVE') return null;
+  let o = 12, fmt = null, dataSize = 0;
+  while (o + 8 <= buf.length) {
+    const id = buf.toString('latin1', o, o + 4), size = buf.readUInt32LE(o + 4);
+    if (id === 'fmt ') fmt = { format: buf.readUInt16LE(o + 8), channels: buf.readUInt16LE(o + 10), rate: buf.readUInt32LE(o + 12), byteRate: buf.readUInt32LE(o + 16), bits: buf.readUInt16LE(o + 22) };
+    if (id === 'data') dataSize = size;
+    o += 8 + size + (size & 1);
+  }
+  if (!fmt) return null;
+  return { ...fmt, duration: dataSize / fmt.byteRate };
+}
+
+async function generateSoundPlaceholders(browser, url) {
+  const page = await browser.newPage();
+  await page.goto(`${url}?test&skip`);
+  await page.waitForFunction(() => window.__kiddo);
+  const items = await page.evaluate(() => window.__kiddo.soundPlaceholders());
+  for (const it of items) {
+    const path = join(AUD_DIR, it.file);
+    if (existsSync(path) && !isPlaceholderWav(path)) { log.push(`= audio/${it.file} (sonido final, no se toca)`); continue; }
+    const buf = Buffer.from(it.b64, 'base64');
+    if (existsSync(path) && readFileSync(path).equals(buf)) continue;
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, buf);
+    log.push(`+ audio/${it.file} (provisorio)`);
+  }
+  await page.close();
+}
+
+function checkAudio() {
+  const seen = new Set(), referenced = new Set();
+  for (const e of audManifest.events) {
+    if (seen.has(e.id)) errors.push(`${e.id}: id de sonido repetido`);
+    seen.add(e.id);
+    referenced.add(e.file);
+    for (const f of Object.values(e.tiers ?? {})) referenced.add(f);
+    const path = join(AUD_DIR, e.file);
+    if (!existsSync(path)) { errors.push(`${e.id}: falta ${path}`); continue; }
+    const info = wavInfo(readFileSync(path));
+    if (!info) { errors.push(`${e.id}: ${path} no es un WAV válido`); continue; }
+    if (info.format !== 1 || info.bits !== 16) warnings.push(`${e.id}: exportá WAV PCM de 16 bits (llegó formato ${info.format}, ${info.bits} bits)`);
+    if (info.rate !== 44100 && info.rate !== 48000) warnings.push(`${e.id}: frecuencia ${info.rate} Hz; usá 44100 o 48000`);
+    e._duration = info.duration;
+    if (e.category === 'music' && e.bpm && e.beats) {
+      const expect = (e.beats * 60) / e.bpm;
+      if (Math.abs(info.duration - expect) > 0.01) warnings.push(`${e.id}: el loop dura ${info.duration.toFixed(3)} s; para ${e.beats} beats a ${e.bpm} BPM tiene que durar ${expect.toFixed(3)} s exactos`);
+    }
+  }
+  const walk = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)])) : []);
+  for (const f of walk(AUD_DIR)) {
+    const rel = relative(AUD_DIR, f).split('\\').join('/');
+    if (rel.endsWith('.wav') && !referenced.has(rel)) warnings.push(`sonido: ${f} no está en el manifiesto (no se usa)`);
+  }
+}
+
+function makeAudioCatalog() {
+  const dir = join(AUD_PROD, 'audio-catalog');
+  mkdirSync(dir, { recursive: true });
+  const groups = new Map();
+  for (const e of audManifest.events) { if (!groups.has(e.game)) groups.set(e.game, []); groups.get(e.game).push(e); }
+  const st = (e) => { const p = join(AUD_DIR, e.file); return !existsSync(p) ? ['falta', 'pendiente'] : isPlaceholderWav(p) ? ['prov', e.status === 'pendiente' ? 'provisorio · pendiente de diseño' : 'provisorio'] : ['ok', e.status === 'aprobado' ? 'aprobado' : 'integrado']; };
+  const rows = (list) => list.map((e) => { const [c, l] = st(e); return `<tr><td><b>${esc(e.id)}</b><br><code>assets/audio/${esc(e.file)}</code><br><span class="st ${c}">${l}</span></td>
+<td>${esc(e.when)}</td><td>${esc(e.category)}${e.loop ? ' · loop' : ''}<br>orientativo: ${esc(e.duration)}<br>actual: ${e._duration ? e._duration.toFixed(2) + ' s' : '—'}${e.bpm ? `<br>${e.bpm} BPM · ${e.beats} beats` : ''}${e.tiers ? `<br>versiones opcionales: ${esc(Object.values(e.tiers).join(', '))}` : ''}${e.volume !== undefined ? `<br>volumen ${e.volume}` : ''}${e.pitchVar ? `<br>variación de tono ±${e.pitchVar} st` : ''}</td>
+<td><audio controls preload="none" src="../../../assets/audio/${esc(e.file)}"></audio></td></tr>`; }).join('\n');
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Catálogo de sonidos · KIDDO ARCADE</title>
+<style>body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#F2EFE4;color:#101D35}header{background:#101D35;color:#F2EFE4;padding:18px 24px}h1{margin:0;font-size:22px}main{padding:16px 24px}
+h2{margin:28px 0 8px;border-bottom:3px solid #50B0E0;padding-bottom:4px}table{border-collapse:collapse;width:100%;background:#fff}td{border-bottom:1px solid #ddd;padding:8px;vertical-align:top}
+.st{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}.st.ok{background:#81D759}.st.prov{background:#FFCD53}.st.falta{background:#F15A43;color:#fff}code{font-size:12px}</style></head><body>
+<header><h1>Catálogo de sonidos — KIDDO ARCADE</h1><p>Generado por <code>npm run assets</code>. Para reemplazar un sonido: exportá un WAV PCM 16 bits con el mismo nombre en la carpeta indicada. El juego lo recarga solo.</p></header><main>
+${[...groups].map(([g, list]) => `<h2>${esc(g)}</h2><table>${rows(list)}</table>`).join('\n')}</main></body></html>`);
+}
+
 // ------------------------------------------------------------------ main
 if (!CHECK) {
   await withBrowser(async (browser, url) => {
     await generatePlaceholders(browser, url);
+    await generateSoundPlaceholders(browser, url);
     await captureContext(browser, url);
   });
 }
 checkGraphics();
-if (!CHECK) { makeTemplates(); makeCatalog(); }
+checkAudio();
+if (!CHECK) { makeTemplates(); makeCatalog(); makeAudioCatalog(); }
 for (const l of log) console.log(l);
 for (const w of warnings) console.log(`AVISO  ${w}`);
 for (const e of errors) console.log(`ERROR  ${e}`);
-console.log(`\nGráficos: ${gfxManifest.assets.length} en el manifiesto · ${errors.length} errores · ${warnings.length} avisos`);
-if (!CHECK) console.log(`Catálogo: ${PROD}/asset-catalog/index.html`);
+console.log(`\nGráficos: ${gfxManifest.assets.length} · Sonidos: ${audManifest.events.length} · ${errors.length} errores · ${warnings.length} avisos`);
+if (!CHECK) console.log(`Catálogos: ${PROD}/asset-catalog/index.html · ${AUD_PROD}/audio-catalog/index.html`);
 process.exit(errors.length ? 1 : 0);

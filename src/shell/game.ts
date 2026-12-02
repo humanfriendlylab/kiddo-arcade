@@ -49,6 +49,7 @@ class PlayCtx implements MicrogameCtx {
     readonly bpm: number,
     readonly beats: number,
     private sfxFn: (id: string) => void,
+    private loopFn: (id: string, on: boolean) => void,
   ) {}
   get msPerBeat() { return 60000 / this.bpm; }
   get totalMs() { return this.beats * this.msPerBeat; }
@@ -60,7 +61,7 @@ class PlayCtx implements MicrogameCtx {
     this.resolvedAt = this.t;
   }
   sfx(id: string) { this.sfxFn(id); }
-  sprite() { return undefined; }
+  loop(id: string, on: boolean) { this.loopFn(id, on); }
 }
 
 export class Shell {
@@ -71,7 +72,10 @@ export class Shell {
   outcome: (RoundOutcome & { result: Result }) | null = null;
   /** Log de rondas para telemetria de debug (tiempo al primer input, resultado). */
   log: { id: string; speed: Speed; result: Result; firstInputMs: number | null; resolvedAt: number | null; debug?: Record<string, unknown> }[] = [];
-  onSfx: (id: string) => void = () => {};
+  /** Evento sonoro. game = microjuego que lo dispara (undefined = shell). */
+  onSfx: (id: string, game?: string) => void = () => {};
+  onLoop: (id: string, on: boolean, game?: string) => void = () => {};
+  onStopLoops: () => void = () => {};
   onPowerOn: () => void = () => {};
   onSoundToggle: (on: boolean) => void = () => {};
   soundOn = true;
@@ -109,6 +113,7 @@ export class Shell {
   pause(): void {
     if (NO_PAUSE.includes(this.state)) return;
     this.paused = { state: this.state, t: this.stateT };
+    this.onStopLoops();
     this.go('pause');
   }
 
@@ -180,8 +185,8 @@ export class Shell {
       case 'result':
         this.stateT += STEP_MS;
         if (this.stateT >= BEATS.result * mpb) {
-          if (this.outcome?.gameOver) this.go('over');
-          else if (this.outcome?.speedUp) this.go('speedup');
+          if (this.outcome?.gameOver) { this.onSfx('gameover'); this.go('over'); }
+          else if (this.outcome?.speedUp) { this.onSfx('speedup'); this.go('speedup'); }
           else this.go('hub');
         }
         break;
@@ -209,7 +214,8 @@ export class Shell {
       this.session.speed,
       this.session.bpm,
       mod.meta.beats,
-      (s) => this.onSfx(s),
+      (s) => this.onSfx(s, id),
+      (s, on) => this.onLoop(s, on, id),
     );
     this.play?.game.dispose?.();
     this.play = { id, mod, game: mod.create(ctx), ctx };
@@ -242,6 +248,7 @@ export class Shell {
     const o = this.session.record(result, ctx.bonus);
     this.outcome = { ...o, result };
     this.log.push({ id, speed, result, firstInputMs: this.firstInputMs, resolvedAt: ctx.resolvedAt, debug: game.debug?.() });
+    this.onStopLoops();
     this.onSfx(result === 'win' ? 'round-win' : 'round-lose');
     this.go('result');
   }

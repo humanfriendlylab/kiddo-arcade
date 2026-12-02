@@ -1,0 +1,83 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Catálogo de sonidos · KIDDO ARCADE</title>
+<style>body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#F2EFE4;color:#101D35}header{background:#101D35;color:#F2EFE4;padding:18px 24px}h1{margin:0;font-size:22px}main{padding:16px 24px}
+h2{margin:28px 0 8px;border-bottom:3px solid #50B0E0;padding-bottom:4px}table{border-collapse:collapse;width:100%;background:#fff}td{border-bottom:1px solid #ddd;padding:8px;vertical-align:top}
+.st{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}.st.ok{background:#81D759}.st.prov{background:#FFCD53}.st.falta{background:#F15A43;color:#fff}code{font-size:12px}</style></head><body>
+<header><h1>Catálogo de sonidos — KIDDO ARCADE</h1><p>Generado por <code>npm run assets</code>. Para reemplazar un sonido: exportá un WAV PCM 16 bits con el mismo nombre en la carpeta indicada. El juego lo recarga solo.</p></header><main>
+<h2>shell</h2><table><tr><td><b>music.titulo</b><br><code>assets/audio/music/titulo.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Música del título, el menú y 'Cómo se juega'. Loop sin intro.</td><td>music · loop<br>orientativo: 4 compases (16 beats) a 140 BPM = 6,86 s<br>actual: 6.86 s<br>140 BPM · 16 beats<br>volumen 0.9</td>
+<td><audio controls preload="none" src="../../../assets/audio/music/titulo.wav"></audio></td></tr>
+<tr><td><b>music.juego</b><br><code>assets/audio/music/juego.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Música del intermedio y de los microjuegos. Acelera con la velocidad (140 → 160 → 192 BPM): podés entregar versiones a 160 y 192 (tiers) o se acelera este mismo archivo.</td><td>music · loop<br>orientativo: 4 compases (16 beats) a 140 BPM = 6,86 s<br>actual: 6.86 s<br>140 BPM · 16 beats<br>versiones opcionales: music/juego@160.wav, music/juego@192.wav<br>volumen 0.9</td>
+<td><audio controls preload="none" src="../../../assets/audio/music/juego.wav"></audio></td></tr>
+<tr><td><b>shell.chime</b><br><code>assets/audio/ui/campana-kiddtendo.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Cuando el logo Kiddtendo termina de aparecer en la apertura.</td><td>jingle<br>orientativo: 0,6 a 1 s<br>actual: 0.80 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/ui/campana-kiddtendo.wav"></audio></td></tr>
+<tr><td><b>shell.select</b><br><code>assets/audio/ui/toque.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Tocar la pantalla de título o un botón del menú.</td><td>ui<br>orientativo: menos de 0,15 s<br>actual: 0.13 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/ui/toque.wav"></audio></td></tr>
+<tr><td><b>shell.tick</b><br><code>assets/audio/ui/cuenta.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Cuenta regresiva: en cada uno de los últimos 3 beats del microjuego (3-2-1).</td><td>ui<br>orientativo: menos de 0,08 s<br>actual: 0.10 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/ui/cuenta.wav"></audio></td></tr>
+<tr><td><b>shell.round-win</b><br><code>assets/audio/transitions/pedido-ganado.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Al terminar un pedido ganado (entra el intermedio).</td><td>jingle<br>orientativo: 0,4 a 0,8 s<br>actual: 0.45 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/transitions/pedido-ganado.wav"></audio></td></tr>
+<tr><td><b>shell.round-lose</b><br><code>assets/audio/transitions/pedido-perdido.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Al terminar un pedido perdido (se pierde una vida).</td><td>jingle<br>orientativo: 0,4 a 0,8 s<br>actual: 0.70 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/transitions/pedido-perdido.wav"></audio></td></tr>
+<tr><td><b>shell.speedup</b><br><code>assets/audio/transitions/hora-pico.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Cartel HORA PICO: sube la velocidad.</td><td>jingle<br>orientativo: 0,5 a 1 s<br>actual: 0.30 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/transitions/hora-pico.wav"></audio></td></tr>
+<tr><td><b>shell.gameover</b><br><code>assets/audio/transitions/game-over.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Se terminaron las 3 vidas.</td><td>jingle<br>orientativo: 1,2 a 1,8 s (PDF)<br>actual: 1.55 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/transitions/game-over.wav"></audio></td></tr></table>
+<h2>shared</h2><table><tr><td><b>shared.win</b><br><code>assets/audio/shared/acierto.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Acierto dentro de cualquier microjuego que no tenga uno propio.</td><td>sfx<br>orientativo: 0,15 a 0,25 s (PDF: señales opuestas a error)<br>actual: 0.20 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/shared/acierto.wav"></audio></td></tr>
+<tr><td><b>shared.lose</b><br><code>assets/audio/shared/error.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Error dentro de cualquier microjuego que no tenga uno propio.</td><td>sfx<br>orientativo: 0,18 a 0,25 s<br>actual: 0.30 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/shared/error.wav"></audio></td></tr></table>
+<h2>vuelta-justa</h2><table><tr><td><b>vuelta-justa.flip</b><br><code>assets/audio/games/vuelta-justa/vuelta.wav</code><br><span class="st prov">provisorio · pendiente de diseño</span></td>
+<td>La espátula da vuelta la carne.</td><td>sfx<br>orientativo: 0,1 a 0,2 s<br>actual: 0.18 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/vuelta-justa/vuelta.wav"></audio></td></tr>
+<tr><td><b>vuelta-justa.sizzle</b><br><code>assets/audio/games/vuelta-justa/plancha.wav</code><br><span class="st prov">provisorio · pendiente de diseño</span></td>
+<td>Chisporroteo continuo de la carne en la plancha mientras dura el juego.</td><td>loop · loop<br>orientativo: loop de 1 s sin cortes<br>actual: 1.00 s<br>volumen 0.5</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/vuelta-justa/plancha.wav"></audio></td></tr></table>
+<h2>en-su-punto</h2><table><tr><td><b>en-su-punto.fry</b><br><code>assets/audio/games/en-su-punto/aceite.wav</code><br><span class="st prov">provisorio · pendiente de diseño</span></td>
+<td>Burbujeo del aceite mientras la canasta está sumergida (más intenso al principio, se calma cuando están doradas).</td><td>loop · loop<br>orientativo: loop de 1 s<br>actual: 1.00 s<br>volumen 0.5</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/en-su-punto/aceite.wav"></audio></td></tr>
+<tr><td><b>en-su-punto.wrong</b><br><code>assets/audio/games/en-su-punto/canasta-mal.wav</code><br><span class="st prov">provisorio · pendiente de diseño</span></td>
+<td>Gesto en una dirección que no corresponde.</td><td>sfx<br>orientativo: 0,15 s<br>actual: 0.30 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/en-su-punto/canasta-mal.wav"></audio></td></tr></table>
+<h2>corta-papas</h2><table><tr><td><b>corta-papas.chop</b><br><code>assets/audio/games/corta-papas/corte.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Cada corte del cuchillo (suena muchas veces seguidas: corto y con variación).</td><td>sfx<br>orientativo: menos de 0,1 s<br>actual: 0.13 s<br>variación de tono ±1.5 st</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/corta-papas/corte.wav"></audio></td></tr></table>
+<h2>dale-sabor</h2><table><tr><td><b>dale-sabor.shake</b><br><code>assets/audio/games/dale-sabor/salero.wav</code><br><span class="st prov">provisorio · pendiente de diseño</span></td>
+<td>Mientras se mueve el salero sobre las papas.</td><td>loop · loop<br>orientativo: loop de 1 s<br>actual: 1.00 s<br>volumen 0.5</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/dale-sabor/salero.wav"></audio></td></tr></table>
+<h2>hasta-ahi</h2><table><tr><td><b>hasta-ahi.press</b><br><code>assets/audio/games/hasta-ahi/boton.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Se aprieta el botón de la máquina.</td><td>sfx<br>orientativo: 0,08 s<br>actual: 0.13 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/hasta-ahi/boton.wav"></audio></td></tr>
+<tr><td><b>hasta-ahi.pour</b><br><code>assets/audio/games/hasta-ahi/chorro.wav</code><br><span class="st prov">provisorio · pendiente de diseño</span></td>
+<td>Chorro de gaseosa mientras se mantiene apretado.</td><td>loop · loop<br>orientativo: loop de 1 s<br>actual: 1.00 s<br>volumen 0.6</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/hasta-ahi/chorro.wav"></audio></td></tr></table>
+<h2>envuelta</h2><table><tr><td><b>envuelta.fold</b><br><code>assets/audio/games/envuelta/pliegue.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Cada solapa de papel que se pliega.</td><td>sfx<br>orientativo: 0,1 s<br>actual: 0.13 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/envuelta/pliegue.wav"></audio></td></tr>
+<tr><td><b>envuelta.wrong</b><br><code>assets/audio/games/envuelta/pliegue-mal.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Gesto hacia una solapa que no corresponde.</td><td>sfx<br>orientativo: 0,15 s<br>actual: 0.30 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/envuelta/pliegue-mal.wav"></audio></td></tr></table>
+<h2>al-palito</h2><table><tr><td><b>al-palito.drop</b><br><code>assets/audio/games/al-palito/lanzamiento.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Se lanza el aro.</td><td>sfx<br>orientativo: 0,1 s<br>actual: 0.13 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/al-palito/lanzamiento.wav"></audio></td></tr>
+<tr><td><b>al-palito.miss</b><br><code>assets/audio/games/al-palito/afuera.wav</code><br><span class="st prov">provisorio</span></td>
+<td>El aro cae afuera.</td><td>sfx<br>orientativo: 0,2 s<br>actual: 0.30 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/al-palito/afuera.wav"></audio></td></tr></table>
+<h2>sale-esa</h2><table><tr><td><b>sale-esa.ok</b><br><code>assets/audio/games/sale-esa/pedido-ok.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Burger correcta entregada (antes del último pedido).</td><td>sfx<br>orientativo: 0,1 s<br>actual: 0.20 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/sale-esa/pedido-ok.wav"></audio></td></tr></table>
+<h2>fachero</h2><table><tr><td><b>fachero.grab</b><br><code>assets/audio/games/fachero/agarra.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Se agarran los lentes.</td><td>sfx<br>orientativo: 0,06 s<br>actual: 0.11 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/fachero/agarra.wav"></audio></td></tr>
+<tr><td><b>fachero.miss</b><br><code>assets/audio/games/fachero/casi.wav</code><br><span class="st prov">provisorio</span></td>
+<td>Se sueltan los lentes fuera del lugar.</td><td>sfx<br>orientativo: 0,15 s<br>actual: 0.30 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/fachero/casi.wav"></audio></td></tr></table></main></body></html>

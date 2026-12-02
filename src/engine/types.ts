@@ -1,7 +1,7 @@
 // Contrato de microjuego. Un microjuego NO conoce el shell: recibe un contexto,
 // procesa input en coordenadas del escenario, dibuja dentro del escenario y
 // reporta un unico resultado con ctx.resolve().
-import type { Renderer, Sprite } from './fb';
+import type { Renderer } from './fb';
 import type { InputFrame } from './input';
 import type { Rng } from './rng';
 
@@ -33,8 +33,10 @@ export interface MicrogameCtx {
   readonly result: Result | null;
   /** Reporta el resultado. Solo la primera llamada cuenta. bonus01 en [0,1]. */
   resolve(r: Result, bonus01?: number): void;
+  /** Dispara un evento sonoro. Se resuelve a '<juego>.<id>' o 'shared.<id>' (assets/audio/manifest.json). */
   sfx(id: string): void;
-  sprite(id: string): Sprite | undefined;
+  /** Sonido continuo (fritura, chorro): on=true lo inicia, on=false lo corta. El shell lo corta al terminar la ronda. */
+  loop(id: string, on: boolean): void;
 }
 
 export interface Microgame {
