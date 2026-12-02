@@ -118,10 +118,10 @@ test('captura greybox', async ({ page }, info) => {
   await k.step(page, 1);
   await move(page, d.glasses.x + 10, d.glasses.y - 50);
   await k.step(page, 2);
-  await page.screenshot({ path: 'assets/out/greybox/fachero.png' });
+  await page.screenshot({ path: 'out/greybox/fachero.png' });
   await k.release(page, d.glasses.x + 10, d.glasses.y - 50);
   await k.step(page, 2);
   await dragTo(page, 2, 1);
   await k.step(page, 10);
-  await page.screenshot({ path: 'assets/out/greybox/fachero-gana.png' });
+  await page.screenshot({ path: 'out/greybox/fachero-gana.png' });
 });

@@ -88,26 +88,26 @@ test('quieto no larga sal: apoyar y mantener (o saltar de lugar) no suma cobertu
 
 test('captura greybox', async ({ page }, info) => {
   test.skip(info.project.name !== 'android-chromium');
-  fs.mkdirSync('assets/out/greybox', { recursive: true });
+  fs.mkdirSync('out/greybox', { recursive: true });
   await k.open(page, `seed=45&${G}&speed=0`);
   await k.until(page, (s) => s.state === 'play');
   await k.step(page, 64);
   await drag(page, [L, R, 70], 6);
-  await page.screenshot({ path: 'assets/out/greybox/dale-sabor.png' });
+  await page.screenshot({ path: 'out/greybox/dale-sabor.png' });
   const d: string = await page.evaluate(() => (window as any).__kiddo.native());
-  fs.writeFileSync('assets/out/greybox/dale-sabor@1x.png', Buffer.from(d.split(',')[1], 'base64'));
+  fs.writeFileSync('out/greybox/dale-sabor@1x.png', Buffer.from(d.split(',')[1], 'base64'));
   await drag(page, [70, L, R, L, R], 8);
   await k.step(page, 10);
-  await page.screenshot({ path: 'assets/out/greybox/dale-sabor-win.png' });
+  await page.screenshot({ path: 'out/greybox/dale-sabor-win.png' });
   await k.open(page, `seed=45&${G}&speed=0`);
   await k.until(page, (s) => s.state === 'play');
   await drag(page, [10, 50, 10, 50, 10, 50, 10, 50, 10, 50, 10, 50]);
   await k.step(page, 10);
-  await page.screenshot({ path: 'assets/out/greybox/dale-sabor-over.png' });
+  await page.screenshot({ path: 'out/greybox/dale-sabor-over.png' });
   await k.open(page, `seed=45&${G}&speed=0`);
   await k.until(page, (s) => s.state === 'play');
   await drag(page, [L, R], 8, true);
   await k.until(page, (s) => s.result !== null);
   await k.step(page, 10);
-  await page.screenshot({ path: 'assets/out/greybox/dale-sabor-short.png' });
+  await page.screenshot({ path: 'out/greybox/dale-sabor-short.png' });
 });

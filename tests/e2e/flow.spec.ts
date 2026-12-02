@@ -77,9 +77,8 @@ test('ocultar la pestana pausa y congela el reloj; tocar retoma exacto', async (
   expect(s.t).toBeGreaterThan(before.t);
 });
 
-test('el framebuffer solo contiene indices de paleta definidos', async ({ page }) => {
+test('el cuadro final es opaco y sin errores de mezcla', async ({ page }) => {
   await k.open(page, `seed=17&${VJ}`);
   await k.until(page, (s) => s.state === 'play' && s.t > 2000);
-  const idx: number[] = await page.evaluate(() => (window as any).__kiddo.fbIndices());
-  expect(Math.max(...idx)).toBeLessThan(48); // bancos 0-2 definidos
+  expect(await page.evaluate(() => (window as any).__kiddo.fbOpaque())).toBe(true);
 });

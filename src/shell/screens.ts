@@ -4,7 +4,7 @@ import type { Renderer } from '../engine/fb';
 import { BIG_FONT } from '../engine/font-big';
 import { C } from '../engine/palette';
 import { parseSpr } from '../engine/spr';
-import kiddtendoSrc from '../../assets/src/shell/kiddtendo.spr.txt?raw';
+import kiddtendoSrc from '../data/kiddtendo.spr.txt?raw';
 import { KIDDITO, KIDDITO_FRAME } from './kiddito';
 import type { Rect } from './layout';
 

@@ -7,6 +7,11 @@ export interface Glyph {
   w: number;
   h: number;
   bits: Uint8Array; // w*h, 1 = tinta
+  /** desplazamiento de dibujo respecto de la celda (fuentes rasterizadas) */
+  ox?: number;
+  oy?: number;
+  /** avance horizontal (si falta, se usa w) */
+  adv?: number;
 }
 
 export interface BitmapFont {

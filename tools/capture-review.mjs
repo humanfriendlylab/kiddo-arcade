@@ -2,7 +2,7 @@
 // Uso: node tools/capture-review.mjs <carpeta>   (dev server en :5173)
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-const out = process.argv[2] ?? 'assets/out/review';
+const out = process.argv[2] ?? 'out/review';
 mkdirSync(out, { recursive: true });
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, hasTouch: true });

@@ -7,7 +7,7 @@ import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 const [out = 'docs/changelog/video/gameplay.mp4', seed = '21', secs = '45'] = process.argv.slice(2);
-const TMP = 'assets/out/video-frames';
+const TMP = 'out/video-frames';
 rmSync(TMP, { recursive: true, force: true });
 mkdirSync(TMP, { recursive: true });
 const b = await chromium.launch();

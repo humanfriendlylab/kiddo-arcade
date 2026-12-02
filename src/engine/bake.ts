@@ -1,18 +1,21 @@
 // Pipeline C (procedural): dibuja con el Renderer en un framebuffer temporal y
 // lo convierte en Sprite de un banco. Valida que no se usen colores de otro banco.
 import { Framebuffer, Renderer, type Sprite } from './fb';
+import { IDENTITY_LUT } from './palette';
 
 export function bake(id: string, w: number, h: number, bank: number, frames: number, draw: (r: Renderer, frame: number) => void, ax = 0, ay = 0): Sprite {
   const data = new Uint8Array(frames * w * h);
   const fb = new Framebuffer();
   fb.resize(w, h);
-  const r = new Renderer(fb);
+  const r = new Renderer(fb, IDENTITY_LUT); // el pixel guarda el indice global
   for (let f = 0; f < frames; f++) {
     fb.pix.fill(0);
     r.resetView();
     draw(r, f);
     for (let i = 0; i < w * h; i++) {
-      const v = fb.pix[i];
+      const raw = fb.pix[i];
+      if (raw >>> 24 === 0) continue; // nunca se dibujo: transparente
+      const v = raw & 0xff;
       if (v === 0) continue;
       if (v >> 4 !== bank) throw new Error(`${id}: color global ${v} fuera del banco ${bank}`);
       data[f * w * h + i] = v & 15;

@@ -7,7 +7,7 @@
 import { Framebuffer, Renderer } from './engine/fb';
 import { PointerSource } from './engine/input';
 import { Loop, STEP_MS } from './engine/loop';
-import { C, Palette } from './engine/palette';
+import { C, fadeFrame } from './engine/palette';
 import { Presenter } from './engine/present';
 import type { Result, Speed } from './engine/types';
 import { Shell } from './shell/game';
@@ -27,7 +27,6 @@ const canvas = document.getElementById('screen') as HTMLCanvasElement;
 const presenter = new Presenter(canvas, coreW, minH);
 const fb = new Framebuffer();
 const r = new Renderer(fb);
-const pal = new Palette();
 const pointer = new PointerSource(canvas, (x, y) => presenter.toFb(x, y));
 
 const shell = res
@@ -82,9 +81,8 @@ function render(): void {
     r.rect(0, 0, 64, 9, C.INK);
     r.text(`${loop.frameCpuMs.toFixed(1)}MS ${l.fbW}X${l.fbH} S${l.s}`, 1, 1, C.GREEN);
   }
-  if (shell?.fade) pal.fadeTo(shell.fade.level, shell.fade.color);
-  else pal.reset();
-  presenter.present(fb, pal.lut);
+  if (shell?.fade) fadeFrame(fb.pix, shell.fade.level, shell.fade.color);
+  presenter.present(fb);
 }
 
 const loop = new Loop(tick, render);
@@ -132,8 +130,8 @@ const api = {
     for (let i = 0; i < fb.pix.length; i++) h = Math.imul(h ^ fb.pix[i], 0x01000193);
     return (h >>> 0).toString(16);
   },
-  /** Verifica que solo haya indices de paleta definidos en el framebuffer. */
-  fbIndices: () => [...new Set(fb.pix)].sort((a, b) => a - b),
   native: () => presenter.nativeDataURL(),
+  /** El cuadro final tiene que ser opaco (detecta errores de mezcla de alfa). */
+  fbOpaque: () => fb.pix.every((v) => v >>> 24 === 255),
 };
 (window as unknown as { __kiddo: typeof api }).__kiddo = api;

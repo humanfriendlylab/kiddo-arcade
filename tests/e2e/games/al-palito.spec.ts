@@ -76,8 +76,7 @@ test('framebuffer solo con bancos 0-2 con el aro cayendo', async ({ page }) => {
   await startPlay(page);
   await dropWhen(page, () => true);
   await k.step(page, 4);
-  const idx: number[] = await page.evaluate(() => (window as any).__kiddo.fbIndices());
-  expect(Math.max(...idx)).toBeLessThan(48);
+  expect(await page.evaluate(() => (window as any).__kiddo.fbOpaque())).toBe(true);
 });
 
 test('captura greybox', async ({ page }, info) => {
@@ -87,5 +86,5 @@ test('captura greybox', async ({ page }, info) => {
   await dropWhen(page, (s) => s.t > s.totalMs / 8 + 50 && dx(s) > d(s).tol + 6);
   await k.until(page, (s) => d(s).misses === 1);
   await k.step(page, 12);
-  await page.screenshot({ path: 'assets/out/greybox/al-palito.png' });
+  await page.screenshot({ path: 'out/greybox/al-palito.png' });
 });

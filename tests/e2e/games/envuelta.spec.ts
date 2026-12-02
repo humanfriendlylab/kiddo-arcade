@@ -79,8 +79,7 @@ test('framebuffer solo con bancos 0-2 durante el pliegue', async ({ page }) => {
   await open(page, 34, 0);
   await startPlay(page);
   await RIGHT(page);
-  const idx: number[] = await page.evaluate(() => (window as any).__kiddo.fbIndices());
-  expect(Math.max(...idx)).toBeLessThan(48);
+  expect(await page.evaluate(() => (window as any).__kiddo.fbOpaque())).toBe(true);
 });
 
 test('captura greybox', async ({ page }, info) => {
@@ -90,5 +89,5 @@ test('captura greybox', async ({ page }, info) => {
   await k.until(page, (s) => s.t > s.totalMs / 8 + 50);
   await RIGHT(page);
   await k.step(page, 20);
-  await page.screenshot({ path: 'assets/out/greybox/envuelta.png' });
+  await page.screenshot({ path: 'out/greybox/envuelta.png' });
 });

@@ -8,7 +8,7 @@ import { dirname } from 'node:path';
 import { PNG } from 'pngjs';
 
 const [src, hStr, bankStr, id, out, covStr = '0.45', flip] = process.argv.slice(2);
-const pal = JSON.parse(readFileSync('assets/src/palette.json', 'utf8'));
+const pal = JSON.parse(readFileSync('src/data/palette.json', 'utf8'));
 const bank = Number(bankStr);
 const q = (v) => { const c = Math.round((v * 31) / 255); return (c << 3) | (c >> 2); };
 const colors = pal.banks[bank].colors.map((c, i) => { const n = parseInt(c.hex.slice(1), 16); return { i, r: q(n >> 16 & 255), g: q(n >> 8 & 255), b: q(n & 255) }; }).filter((c) => c.i > 0);

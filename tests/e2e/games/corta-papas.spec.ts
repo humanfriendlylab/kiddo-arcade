@@ -51,23 +51,23 @@ test('sin tocar nada pierde al timeout', async ({ page }) => {
 
 test('captura greybox', async ({ page }, info) => {
   test.skip(info.project.name !== 'android-chromium');
-  fs.mkdirSync('assets/out/greybox', { recursive: true });
+  fs.mkdirSync('out/greybox', { recursive: true });
   await k.open(page, `seed=34&${G}&speed=0`);
   await k.until(page, (s) => s.state === 'play');
   await k.step(page, 70);
   for (let i = 0; i < 3; i++) await tap(page, 6);
-  await page.screenshot({ path: 'assets/out/greybox/corta-papas.png' });
+  await page.screenshot({ path: 'out/greybox/corta-papas.png' });
   await k.press(page, 80, 140);
   await k.step(page, 1);
-  await page.screenshot({ path: 'assets/out/greybox/corta-papas-chop.png' });
+  await page.screenshot({ path: 'out/greybox/corta-papas-chop.png' });
   await k.release(page, 80, 140);
   for (let i = 0; i < 2; i++) await tap(page, 6);
   await k.step(page, 20);
-  await page.screenshot({ path: 'assets/out/greybox/corta-papas-win.png' });
+  await page.screenshot({ path: 'out/greybox/corta-papas-win.png' });
   await k.open(page, `seed=34&${G}&speed=0`);
   await k.until(page, (s) => s.state === 'play');
   for (let i = 0; i < 2; i++) await tap(page, 6);
   await k.until(page, (s) => s.result !== null);
   await k.step(page, 10);
-  await page.screenshot({ path: 'assets/out/greybox/corta-papas-lose.png' });
+  await page.screenshot({ path: 'out/greybox/corta-papas-lose.png' });
 });

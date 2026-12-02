@@ -5,13 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "npm run gen && tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
-    "gen": "node tools/palette.mjs && node tools/sprites.mjs && node tools/font.mjs",
-    "validate": "node tools/validate.mjs",
+    "validate": "node tools/assets.mjs --check",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "assets": "node tools/assets.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65",

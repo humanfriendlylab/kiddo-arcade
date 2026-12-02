@@ -76,10 +76,10 @@ test('captura greybox', async ({ page }, info) => {
   await start(page, 71, 0);
   const d0 = await dbg(page);
   await k.until(page, (s) => s.t > s.totalMs / 8 * 1.5);
-  await page.screenshot({ path: 'assets/out/greybox/en-que-bolsa-revelado.png' });
+  await page.screenshot({ path: 'out/greybox/en-que-bolsa-revelado.png' });
   await k.until(page, (s) => s.t >= d0.revealEnd + 300);
-  await page.screenshot({ path: 'assets/out/greybox/en-que-bolsa.png' });
+  await page.screenshot({ path: 'out/greybox/en-que-bolsa.png' });
   await tapBag(page, (d0.answer + 1) % 3);
   await k.step(page, 20);
-  await page.screenshot({ path: 'assets/out/greybox/en-que-bolsa-pierde.png' });
+  await page.screenshot({ path: 'out/greybox/en-que-bolsa-pierde.png' });
 });

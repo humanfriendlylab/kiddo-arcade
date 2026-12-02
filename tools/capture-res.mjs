@@ -7,7 +7,7 @@ import { mkdirSync, rmSync } from 'node:fs';
 
 const RES = [144, 180, 216, 270];
 const OUT = 'docs/research/resolucion';
-const TMP = 'assets/out/res-frames';
+const TMP = 'out/res-frames';
 rmSync(TMP, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();

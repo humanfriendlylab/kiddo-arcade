@@ -80,9 +80,9 @@ test('captura greybox', async ({ page }, info) => {
   await start(page, 21, 2);
   await tapBurger(page, (await dbg(page)).want!);
   await k.step(page, 40);
-  await page.screenshot({ path: 'assets/out/greybox/sale-esa.png' });
+  await page.screenshot({ path: 'out/greybox/sale-esa.png' });
   const want = (await dbg(page)).want!;
   await tapBurger(page, ['CHEESE', 'MELVIN', 'PARK'].find((b) => b !== want)!);
   await k.step(page, 20);
-  await page.screenshot({ path: 'assets/out/greybox/sale-esa-pierde.png' });
+  await page.screenshot({ path: 'out/greybox/sale-esa-pierde.png' });
 });

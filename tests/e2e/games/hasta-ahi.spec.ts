@@ -87,8 +87,7 @@ test('framebuffer solo con bancos 0-2 mientras se llena', async ({ page }) => {
   await startPlay(page);
   await k.press(page, 80, 160);
   await k.until(page, (s) => (s.debug as unknown as D).level > 60);
-  const idx: number[] = await page.evaluate(() => (window as any).__kiddo.fbIndices());
-  expect(Math.max(...idx)).toBeLessThan(48);
+  expect(await page.evaluate(() => (window as any).__kiddo.fbOpaque())).toBe(true);
 });
 
 test('captura greybox', async ({ page }, info) => {
@@ -97,5 +96,5 @@ test('captura greybox', async ({ page }, info) => {
   await startPlay(page);
   await k.press(page, 80, 160);
   await k.until(page, (s) => (s.debug as unknown as D).level > 82);
-  await page.screenshot({ path: 'assets/out/greybox/hasta-ahi.png' });
+  await page.screenshot({ path: 'out/greybox/hasta-ahi.png' });
 });

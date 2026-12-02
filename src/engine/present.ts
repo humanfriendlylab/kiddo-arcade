@@ -91,12 +91,10 @@ export class Presenter {
     if (changed) this.listeners.forEach((fn) => fn(l));
   }
 
-  present(fb: Framebuffer, lut: Uint32Array): void {
+  present(fb: Framebuffer): void {
     const l = this.layout;
     if (!this.img || !this.u32 || fb.w !== l.fbW || fb.h !== l.fbH) return;
-    const { pix } = fb;
-    const u32 = this.u32;
-    for (let i = 0; i < pix.length; i++) u32[i] = lut[pix[i]];
+    this.u32.set(fb.pix);
     this.offCtx.putImageData(this.img, 0, 0);
     const ctx = this.ctx;
     ctx.imageSmoothingEnabled = false;

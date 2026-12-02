@@ -65,20 +65,20 @@ test('swipe hacia otro lado se ignora; despues arriba en la ventana gana', async
 
 test('captura greybox', async ({ page }, info) => {
   test.skip(info.project.name !== 'android-chromium');
-  fs.mkdirSync('assets/out/greybox', { recursive: true });
+  fs.mkdirSync('out/greybox', { recursive: true });
   await k.open(page, `seed=26&${G}&speed=0`);
   const s0 = await k.until(page, (s) => s.state === 'play');
   await stepTo(page, s0.debug!.windowStart - 300);
-  await page.screenshot({ path: 'assets/out/greybox/en-su-punto-raw.png' });
+  await page.screenshot({ path: 'out/greybox/en-su-punto-raw.png' });
   await stepTo(page, s0.debug!.windowCenter - 60);
-  await page.screenshot({ path: 'assets/out/greybox/en-su-punto.png' });
+  await page.screenshot({ path: 'out/greybox/en-su-punto.png' });
   const d: string = await page.evaluate(() => (window as any).__kiddo.native());
-  fs.writeFileSync('assets/out/greybox/en-su-punto@1x.png', Buffer.from(d.split(',')[1], 'base64'));
+  fs.writeFileSync('out/greybox/en-su-punto@1x.png', Buffer.from(d.split(',')[1], 'base64'));
   await swipe(page, 0, -24);
   await k.step(page, 20);
-  await page.screenshot({ path: 'assets/out/greybox/en-su-punto-win.png' });
+  await page.screenshot({ path: 'out/greybox/en-su-punto-win.png' });
   await k.open(page, `seed=26&${G}&speed=0`);
   await k.until(page, (s) => s.state === 'play' && s.result !== null);
   await k.step(page, 30);
-  await page.screenshot({ path: 'assets/out/greybox/en-su-punto-burnt.png' });
+  await page.screenshot({ path: 'out/greybox/en-su-punto-burnt.png' });
 });
