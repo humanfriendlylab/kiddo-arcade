@@ -1,0 +1,13 @@
+* text=auto
+*.png binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary
+*.woff2 binary
+*.ttf binary
+*.psd binary
+*.pdf binary
+*.ase binary
+*.command text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf

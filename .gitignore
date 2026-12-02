@@ -9,3 +9,8 @@ test-results/
 playwright-report/
 *.log
 .claude/worktrees/
+# material fuente de diseño y sonido (cada persona hace su backup)
+production/graphics/source/
+production/audio/source/
+*.psd
+.claude/settings.local.json

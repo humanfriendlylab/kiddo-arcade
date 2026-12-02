@@ -337,6 +337,33 @@ h2{margin:28px 0 8px;border-bottom:3px solid #50B0E0;padding-bottom:4px}table{bo
 ${[...groups].map(([g, list]) => `<h2>${esc(g)}</h2><table>${rows(list)}</table>`).join('\n')}</main></body></html>`);
 }
 
+// ------------------------------------------------------------------ muestras de color para Photoshop (.ase)
+function makeSwatches() {
+  const blocks = [];
+  const seen = new Set();
+  for (const bank of palette.banks)
+    for (const [i, c] of bank.colors.entries()) {
+      if (i === 0 && bank.name !== 'kiddo') continue; // 0 = transparente
+      const key = c.hex.toUpperCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const name = `${bank.name} · ${c.name ?? key}`;
+      const nameBuf = Buffer.from(name + '\0', 'utf16le').swap16();
+      const body = Buffer.alloc(2 + nameBuf.length + 4 + 12 + 2);
+      let o = 0;
+      body.writeUInt16BE(name.length + 1, o); o += 2;
+      nameBuf.copy(body, o); o += nameBuf.length;
+      body.write('RGB ', o, 'latin1'); o += 4;
+      const n = parseInt(key.slice(1), 16);
+      body.writeFloatBE(((n >> 16) & 255) / 255, o); body.writeFloatBE(((n >> 8) & 255) / 255, o + 4); body.writeFloatBE((n & 255) / 255, o + 8); o += 12;
+      body.writeUInt16BE(2, o); // normal
+      const head = Buffer.alloc(6); head.writeUInt16BE(1, 0); head.writeUInt32BE(body.length, 2);
+      blocks.push(head, body);
+    }
+  const hdr = Buffer.alloc(12); hdr.write('ASEF', 0, 'latin1'); hdr.writeUInt16BE(1, 4); hdr.writeUInt16BE(0, 6); hdr.writeUInt32BE(blocks.length / 2, 8);
+  writeFileSync(join(PROD, 'kiddo-paleta.ase'), Buffer.concat([hdr, ...blocks]));
+}
+
 // ------------------------------------------------------------------ main
 if (!CHECK) {
   await withBrowser(async (browser, url) => {
@@ -347,7 +374,7 @@ if (!CHECK) {
 }
 checkGraphics();
 checkAudio();
-if (!CHECK) { makeTemplates(); makeCatalog(); makeAudioCatalog(); }
+if (!CHECK) { makeTemplates(); makeCatalog(); makeAudioCatalog(); makeSwatches(); }
 for (const l of log) console.log(l);
 for (const w of warnings) console.log(`AVISO  ${w}`);
 for (const e of errors) console.log(`ERROR  ${e}`);
