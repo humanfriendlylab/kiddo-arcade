@@ -30,3 +30,5 @@ Partículas, chispas, humo animado, líquido que sube, barras, transiciones e ir
 
 ## Estados en el catálogo
 `provisional` (dibujo de programación, hay que reemplazarlo) · `pendiente` (todavía no hay nada bueno) · `integrado` (ya es tuyo) · `aprobado`.
+
+**Borrador IA**: algunos recursos ya vienen de Magnific (estilo de las referencias IA), reducidos a la medida exacta. Son una base para retocar: abrí el PNG del juego o el original en alta de cada cuadro (`production/graphics/ia/<juego>/<recurso>/`, solo en la compu de quien lo generó), retocá, y exportá con el mismo nombre. Al exportar desde Photoshop pasa a ser tuyo y nadie más lo regenera.

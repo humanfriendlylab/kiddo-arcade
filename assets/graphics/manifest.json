@@ -147,8 +147,8 @@
       "id": "backgrounds/damero",
       "file": "backgrounds/damero.png",
       "size": [
-        16,
-        16
+        20,
+        20
       ],
       "anchor": [
         0,
@@ -156,7 +156,7 @@
       ],
       "alpha": "opaque",
       "game": "shell",
-      "role": "Fondo a cuadros de marca (papel Kiddo) que rodea la pantalla y el escenario. Se repite en mosaico y se desplaza en diagonal: tiene que empalmar por los 4 lados.",
+      "role": "Fondo a cuadros de marca (dos naranjas, como las referencias IA; cuadros de 10 px) que rodea la pantalla y el escenario. Se repite en mosaico y se desplaza en diagonal: tiene que empalmar por los 4 lados.",
       "status": "provisional"
     },
     {

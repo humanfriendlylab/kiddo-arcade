@@ -11,7 +11,8 @@ TypeScript + Vite, motor propio (framebuffer RGBA de baja resolución, escala en
 | Música y sonido | responsable de audio | `assets/audio/**/*.wav`, `production/audio/` |
 
 **Nunca edites, regeneres ni borres un PNG/WAV/fuente hecho por una persona.** Solo se tocan los
-provisorios (marcados `kiddo:placeholder` / `kiddo-synth`). El hook `.claude/hooks/protect-assets.sh`
+provisorios (marcados `kiddo:placeholder` / `kiddo-synth`) y los borradores IA (`kiddo:ia-borrador`,
+hechos con Magnific + `node tools/ia-sprite.mjs`; originales en alta en `production/graphics/ia/`, fuera de git). El hook `.claude/hooks/protect-assets.sh`
 lo bloquea para Edit/Write; con Bash respetá la misma regla. `npm run assets` ya la respeta.
 
 ## Decisiones aprobadas (no revertir sin justificación técnica y OK de Nacho)

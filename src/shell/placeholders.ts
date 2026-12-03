@@ -1,7 +1,7 @@
 // Provisorios del shell (arte por codigo de v0.2). Solo se usan para generar
 // los PNG provisorios y como respaldo si falta un archivo.
 import { registerPlaceholder } from '../assets/placeholders';
-import { C } from '../engine/palette';
+import { C, packABGR } from '../engine/palette';
 import { parseSpr, sprite } from '../engine/spr';
 import kiddtendoSrc from '../data/kiddtendo.spr.txt?raw';
 import { LEGACY_FRAME, LEGACY_QUILLITO } from './quillito-legacy';
@@ -44,8 +44,10 @@ registerPlaceholder('ui/campana', (r, f) => {
 });
 
 // ---------------------------------------------------------------- interfaz
+// Damero de las referencias IA (3/12): dos naranjas medidos en las referencias, cuadros de 10 px.
+const DAMERO_OSCURO = packABGR(0xf7, 0x5f, 0x00), DAMERO_CLARO = packABGR(0xf9, 0x82, 0x00);
 registerPlaceholder('backgrounds/damero', (r) => {
-  for (let y = 0; y < 16; y += 8) for (let x = 0; x < 16; x += 8) r.rect(x, y, 8, 8, ((x + y) / 8) % 2 ? C.CREAM : C.ORANGE);
+  for (let y = 0; y < 20; y += 10) for (let x = 0; x < 20; x += 10) r.rectRGBA(x, y, 10, 10, ((x + y) / 10) % 2 ? DAMERO_CLARO : DAMERO_OSCURO);
 });
 
 /** Rectangulo redondeado relleno (radio en px). */

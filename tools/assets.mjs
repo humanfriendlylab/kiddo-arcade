@@ -142,7 +142,7 @@ async function generatePlaceholders(browser, url) {
     if (byId.has(s.id)) png = Buffer.from(byId.get(s.id).dataURL.split(',')[1], 'base64');
     else if (s.placeholderFrom && existsSync(s.placeholderFrom)) png = reduceTo(s.placeholderFrom, s.size[0] * frameCount(s), s.size[1]);
     if (!png) { if (!existsSync(path)) warnings.push(`${s.id}: no hay archivo ni provisorio (lo tiene que hacer la diseñadora)`); continue; }
-    if (existsSync(path) && !isPlaceholderPng(path)) { log.push(`= ${s.file} (diseño, no se toca)`); continue; }
+    if (existsSync(path) && !isPlaceholderPng(path)) { log.push(`= ${s.file} (${readFileSync(path).includes('kiddo:ia-borrador') ? 'borrador IA' : 'diseño'}, no se toca)`); continue; }
     const marked = withMark(png);
     if (existsSync(path) && readFileSync(path).equals(marked)) continue;
     mkdirSync(dirname(path), { recursive: true });
@@ -240,6 +240,7 @@ function makeCatalog() {
     const path = join(GFX_DIR, s.file);
     if (!existsSync(path)) return ['falta', 'pendiente de diseño'];
     if (isPlaceholderPng(path)) return ['prov', s.status === 'pendiente' ? 'provisional · pendiente de diseño' : 'provisional'];
+    if (readFileSync(path).includes('kiddo:ia-borrador')) return ['prov', 'borrador IA · retocar en Photoshop (original en alta: production/graphics/ia/)'];
     return ['ok', s.status === 'aprobado' ? 'aprobado' : 'integrado'];
   };
   const rows = (list) => list.map((s) => {
