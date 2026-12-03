@@ -1,4 +1,112 @@
 {
   "version": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "en-su-punto/fondo",
+      "file": "games/en-su-punto/fondo.png",
+      "size": [
+        160,
+        240
+      ],
+      "frames": 3,
+      "frameNames": [
+        "normal",
+        "acierto",
+        "error"
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": "opaque",
+      "game": "en-su-punto",
+      "role": "Pared del local (y 0–100) y mesada de acero. 3 versiones: normal, acierto (pared amarilla) y error (pared oscura): el resultado se comunica con el fondo. La freidora tapa de y=112 hacia abajo y la canasta con papas sube hasta y≈40: adornos en los costados de la pared.",
+      "status": "provisional"
+    },
+    {
+      "id": "en-su-punto/freidora",
+      "file": "games/en-su-punto/freidora.png",
+      "size": [
+        160,
+        128
+      ],
+      "frames": 2,
+      "frameNames": [
+        "atras",
+        "frente"
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "game": "en-su-punto",
+      "role": "Freidora vista de 3/4, en dos capas que el juego dibuja a cada lado de la canasta (va en y=112 del escenario). atras: tapa de acero alrededor de la cuba (la cuba es x 12–148, filas 8–46, y la tapa el aceite). frente: borde frontal de la cuba (filas 46–54) y gabinete (perilla, luz piloto); transparente arriba del borde para que se vea la canasta.",
+      "status": "provisional"
+    },
+    {
+      "id": "en-su-punto/aceite",
+      "file": "games/en-su-punto/aceite.png",
+      "size": [
+        136,
+        38
+      ],
+      "frames": 2,
+      "frameNames": [
+        "reflejo-a",
+        "reflejo-b"
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "game": "en-su-punto",
+      "role": "Superficie del aceite caliente dentro de la cuba (va en x=12, y=120). Dos cuadros de reflejo que se alternan. El juego la vuelve a dibujar medio transparente sobre la parte hundida de la canasta; burbujas, espuma y salpicaduras van por código. Ámbar oscuro: las papas doradas tienen que contrastar.",
+      "status": "provisional"
+    },
+    {
+      "id": "en-su-punto/canasta",
+      "file": "games/en-su-punto/canasta.png",
+      "size": [
+        100,
+        80
+      ],
+      "frames": 4,
+      "frameNames": [
+        "atras",
+        "frente",
+        "mango",
+        "mango-agarrado"
+      ],
+      "anchor": [
+        50,
+        14
+      ],
+      "game": "en-su-punto",
+      "role": "Canasta de alambre en capas (el pivote es el centro del borde frontal de la boca). atras: malla del fondo y los costados (va detrás de las papas). frente: malla del frente (filas 14–54) y borde grueso de la boca (la boca va de la fila 2 a la 14); dejá huecos en la malla para ver las papas. mango: dos varillas desde el frente hacia el jugador y empuñadura (filas 55–80), se dibuja encima de la freidora. mango-agarrado: igual, con la empuñadura iluminada mientras el dedo está apoyado. El juego la mueve entre y=92 (colgando) e y=142 (hundida).",
+      "status": "provisional"
+    },
+    {
+      "id": "en-su-punto/papas",
+      "file": "games/en-su-punto/papas.png",
+      "size": [
+        104,
+        64
+      ],
+      "frames": 5,
+      "frameNames": [
+        "cruda",
+        "inicial",
+        "intermedia",
+        "dorada",
+        "pasada"
+      ],
+      "anchor": [
+        52,
+        63
+      ],
+      "game": "en-su-punto",
+      "role": "Montaña de papas fritas en bastones finos y largos, cruzados, dentro de la canasta (la base va 13 px debajo del borde frontal; asoman ~50 px por arriba). Es LA señal del juego: no hay medidor. cruda: blanca y almidonada. inicial: amarillo pálido, blanda. intermedia: amarilla con las puntas empezando a dorarse. dorada: dorado crocante (se tiene que distinguir de la intermedia de un vistazo). pasada: marrón con puntas negras. El juego funde cruda→inicial→intermedia; dorada y pasada entran de golpe.",
+      "status": "provisional"
+    }
+  ]
 }
