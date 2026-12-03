@@ -90,3 +90,45 @@ export class Glass {
     return kind;
   }
 }
+
+/**
+ * Geometria del vaso en px del escenario (160x240). No cambia la mecanica (que es
+ * en %): define donde se dibuja cada nivel. La usan el render y los provisorios, y
+ * el manifiesto la repite en `points` (un test verifica que coincidan).
+ * Vaso plastico ahusado visto apenas desde arriba: boca en elipse.
+ */
+export const GLASS = {
+  cx: 80,
+  /** centro de la boca (= nivel 100 %, ahi rebalsa) */
+  rimY: 104,
+  /** ancho exterior en la boca y en la base */
+  rimW: 72,
+  baseY: 198,
+  baseW: 52,
+  /** espesor de la pared */
+  wall: 2,
+  /** centro del fondo interior (= nivel 0 %) */
+  floorY: 194,
+  /** alto / ancho de las elipses (boca, superficie del liquido, fondo) */
+  ellipse: 0.15,
+} as const;
+
+/** Origen del cuadro de los recursos del vaso (80x108) en el escenario; ancla = boca. */
+export const GLASS_FRAME = { w: 80, h: 108, ax: 40, ay: 8 } as const;
+
+/** y (float) del centro de la superficie para un nivel 0..100 %. */
+export function levelY(level: number): number {
+  const l = Math.max(0, Math.min(BRIM, level));
+  return GLASS.floorY - ((GLASS.floorY - GLASS.rimY) * l) / BRIM;
+}
+
+/** Medio ancho EXTERIOR del vaso a la altura y (interpolado entre boca y base). */
+export function outerHalf(y: number): number {
+  const k = (y - GLASS.rimY) / (GLASS.baseY - GLASS.rimY);
+  return GLASS.rimW / 2 + (GLASS.baseW / 2 - GLASS.rimW / 2) * k;
+}
+
+/** Medio ancho INTERIOR (donde puede estar el liquido) a la altura y. */
+export function innerHalf(y: number): number {
+  return outerHalf(y) - GLASS.wall;
+}

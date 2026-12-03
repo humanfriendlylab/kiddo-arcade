@@ -1,27 +1,31 @@
-// Corta las papas - GREYBOX de Fase 1.
-// Tabla de madera con una papa pelada. Cada tap baja el cuchillo y separa un
-// baston. Completar los cortes antes del final gana.
-import { ellipseSpans, type Renderer } from '../../engine/fb';
+// Cortá las papas. Logica en ./logic.ts (cortes sin tope, meta al final del tiempo).
+// Graficos por id (assets/graphics/games/corta-papas/manifest.json): fondo, tabla,
+// papa (tira de cortes), baston, cuchillo, guante, bandeja. Efectos por codigo:
+// sacudida, astillas, lineas de impacto, vuelo de bastones, comanda con la meta.
+import type { Renderer } from '../../engine/fb';
 import { C } from '../../engine/palette';
 import type { InputFrame } from '../../engine/input';
 import type { Microgame, MicrogameCtx, MicrogameModule } from '../../engine/types';
-import { cut, isDone, newCuts, nextCutX, pieces, timeBonus, type CutState, type Piece } from './logic';
+import { gfx } from '../../assets/gfx';
+import { display } from '../../assets/fonts';
+import { CUT_X, CUTS_PER_POTATO, Cutter, STICKS_PER_POTATO, nextCutX, stickOffset, stickSpan, type Verdict } from './logic';
+import './placeholders';
 
-const B1 = 16;
 const B2 = 32;
-const K = {
-  steelLight: B2 + 4, steel: B2 + 5, steelShadow: B2 + 6,
-  tile: B2 + 12, tileShadow: B2 + 13, wood: B2 + 14, woodShadow: B2 + 15,
-};
-const POTATO = { light: C.WHITE, fill: C.YELLOW_LIGHT, shade: B1 + 12, eye: B1 + 14, cutFace: C.CREAM };
-
-const PW = 112; // ancho de la papa entera
-const PH = 34;
-const GAP = 4; // separacion entre bastones
-const CX = 80;
-const PY = 128; // borde superior de la papa
-const CHOP_MS = 150;
-const SPANS = ellipseSpans(PW, PH);
+// Composicion (px del escenario 160x240)
+const PX = 26, PY = 156; // ancla de la papa: borde izquierdo, linea media
+const BOARD = { x: 4, y: 118 };
+const TRAY = { x: 128, y: 108 }; // ancla de la bandeja (centro abajo)
+const TRAY_IN = { x: 128, y: 86 }; // donde caen los bastones (arriba de la pila)
+const TICKET = { x: 6, y: 70 };
+// Tiempos (ms)
+const DOWN_MS = 50; // cuadro de golpe del cuchillo
+const MOVE_MS = 60; // el cuchillo se corre a la proxima linea
+const SHAKE_MS = 34;
+const POP_MS = 50; // el baston recien cortado se separa
+const ENTER_MS = 140; // la papa nueva entra desde la izquierda
+const FLY_MS = 240, FLY_STAGGER = 18; // bastones a la bandeja
+const ENTER_DX = 96;
 
 export const meta = {
   id: 'corta-papas',
@@ -32,160 +36,179 @@ export const meta = {
   timeoutResult: 'lose',
 } as const;
 
-type Outcome = 'done' | 'short';
-
 export function create(ctx: MicrogameCtx): Microgame {
-  const st: CutState = newCuts(ctx.speed);
-  let chopAt: number | null = null;
-  let chopX = 0; // x relativa donde cayo el ultimo corte
-  let outcome: Outcome | null = null;
-  let doneAt: number | null = null;
+  const cutter = new Cutter(ctx.speed);
+  let verdict: Verdict | null = null;
+
+  /** Corrimiento de entrada de la papa numero p (0 = la primera) en el momento t. */
+  const enterOffset = (p: number, t: number): number => {
+    if (p === 0) return 0;
+    const k = Math.max(0, Math.min(1, (t - cutter.doneT[p - 1]) / ENTER_MS));
+    return -Math.round(ENTER_DX * (1 - k) * (1 - k));
+  };
 
   return {
     update(input: InputFrame) {
-      if (outcome) return;
+      if (verdict) return;
       for (const e of input.events) {
         if (e.type !== 'press') continue;
         if (e.x < 0 || e.y < 0 || e.x >= ctx.stage.w || e.y >= ctx.stage.h) continue;
-        const x = nextCutX(st, PW, GAP);
-        if (x === null) break;
-        chopX = x;
-        chopAt = ctx.t;
-        const complete = cut(st);
+        const done = cutter.chop(ctx.t);
         ctx.sfx('chop');
-        if (complete) {
-          outcome = 'done';
-          doneAt = ctx.t;
-          ctx.sfx('win');
-          ctx.resolve('win', timeBonus(ctx.t, ctx.totalMs));
-          return;
-        }
+        if (done) ctx.sfx('ok');
       }
-      if (ctx.t >= ctx.totalMs && !isDone(st)) {
-        outcome = 'short';
-        ctx.sfx('lose');
-        ctx.resolve('lose', 0);
+      if (ctx.t >= ctx.totalMs) {
+        verdict = cutter.judge();
+        ctx.sfx(verdict.result);
+        ctx.resolve(verdict.result, verdict.bonus01);
       }
     },
 
     render(r: Renderer) {
-      const { w, h } = ctx.stage;
       const t = ctx.t;
-      drawKitchen(r, w, h);
-      drawBoard(r);
+      const res = ctx.result;
+      r.img(gfx.get('corta-papas/fondo'), 0, 0, { frame: res === 'win' ? 1 : res === 'lose' ? 2 : 0 });
+      drawTicket(r, cutter, t);
 
-      // Los pedazos todavia unidos se dibujan como un solo bloque.
-      const all = pieces(st, PW, GAP);
-      const ps: Piece[] = all.filter((p) => p.separated);
-      const rest = all.filter((p) => !p.separated);
-      if (rest.length) ps.push({ x: rest[0].x, srcX: rest[0].srcX, w: rest.reduce((a, p) => a + p.w, 0), separated: false });
-      // Al completar, los bastones saltan un poco (festejo).
-      const hop = (k: number) => (doneAt !== null ? Math.max(0, Math.round(Math.sin(Math.min(1, (t - doneAt - k * 25) / 220) * Math.PI) * 5)) : 0);
-      ps.forEach((p, k) => {
-        const drop = p.separated ? 2 : 0;
-        if (p.separated) r.rect(CX + p.x + 1, PY + PH + drop - 1, p.w, 3, K.woodShadow);
-        drawPiece(r, p, CX + p.x, PY + drop - hop(k));
-      });
-      if (!isDone(st)) {
-        // Sombra del ultimo bloque y guia de la proxima linea de corte
-        const nx = nextCutX(st, PW, GAP)!;
-        for (let y = PY - 3; y < PY + PH + 3; y += 4) r.rect(CX + nx - 1, y, 2, 2, outcome ? C.SLATE : C.RED);
-      }
+      // --- bandeja: cuenta las papas que ya aterrizaron
+      const landAt = (d: number) => d + FLY_MS + FLY_STAGGER * (STICKS_PER_POTATO - 1);
+      const landed = cutter.doneT.filter((d) => t >= landAt(d));
+      const lastLand = landed.length ? landAt(landed[landed.length - 1]) : -1e9;
+      r.img(gfx.get('corta-papas/bandeja'), TRAY.x, TRAY.y + (t - lastLand < 70 ? 1 : 0), { frame: Math.min(6, landed.length) });
 
-      // Cuchillo: cae en el mismo tick del tap y vuelve a subir.
-      let down = 0, kx = CX + (isDone(st) ? chopX : nextCutX(st, PW, GAP)!);
-      if (chopAt !== null && t - chopAt < CHOP_MS) {
-        down = 1 - (t - chopAt) / CHOP_MS;
-        kx = CX + chopX;
-      }
-      drawKnife(r, kx, Math.round(PY - 8 + down * (PH + 10)));
-      if (chopAt !== null && t - chopAt < 90) drawChips(r, CX + chopX, PY + PH, t - chopAt);
-
-      // Progreso: un casillero por corte
-      const n = st.need, pw = 9;
-      const x0 = Math.round(w / 2 - (n * pw - 2) / 2);
+      // --- tabla y papa (tiemblan 1 px con cada corte)
+      const lastCut = cutter.cutT.length ? cutter.cutT[cutter.cutT.length - 1] : null;
+      const dt = lastCut === null ? Infinity : t - lastCut;
+      const sh = dt < SHAKE_MS ? (cutter.cuts % 2 ? 1 : -1) : 0;
+      r.img(gfx.get('corta-papas/tabla'), BOARD.x + sh, BOARD.y);
+      const px = PX + enterOffset(cutter.completed, t) + sh;
+      const py = PY + (dt < SHAKE_MS ? 1 : 0);
+      const n = cutter.onPotato;
+      const stick = gfx.get('corta-papas/baston');
       for (let i = 0; i < n; i++) {
-        r.rect(x0 + i * pw, 196, 7, 7, i < st.done ? C.YELLOW : C.INK);
-        r.frame(x0 + i * pw - 1, 195, 9, 9, i < st.done ? C.INK : C.SLATE);
+        const [a, b] = stickSpan(i);
+        let off = stickOffset(i, n);
+        if (i === n - 1 && dt < POP_MS) off = Math.round(off * (0.4 + (0.6 * dt) / POP_MS));
+        r.img(stick, px + (a + b) / 2 + off, py, { frame: i % 3 });
       }
-      const label = outcome === 'done' ? 'LISTO!' : outcome === 'short' ? 'FALTÓ CORTAR!' : `${st.done}/${st.need}`;
-      const col = outcome === 'done' ? C.YELLOW : outcome === 'short' ? C.RED : C.CREAM;
-      r.text(label, w / 2, 212, col, { align: 'center', outline: C.INK });
+      r.img(gfx.get('corta-papas/papa'), px, py, { frame: n });
+      r.img(gfx.get('corta-papas/guante'), px, py);
+
+      // --- bastones de las papas recien terminadas volando a la bandeja
+      for (let j = cutter.doneT.length - 1; j >= 0; j--) {
+        const d = cutter.doneT[j];
+        if (t >= landAt(d)) break;
+        const from = PX + enterOffset(j, d);
+        for (let i = 0; i < STICKS_PER_POTATO; i++) {
+          const k = Math.max(0, Math.min(1, (t - d - i * FLY_STAGGER) / FLY_MS));
+          if (k >= 1) continue;
+          const [a, b] = stickSpan(i);
+          const x0 = from + (a + b) / 2 + stickOffset(i, CUTS_PER_POTATO), y0 = PY;
+          const x1 = TRAY_IN.x - 12 + i * 6, y1 = TRAY_IN.y;
+          const e = k * k * (3 - 2 * k);
+          const x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - Math.sin(Math.PI * k) * 26;
+          const s = 1 - 0.55 * e;
+          r.imgX(stick, x, y, { frame: i % 3, sx: s, sy: s, rot: (i % 2 ? 1 : -1) * 0.9 * e });
+        }
+      }
+
+      // --- cuchillo: baja en el mismo tick del toque; se corre a la proxima linea
+      const cutXAt = (idx: number, atT: number) => PX + enterOffset(Math.floor(idx / CUTS_PER_POTATO), atT) + CUT_X[idx % CUTS_PER_POTATO];
+      const nextX = px - sh + nextCutX(n);
+      let kx = nextX, kFrame = 0;
+      if (lastCut !== null && !res) {
+        const lastX = cutXAt(cutter.cuts - 1, lastCut);
+        if (dt < DOWN_MS) {
+          kx = lastX;
+          kFrame = 1;
+        } else {
+          const k = Math.min(1, (dt - DOWN_MS) / MOVE_MS);
+          kx = Math.round(lastX + (nextX - lastX) * (1 - (1 - k) * (1 - k)));
+        }
+      }
+      if (lastCut !== null && dt < 140) drawChips(r, cutXAt(cutter.cuts - 1, lastCut), PY - 20, dt);
+      const bob = !res && kFrame === 0 && Math.floor(t / (ctx.msPerBeat / 2)) % 2 ? -1 : 0;
+      r.img(gfx.get('corta-papas/cuchillo'), kx, PY + bob, { frame: kFrame });
+
+      // --- resultado
+      if (res) {
+        const word = res === 'win' ? 'LISTAS!' : 'FALTARON';
+        r.text(word, 80, 30, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(24) });
+      }
     },
 
-    debug: () => ({ cuts: st.done, need: st.need, outcome, chopAt }),
+    debug: () => ({
+      cuts: cutter.cuts,
+      completed: cutter.completed,
+      onPotato: cutter.onPotato,
+      goal: cutter.goal,
+      goalMet: cutter.goalMet,
+      outcome: verdict?.result ?? null,
+      bonus01: verdict?.bonus01 ?? null,
+    }),
   };
 }
 
-function drawKitchen(r: Renderer, w: number, h: number): void {
-  r.rect(0, 0, w, 92, K.tile);
-  for (let y = 0; y < 92; y += 16) r.rect(0, y, w, 1, K.tileShadow);
-  for (let y = 0; y < 92; y += 16) for (let x = (y / 16) % 2 ? 8 : 0; x < w; x += 16) r.rect(x, y, 1, 16, K.tileShadow);
-  r.rect(0, 92, w, h - 92, K.steel);
-  r.rect(0, 92, w, 2, K.steelLight);
-  r.rect(0, 94, w, 1, K.steelShadow);
-  r.rect(0, 190, w, h - 190, K.steelShadow);
-  r.rect(0, 190, w, 1, C.INK);
-}
-
-function drawBoard(r: Renderer): void {
-  const x = 6, y = 104, bw = 148, bh = 80;
-  r.rect(x + 2, y + 3, bw, bh, K.steelShadow); // sombra
-  r.rect(x, y, bw, bh, K.wood);
-  r.frame(x, y, bw, bh, C.INK);
-  r.rect(x + 1, y + bh - 4, bw - 2, 3, K.woodShadow); // canto
-  // vetas
-  for (const [gx, gy, gw] of [[14, 112, 40], [70, 116, 60], [20, 170, 50], [96, 172, 44], [40, 120, 18]] as const) r.rect(gx, gy, gw, 1, K.woodShadow);
-  // agujero del mango
-  r.ellipse(x + bw - 14, y + 6, 8, 6, K.steelShadow, C.INK);
-}
-
-/** Dibuja una rebanada de la papa (recorte de la elipse entre srcX y srcX+w). */
-function drawPiece(r: Renderer, p: Piece, x: number, y: number): void {
-  const a = p.srcX, b = p.srcX + p.w;
-  const span = (j: number): [number, number] => (j < 0 || j >= PH ? [0, 0] : [Math.max(a, SPANS[j * 2]), Math.min(b, SPANS[j * 2 + 1])]);
-  const inside = (i: number, j: number) => { const [s0, s1] = span(j); return i >= s0 && i < s1; };
-  for (let j = 0; j < PH; j++) {
-    const [s0, s1] = span(j);
-    for (let i = s0; i < s1; i++) {
-      let c: number = j > PH - 9 ? POTATO.shade : POTATO.fill;
-      if (j < 8 && i < a + p.w - 3 && ((i + j) & 1) === 0 && j > 2) c = POTATO.light;
-      if (p.separated && (i === a || i === b - 1)) c = POTATO.cutFace; // cara del corte
-      if (!inside(i - 1, j) || !inside(i + 1, j) || !inside(i, j - 1) || !inside(i, j + 1)) c = C.INK;
-      r.pset(x + i - a, y + j, c);
-    }
-  }
-  // "ojos" de la papa en el bloque sin cortar
-  if (!p.separated) {
-    for (const [ex, ey] of [[30, 12], [62, 20], [88, 10], [16, 22], [100, 22]]) {
-      if (ex >= a && ex < b - 2 && inside(ex, ey) && inside(ex + 2, ey)) {
-        r.rect(x + ex - a, y + ey, 2, 1, POTATO.eye);
+/** Astillas y lineas de impacto en la punta del corte (como en la referencia). */
+function drawChips(r: Renderer, x: number, y: number, dt: number): void {
+  if (dt < 90) {
+    // lineas de accion: arrancan pegadas al corte y se alejan
+    const a = dt < 45 ? 4 : 8, l = dt < 45 ? 8 : 5;
+    for (const [dx, dy] of [[0.7, -0.7], [1, 0], [0.25, -1]]) {
+      for (const [ox, oy] of [[0, 0], [1, 0], [0, 1]]) {
+        r.line(x + 6 + ox + dx * a, y + oy + dy * a, x + 6 + ox + dx * (a + l), y + oy + dy * (a + l), ox || oy ? C.ORANGE : C.YELLOW);
       }
     }
   }
-}
-
-function drawKnife(r: Renderer, cx: number, bottom: number): void {
-  const bw = 12, bh = 30;
-  const x = Math.round(cx - 2), y = bottom - bh;
-  // hoja tipo cuchilla: el filo (izquierda) cae justo en la linea de corte
-  r.rect(x, y, bw, bh, K.steelLight);
-  r.rect(x + bw - 4, y, 4, bh, K.steel);
-  r.rect(x, y + bh - 2, bw, 2, C.WHITE);
-  r.frame(x - 1, y - 1, bw + 2, bh + 2, C.INK);
-  r.rect(x + bw - 4, y + 4, 2, 2, K.steelShadow); // remache
-  // mango naranja Kiddo
-  r.rect(x + 2, y - 16, 8, 15, C.ORANGE);
-  r.rect(x + 7, y - 15, 2, 13, C.ORANGE_DARK);
-  r.frame(x + 1, y - 17, 10, 17, C.INK);
-}
-
-function drawChips(r: Renderer, x: number, y: number, dt: number): void {
-  const s = Math.floor(dt / 30) + 1;
-  for (let i = 0; i < 4; i++) {
-    const dx = (i < 2 ? -1 : 1) * (3 + i * 2) * s / 2;
-    r.rect(x + dx, y - 6 - s * 2 + (i % 2) * 3, 2, 2, C.WHITE);
+  const s = dt / 1000;
+  for (let i = 0; i < 5; i++) {
+    const vx = (i - 2) * 40, vy = -80 - (i % 3) * 25;
+    const cx = x + vx * s, cy = y + vy * s + 500 * s * s;
+    r.rect(cx - 1, cy - 1, 4, 4, C.INK);
+    r.rect(cx, cy, 2, 2, i % 2 ? C.WHITE : C.YELLOW_LIGHT);
   }
+}
+
+/** Comanda pegada en la pared: un icono por papa pedida; se tilda al completarla. */
+function drawTicket(r: Renderer, cutter: Cutter, t: number): void {
+  const g = cutter.goal, done = cutter.completed;
+  const { x, y } = TICKET;
+  const w = 8 + g * 14, h = 26;
+  const metAt = cutter.goalMet ? cutter.doneT[g - 1] : null;
+  const flash = metAt !== null && t - metAt < 360 && Math.floor((t - metAt) / 60) % 2 === 0;
+  r.rect(x + 1, y + 1, w, h, C.SLATE); // sombra
+  r.rect(x, y, w, h, flash ? C.YELLOW_LIGHT : C.WHITE);
+  r.frame(x, y, w, h, metAt !== null ? C.GREEN : C.INK);
+  for (let i = 0; i < w - 2; i += 4) r.rect(x + 1 + i, y + h - 2, 2, 1, C.GRAY); // borde picado
+  r.rect(x + w / 2 - 5, y - 3, 10, 5, B2 + 5); // ganchito de acero
+  r.frame(x + w / 2 - 5, y - 3, 10, 5, C.INK);
+  for (let i = 0; i < g; i++) {
+    const ix = x + 5 + i * 14, iy = y + 6;
+    const fresh = i === done - 1 && t - cutter.doneT[i] < 120;
+    if (i < done) drawFries(r, ix, iy - (fresh ? 2 : 0));
+    else drawPotatoIcon(r, ix, iy);
+  }
+  if (done > g) {
+    const bx = x + w - 4, by = y - 4;
+    r.ellipse(bx - 2, by - 2, 16, 11, C.GREEN, C.INK);
+    r.text(`+${done - g}`, bx + 6, by, C.WHITE, { align: 'center' });
+  }
+}
+
+function drawPotatoIcon(r: Renderer, x: number, y: number): void {
+  r.ellipse(x, y + 4, 11, 8, C.GRAY, C.SLATE);
+  r.pset(x + 3, y + 6, C.SLATE);
+  r.pset(x + 7, y + 8, C.SLATE);
+}
+
+function drawFries(r: Renderer, x: number, y: number): void {
+  for (let i = 0; i < 4; i++) {
+    r.rect(x + 1 + i * 2, y + 1 + (i % 2), 2, 7, C.INK);
+    r.rect(x + 1 + i * 2, y + 2 + (i % 2), 1, 5, C.YELLOW);
+  }
+  r.rect(x, y + 7, 10, 7, C.RED);
+  r.frame(x, y + 7, 10, 7, C.INK);
+  r.rect(x + 3, y + 9, 4, 3, C.CREAM);
 }
 
 const mod: MicrogameModule = { meta, create };
