@@ -8,7 +8,7 @@
       "game": "vuelta-justa",
       "when": "La espátula da vuelta la carne.",
       "duration": "0,1 a 0,2 s",
-      "status": "pendiente"
+      "status": "provisional"
     },
     {
       "id": "vuelta-justa.sizzle",
@@ -17,7 +17,7 @@
       "game": "vuelta-justa",
       "when": "Chisporroteo continuo de la carne en la plancha mientras dura el juego.",
       "duration": "loop de 1 s sin cortes",
-      "status": "pendiente",
+      "status": "provisional",
       "loop": true,
       "volume": 0.5
     }

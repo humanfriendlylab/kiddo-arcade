@@ -32,16 +32,20 @@ export function create(ctx: MicrogameCtx): Microgame {
   const win: CookWindow = makeWindow(ctx.rng, ctx.speed, ctx.msPerBeat);
   let tapAt: number | null = null;
   let outcome: Doneness | null = null;
+  let sizzling = false;
 
   return {
     update(input: InputFrame) {
       if (outcome) return;
+      if (!sizzling) { ctx.loop('sizzle', true); sizzling = true; }
       for (const e of input.events) {
         if (e.type !== 'press') continue;
         if (e.x < 0 || e.y < 0 || e.x >= ctx.stage.w || e.y >= ctx.stage.h) continue;
         const j = judge(ctx.t, win);
         tapAt = ctx.t;
         outcome = j.kind;
+        ctx.loop('sizzle', false);
+        ctx.sfx('flip');
         ctx.sfx(j.kind === 'golden' ? 'win' : 'lose');
         ctx.resolve(j.kind === 'golden' ? 'win' : 'lose', j.bonus01);
         return;
