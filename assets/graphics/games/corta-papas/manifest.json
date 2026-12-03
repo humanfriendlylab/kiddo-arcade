@@ -1,4 +1,82 @@
 {
   "version": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "corta-papas/fondo",
+      "file": "games/corta-papas/fondo.png",
+      "size": [160, 240],
+      "frames": 3,
+      "frameNames": ["normal", "acierto", "error"],
+      "anchor": [0, 0],
+      "alpha": "opaque",
+      "game": "corta-papas",
+      "role": "Cocina vista desde la mesada: pared de azulejos arriba (hasta y=84), guarda a cuadros, mesada de acero. La tabla se apoya en (4,118); la bandeja de papas en (128,108); el pedido (comanda) se dibuja por código en la pared, arriba a la izquierda (x 6-56, y 70-98): dejá esa zona lisa. 3 versiones: normal, acierto (pared amarilla) y error (pared oscura): el resultado se comunica con el fondo.",
+      "status": "provisional"
+    },
+    {
+      "id": "corta-papas/tabla",
+      "file": "games/corta-papas/tabla.png",
+      "size": [152, 84],
+      "anchor": [0, 0],
+      "game": "corta-papas",
+      "role": "Tabla de picar de madera vista desde arriba en primera persona, con canto al frente. La papa se apoya sobre la línea y=38 del cuadro (centro de la tabla). Tiembla 1 px con cada corte.",
+      "status": "provisional"
+    },
+    {
+      "id": "corta-papas/papa",
+      "file": "games/corta-papas/papa.png",
+      "size": [104, 44],
+      "frames": 4,
+      "frameNames": ["entera", "corte-1", "corte-2", "corte-3"],
+      "anchor": [2, 22],
+      "points": { "corte-1": [82, 22], "corte-2": [62, 22], "corte-3": [42, 22], "corte-4": [22, 22] },
+      "game": "corta-papas",
+      "role": "Papa con cáscara acostada sobre la tabla (100x40 px, borde izquierdo en el ancla). Se corta de la punta derecha hacia la mano en 4 cortes (puntos verdes). Cada cuadro muestra lo que queda: entera; corte-1 = hasta x=82 con la cara del corte (pulpa clara) a la derecha; corte-2 = hasta x=62; corte-3 = hasta x=42. Lo cortado se dibuja aparte como bastones.",
+      "status": "provisional"
+    },
+    {
+      "id": "corta-papas/baston",
+      "file": "games/corta-papas/baston.png",
+      "size": [14, 42],
+      "frames": 3,
+      "frameNames": ["a", "b", "c"],
+      "anchor": [7, 21],
+      "game": "corta-papas",
+      "role": "Bastón de papa recién cortado, acostado en la tabla y visto desde arriba (unos 10x38 px): tiene que leerse como papa frita cruda. 3 variantes (una con resto de cáscara, una más corta) para que la fila no sea uniforme. También vuela achicado hasta la bandeja.",
+      "status": "provisional"
+    },
+    {
+      "id": "corta-papas/cuchillo",
+      "file": "games/corta-papas/cuchillo.png",
+      "size": [40, 150],
+      "frames": 2,
+      "frameNames": ["arriba", "abajo"],
+      "anchor": [12, 50],
+      "game": "corta-papas",
+      "role": "Cuchillo en primera persona sostenido por el guante blanco de Quillito (brazo naranja que sale por abajo a la derecha). La hoja apunta hacia el fondo y pasa por encima de la papa. Ancla = filo sobre la línea media de la papa. arriba = levantado unos 9 px, listo para el próximo corte; abajo = golpe, el filo apoya en la línea de corte. El brazo tiene que llegar al borde inferior del cuadro en los dos.",
+      "status": "provisional"
+    },
+    {
+      "id": "corta-papas/guante",
+      "file": "games/corta-papas/guante.png",
+      "size": [44, 44],
+      "frames": 2,
+      "frameNames": ["agarra", "suelta"],
+      "anchor": [20, 22],
+      "game": "corta-papas",
+      "role": "Guante izquierdo de Quillito sosteniendo la punta izquierda de la papa (ancla = borde izquierdo de la papa). Los dedos no pueden pasar de x=38 del cuadro: el último corte cae en x=40. agarra = dedos apoyados sobre la papa; suelta = mano abierta (reserva para animaciones).",
+      "status": "provisional"
+    },
+    {
+      "id": "corta-papas/bandeja",
+      "file": "games/corta-papas/bandeja.png",
+      "size": [64, 40],
+      "frames": 7,
+      "frameNames": ["vacia", "1", "2", "3", "4", "5", "llena"],
+      "anchor": [32, 39],
+      "game": "corta-papas",
+      "role": "Bandeja de acero al fondo de la mesada donde caen los bastones (la bandeja ocupa los 30 px de abajo; los 10 de arriba son para la pila que asoma). Un cuadro por papa terminada (vacía, 1 a 5 y llena para 6 o más): la pila crece y se ve desde lejos. Rebota 1 px cuando cae una papa.",
+      "status": "provisional"
+    }
+  ]
 }

@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import fs from 'node:fs';
 import { k, type KState } from '../helpers';
 
-type D = { level: number; holding: boolean; bandMin: number; bandMax: number; outcome: string | null; bonus01: number };
+type D = { level: number; holding: boolean; bandMin: number; bandMax: number; outcome: string | null; bonus01: number; foam: number; pourLoop: boolean };
 const d = (s: KState) => s.debug as unknown as D;
 const open = (page: Page, seed: number, speed: number) => k.open(page, `seed=${seed}&game=hasta-ahi&skip&speed=${speed}`);
 const startPlay = (page: Page) => k.until(page, (s) => s.state === 'play');
@@ -90,11 +91,67 @@ test('framebuffer solo con bancos 0-2 mientras se llena', async ({ page }) => {
   expect(await page.evaluate(() => (window as any).__kiddo.fbOpaque())).toBe(true);
 });
 
-test('captura greybox', async ({ page }, info) => {
-  test.skip(!process.env.SHOTS || info.project.name !== 'iphone-webkit', 'solo con SHOTS=1');
+test('el chorro suena solo mientras se mantiene; la espuma crece al servir y baja al soltar', async ({ page }) => {
+  await open(page, 29, 0);
+  await startPlay(page);
+  expect(d(await k.state(page)).pourLoop).toBe(false);
+  await k.press(page, 80, 160);
+  await k.step(page, 1);
+  let s = await k.state(page);
+  expect(d(s).pourLoop).toBe(true);
+  const f0 = d(s).foam;
+  await k.step(page, 20);
+  s = await k.state(page);
+  expect(d(s).foam).toBeGreaterThan(f0);
+  s = await fillTo(page, (x) => x.level >= 85);
+  expect(s.result).toBe('win');
+  expect(d(s).pourLoop).toBe(false);
+  const top = d(s).foam;
+  await k.step(page, 50);
+  expect(d(await k.state(page)).foam).toBeLessThan(top);
+});
+
+test('rebalsar corta el chorro', async ({ page }) => {
+  await open(page, 30, 2);
+  await startPlay(page);
+  await k.press(page, 80, 160);
+  const s = await k.until(page, (s) => s.result !== null);
+  expect(d(s).outcome).toBe('spill');
+  expect(d(s).pourLoop).toBe(false);
+});
+
+test('toques rapidos: el primer soltar decide (corto) y lo demas se ignora', async ({ page }) => {
+  await open(page, 31, 1);
+  await startPlay(page);
+  await page.evaluate(() => {
+    const a = (window as any).__kiddo;
+    for (let i = 0; i < 12; i++) { a.press(80, 160); a.step(1); a.release(80, 160); a.step(4); }
+  });
+  const s = await k.state(page);
+  expect(s.result).toBe('lose');
+  expect(d(s).outcome).toBe('short');
+  expect(d(s).pourLoop).toBe(false);
+  expect(d(s).level).toBeLessThan(5);
+});
+
+test('capturas', async ({ page }, info) => {
+  test.skip(!process.env.SHOTS || info.project.name !== 'android-chromium', 'solo con SHOTS=1');
+  fs.mkdirSync('out/greybox', { recursive: true });
+  await open(page, 28, 0);
+  await k.until(page, (s) => s.state === 'play' && s.t > 600);
+  await page.screenshot({ path: 'out/greybox/hasta-ahi.png' });
+  await k.press(page, 80, 160);
+  await k.until(page, (s) => (s.debug as unknown as D).level > 40);
+  await page.screenshot({ path: 'out/greybox/hasta-ahi-llenando.png' });
+  await k.until(page, (s) => (s.debug as unknown as D).level > 83);
+  await page.screenshot({ path: 'out/greybox/hasta-ahi-banda.png' });
+  await k.release(page, 80, 160);
+  await k.step(page, 30);
+  await page.screenshot({ path: 'out/greybox/hasta-ahi-gana.png' });
   await open(page, 28, 0);
   await startPlay(page);
   await k.press(page, 80, 160);
-  await k.until(page, (s) => (s.debug as unknown as D).level > 82);
-  await page.screenshot({ path: 'out/greybox/hasta-ahi.png' });
+  await k.until(page, (s) => s.result !== null);
+  await k.step(page, 40);
+  await page.screenshot({ path: 'out/greybox/hasta-ahi-rebalsa.png' });
 });

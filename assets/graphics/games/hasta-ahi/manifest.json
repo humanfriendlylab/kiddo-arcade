@@ -1,4 +1,81 @@
 {
   "version": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "hasta-ahi/fondo",
+      "file": "games/hasta-ahi/fondo.png",
+      "size": [160, 240],
+      "frames": 3,
+      "frameNames": ["normal", "acierto", "error"],
+      "anchor": [0, 0],
+      "alpha": "opaque",
+      "game": "hasta-ahi",
+      "role": "Pared de azulejos naranja, mesada de acero y rejilla de goteo (x 26-134, y 198-208) donde se apoya el vaso; sorbetes a la izquierda y vasos apilados a la derecha (lejos del vaso: no compiten). El vaso transparente deja ver la pared: tiene que haber contraste con la gaseosa oscura. 3 versiones: normal, acierto (pared amarilla) y error (pared oscura).",
+      "status": "provisional"
+    },
+    {
+      "id": "hasta-ahi/maquina",
+      "file": "games/hasta-ahi/maquina.png",
+      "size": [160, 80],
+      "frames": 2,
+      "frameNames": ["quieta", "sirviendo"],
+      "anchor": [80, 0],
+      "points": { "pico": [80, 76] },
+      "game": "hasta-ahi",
+      "role": "Cabezal de la máquina de gaseosa (arriba de todo, detrás de la consigna del primer beat) con panel naranja Kiddo y el pico al centro. El chorro sale del punto 'pico'. quieta / sirviendo (botón encendido mientras se mantiene apretado).",
+      "status": "provisional"
+    },
+    {
+      "id": "hasta-ahi/vaso-atras",
+      "file": "games/hasta-ahi/vaso-atras.png",
+      "size": [80, 108],
+      "anchor": [40, 8],
+      "alpha": "soft",
+      "points": { "nivel-100": [40, 8], "nivel-0": [40, 98] },
+      "game": "hasta-ahi",
+      "role": "Capa de ATRÁS del vaso plástico (se dibuja antes que la gaseosa): pared del fondo casi transparente y la mitad de atrás del borde de la boca. Ancla = centro de la boca. Alfa real: lo transparente deja ver la pared.",
+      "status": "provisional"
+    },
+    {
+      "id": "hasta-ahi/vaso-mascara",
+      "file": "games/hasta-ahi/vaso-mascara.png",
+      "size": [80, 108],
+      "anchor": [40, 8],
+      "points": { "nivel-100": [40, 8], "nivel-0": [40, 98] },
+      "game": "hasta-ahi",
+      "role": "Máscara del INTERIOR del vaso (no se ve: recorta la gaseosa, la espuma y las burbujas). Pintá de cualquier color opaco todo lo que puede ocupar el líquido: el óvalo de la boca, el tronco ahusado y el óvalo del fondo. nivel-100 (boca, ahí rebalsa) y nivel-0 (fondo) marcan dónde dibuja el código el 100 % y el 0 %.",
+      "status": "provisional"
+    },
+    {
+      "id": "hasta-ahi/vaso-frente",
+      "file": "games/hasta-ahi/vaso-frente.png",
+      "size": [80, 108],
+      "anchor": [40, 8],
+      "alpha": "soft",
+      "points": { "nivel-100": [40, 8], "nivel-0": [40, 98] },
+      "game": "hasta-ahi",
+      "role": "Capa de ADELANTE del vaso (se dibuja encima de la gaseosa): contorno, mitad de adelante de la boca, base gruesa, franja a cuadros Kiddo (opaca) y reflejos verticales blancos semitransparentes. Que se entienda al instante que es un vaso de plástico para gaseosa. La línea objetivo la dibuja el código encima.",
+      "status": "provisional"
+    },
+    {
+      "id": "hasta-ahi/liquido",
+      "file": "games/hasta-ahi/liquido.png",
+      "size": [32, 32],
+      "alpha": "opaque",
+      "anchor": [0, 0],
+      "game": "hasta-ahi",
+      "role": "Textura de la gaseosa (cola oscura con burbujitas). Se repite en mosaico dentro del vaso y sube despacio: tiene que empalmar arriba-abajo e izquierda-derecha. El código agrega sombra, superficie, ondas y burbujas.",
+      "status": "provisional"
+    },
+    {
+      "id": "hasta-ahi/espuma",
+      "file": "games/hasta-ahi/espuma.png",
+      "size": [32, 8],
+      "alpha": "opaque",
+      "anchor": [0, 0],
+      "game": "hasta-ahi",
+      "role": "Textura de la espuma (crema con burbujas). Se repite en mosaico sobre la superficie; el código decide la forma y el alto (crece al servir y baja al soltar). Tiene que empalmar a los costados.",
+      "status": "provisional"
+    }
+  ]
 }

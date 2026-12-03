@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BAND, BRIM, FLOW_PER_BEAT, Glass, flowPerMs, judgeRelease } from '../../../src/games/hasta-ahi/logic';
+import { BAND, BRIM, FLOW_PER_BEAT, GLASS, GLASS_FRAME, Glass, TARGET, flowPerMs, innerHalf, judgeRelease, levelY, outerHalf } from '../../../src/games/hasta-ahi/logic';
+import manifest from '../../../assets/graphics/games/hasta-ahi/manifest.json';
 import type { Speed } from '../../../src/engine/types';
 
 const MPB: Record<Speed, number> = { 0: 60000 / 140, 1: 60000 / 160, 2: 60000 / 192 };
@@ -82,5 +83,40 @@ describe('hasta-ahi: vaso', () => {
     g.press(0);
     g.press(500);
     expect(g.levelAt(1000)).toBeCloseTo(1000 * flowPerMs(1, MPB[1]));
+  });
+});
+
+describe('hasta-ahi: geometria del vaso (solo dibujo, la mecanica sigue en %)', () => {
+  it('0 % en el fondo, 100 % en la boca, lineal', () => {
+    expect(levelY(0)).toBe(GLASS.floorY);
+    expect(levelY(BRIM)).toBe(GLASS.rimY);
+    expect(levelY(50)).toBeCloseTo((GLASS.floorY + GLASS.rimY) / 2);
+    expect(levelY(-5)).toBe(GLASS.floorY);
+    expect(levelY(130)).toBe(GLASS.rimY);
+  });
+
+  it('vaso ahusado: mas ancho en la boca; el interior deja la pared', () => {
+    expect(outerHalf(GLASS.rimY)).toBe(GLASS.rimW / 2);
+    expect(outerHalf(GLASS.baseY)).toBe(GLASS.baseW / 2);
+    expect(innerHalf(GLASS.rimY)).toBeGreaterThan(innerHalf(GLASS.floorY));
+    expect(outerHalf(150) - innerHalf(150)).toBe(GLASS.wall);
+  });
+
+  it.each(SPEEDS)('vel %i: la banda valida mide al menos 6 px en pantalla (se puede leer)', (s) => {
+    const [lo, hi] = BAND[s];
+    expect(levelY(lo) - levelY(hi)).toBeGreaterThanOrEqual(6);
+    expect(levelY(TARGET)).toBeLessThan(levelY(lo));
+    expect(levelY(TARGET)).toBeGreaterThan(levelY(hi));
+  });
+
+  it('los puntos del manifiesto coinciden con la geometria (la diseñadora dibuja sobre esos niveles)', () => {
+    const assets = (manifest as { assets: { id: string; size: number[]; anchor?: number[]; points?: Record<string, number[]> }[] }).assets;
+    for (const id of ['hasta-ahi/vaso-atras', 'hasta-ahi/vaso-mascara', 'hasta-ahi/vaso-frente']) {
+      const a = assets.find((x) => x.id === id)!;
+      expect(a.size).toEqual([GLASS_FRAME.w, GLASS_FRAME.h]);
+      expect(a.anchor).toEqual([GLASS_FRAME.ax, GLASS_FRAME.ay]);
+      expect(a.points!['nivel-100'][1] - GLASS_FRAME.ay).toBe(GLASS.rimY - GLASS.rimY);
+      expect(a.points!['nivel-0'][1] - GLASS_FRAME.ay).toBe(GLASS.floorY - GLASS.rimY);
+    }
   });
 });

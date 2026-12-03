@@ -10,6 +10,16 @@
       "duration": "menos de 0,1 s",
       "status": "provisional",
       "pitchVar": 1.5
+    },
+    {
+      "id": "corta-papas.ok",
+      "file": "games/corta-papas/papa-lista.wav",
+      "category": "sfx",
+      "game": "corta-papas",
+      "when": "Se termina de cortar una papa y los 5 bastones saltan a la bandeja (suena junto con el último corte, varias veces por partida).",
+      "duration": "0,1 a 0,2 s",
+      "status": "pendiente",
+      "pitchVar": 1
     }
   ]
 }
