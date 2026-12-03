@@ -1,4 +1,50 @@
 {
   "version": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "al-palito/fondo",
+      "file": "games/al-palito/fondo.png",
+      "size": [160, 240],
+      "frames": 3,
+      "frameNames": ["normal", "acierto", "error"],
+      "anchor": [0, 0],
+      "points": { "canasta": [22, 210] },
+      "alpha": "opaque",
+      "game": "al-palito",
+      "role": "Mostrador visto desde los ojos del jugador (perspectiva con un punto de fuga en (80,70), la altura de los ojos). Pared de azulejos hasta y=130 (borde trasero del mostrador); el mostrador de acero ocupa de y=130 hasta abajo y sus juntas convergen al punto de fuga. Abajo a la izquierda, una canasta de papel Kiddo: el aro de repuesto se dibuja en 'canasta' y queda tapado por el frente de la canasta desde y=213. Dejá despejada la franja central de la pared (y 70-130): ahí vuela el aro. 3 versiones: normal, acierto (pared amarilla) y error (pared oscura): el resultado se comunica con el fondo.",
+      "status": "provisional"
+    },
+    {
+      "id": "al-palito/botella",
+      "file": "games/al-palito/botella.png",
+      "size": [32, 66],
+      "anchor": [16, 65],
+      "points": { "pico": [16, 7], "hombro": [16, 28] },
+      "game": "al-palito",
+      "role": "Botella de Kiddo Sauce parada al fondo del mostrador, dibujada al tamaño en que se ve ahí (no se escala). Ancla en el centro de la base. 'pico' = punta del pico (ahí llega el aro); 'hombro' = donde queda apoyado el aro cuando entra: la tapa y el pico tienen que ser más angostos que el agujero del aro a esta distancia (13 px) y el hombro más ancho. Si movés el pico o el hombro, avisá: la lógica usa esas alturas.",
+      "status": "provisional"
+    },
+    {
+      "id": "al-palito/aro",
+      "file": "games/al-palito/aro.png",
+      "size": [48, 28],
+      "frames": 3,
+      "frameNames": ["entero", "atras", "adelante"],
+      "anchor": [24, 14],
+      "game": "al-palito",
+      "role": "Aro de cebolla visto en la mano (de arriba, inclinado). El agujero es transparente (se ve lo que hay detrás). El juego lo achica y lo aplana con la distancia. 'atras' y 'adelante' son las dos mitades del mismo aro cortado en la fila del ancla (y=14): cuando entra en la botella, la mitad de atrás se dibuja detrás del pico y la de adelante delante. Las tres tienen que coincidir píxel a píxel con 'entero'.",
+      "status": "provisional"
+    },
+    {
+      "id": "al-palito/guante",
+      "file": "games/al-palito/guante.png",
+      "size": [60, 60],
+      "frames": 2,
+      "frameNames": ["sostiene", "suelta"],
+      "anchor": [24, 16],
+      "game": "al-palito",
+      "role": "Guante blanco de Quillito en primer plano, entrando desde abajo a la derecha con la manga. Se dibuja ENCIMA del aro: el ancla es el centro del aro que sostiene (el aro de 48x28 va centrado en el ancla). 'sostiene': los dedos agarran el borde de adelante del aro. 'suelta': mano abierta justo después de lanzar (sin aro).",
+      "status": "provisional"
+    }
+  ]
 }
