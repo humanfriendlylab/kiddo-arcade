@@ -11,7 +11,9 @@ test('el toque de encendido habilita el audio y la musica sigue al juego', async
   await k('window.__kiddo.step(2)');
   expect(await k('window.__kiddo.audio().state')).toBe('running');
   // llegar al juego: boot -> carga -> titulo -> menu -> JUGAR
-  await k(`(() => { const a = window.__kiddo; for (let i = 0; i < 400 && a.state().state !== 'title'; i++) a.step(1); })()`);
+  // avanza cediendo el control entre pasos: la carga de sonidos es asincronica (en la
+  // pantalla de carga el juego espera el progreso real, no un tiempo fijo)
+  await page.waitForFunction(() => { const a = (window as any).__kiddo; a.step(4); return a.state().state === 'title'; }, null, { polling: 30, timeout: 30000 });
   expect(await k('window.__kiddo.sfx()')).toContain('chime');
   const before = (await k('window.__kiddo.audio().step')) as number;
   await k('window.__kiddo.step(120)');

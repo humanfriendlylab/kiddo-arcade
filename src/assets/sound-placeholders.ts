@@ -6,9 +6,18 @@ import { sound, type SoundSpec } from './sound';
 
 const RATE = 44100;
 
-function encodeWav(buf: AudioBuffer): Uint8Array {
+/** Sube si cambia el sintetizador: fuerza regenerar todos los provisorios. */
+const SYNTH_VERSION = 1;
+
+/** Firma de la especificacion de la que sale el provisorio (si no cambia, no se regenera). */
+export function placeholderKey(spec: SoundSpec): string {
+  return `kiddo-synth:v${SYNTH_VERSION}|${spec.id}|${spec.category}|${spec.bpm ?? ''}|${spec.beats ?? ''}`;
+}
+
+function encodeWav(buf: AudioBuffer, key: string): Uint8Array {
   const data = buf.getChannelData(0);
-  const tag = new TextEncoder().encode('kiddo-synth\0');
+  const raw = new TextEncoder().encode(key + '\0');
+  const tag = raw.length % 2 ? new Uint8Array([...raw, 0]) : raw;
   const info = 8 + tag.length; // subchunk ISFT (id + tamaño + texto)
   const listSize = 4 + info;
   const dataSize = data.length * 2;
@@ -61,15 +70,16 @@ async function render(spec: SoundSpec): Promise<AudioBuffer> {
   return out;
 }
 
-export async function renderSoundPlaceholders(ids?: string[]): Promise<{ id: string; file: string; b64: string }[]> {
+export async function renderSoundPlaceholders(ids?: string[]): Promise<{ id: string; file: string; key: string; b64: string }[]> {
   if (sound.specs.size === 0) await sound.loadManifest();
-  const out: { id: string; file: string; b64: string }[] = [];
+  const out: { id: string; file: string; key: string; b64: string }[] = [];
   for (const spec of sound.specs.values()) {
     if (ids && !ids.includes(spec.id)) continue;
-    const wav = encodeWav(await render(spec));
+    const key = placeholderKey(spec);
+    const wav = encodeWav(await render(spec), key);
     let bin = '';
     for (let i = 0; i < wav.length; i += 0x8000) bin += String.fromCharCode(...wav.subarray(i, i + 0x8000));
-    out.push({ id: spec.id, file: spec.file, b64: btoa(bin) });
+    out.push({ id: spec.id, file: spec.file, key, b64: btoa(bin) });
   }
   return out;
 }

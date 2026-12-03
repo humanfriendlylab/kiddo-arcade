@@ -36,10 +36,10 @@ h2{margin:28px 0 8px;border-bottom:3px solid #50B0E0;padding-bottom:4px}table{bo
 <tr><td><b>shared.lose</b><br><code>assets/audio/shared/error.wav</code><br><span class="st prov">provisorio</span></td>
 <td>Error dentro de cualquier microjuego que no tenga uno propio.</td><td>sfx<br>orientativo: 0,18 a 0,25 s<br>actual: 0.30 s</td>
 <td><audio controls preload="none" src="../../../assets/audio/shared/error.wav"></audio></td></tr></table>
-<h2>vuelta-justa</h2><table><tr><td><b>vuelta-justa.flip</b><br><code>assets/audio/games/vuelta-justa/vuelta.wav</code><br><span class="st prov">provisorio · pendiente de diseño</span></td>
+<h2>vuelta-justa</h2><table><tr><td><b>vuelta-justa.flip</b><br><code>assets/audio/games/vuelta-justa/vuelta.wav</code><br><span class="st prov">provisorio</span></td>
 <td>La espátula da vuelta la carne.</td><td>sfx<br>orientativo: 0,1 a 0,2 s<br>actual: 0.18 s</td>
 <td><audio controls preload="none" src="../../../assets/audio/games/vuelta-justa/vuelta.wav"></audio></td></tr>
-<tr><td><b>vuelta-justa.sizzle</b><br><code>assets/audio/games/vuelta-justa/plancha.wav</code><br><span class="st prov">provisorio · pendiente de diseño</span></td>
+<tr><td><b>vuelta-justa.sizzle</b><br><code>assets/audio/games/vuelta-justa/plancha.wav</code><br><span class="st prov">provisorio</span></td>
 <td>Chisporroteo continuo de la carne en la plancha mientras dura el juego.</td><td>loop · loop<br>orientativo: loop de 1 s sin cortes<br>actual: 1.00 s<br>volumen 0.5</td>
 <td><audio controls preload="none" src="../../../assets/audio/games/vuelta-justa/plancha.wav"></audio></td></tr></table>
 <h2>en-su-punto</h2><table><tr><td><b>en-su-punto.fry</b><br><code>assets/audio/games/en-su-punto/aceite.wav</code><br><span class="st prov">provisorio · pendiente de diseño</span></td>
@@ -50,7 +50,10 @@ h2{margin:28px 0 8px;border-bottom:3px solid #50B0E0;padding-bottom:4px}table{bo
 <td><audio controls preload="none" src="../../../assets/audio/games/en-su-punto/canasta-mal.wav"></audio></td></tr></table>
 <h2>corta-papas</h2><table><tr><td><b>corta-papas.chop</b><br><code>assets/audio/games/corta-papas/corte.wav</code><br><span class="st prov">provisorio</span></td>
 <td>Cada corte del cuchillo (suena muchas veces seguidas: corto y con variación).</td><td>sfx<br>orientativo: menos de 0,1 s<br>actual: 0.13 s<br>variación de tono ±1.5 st</td>
-<td><audio controls preload="none" src="../../../assets/audio/games/corta-papas/corte.wav"></audio></td></tr></table>
+<td><audio controls preload="none" src="../../../assets/audio/games/corta-papas/corte.wav"></audio></td></tr>
+<tr><td><b>corta-papas.ok</b><br><code>assets/audio/games/corta-papas/papa-lista.wav</code><br><span class="st prov">provisorio · pendiente de diseño</span></td>
+<td>Se termina de cortar una papa y los 5 bastones saltan a la bandeja (suena junto con el último corte, varias veces por partida).</td><td>sfx<br>orientativo: 0,1 a 0,2 s<br>actual: 0.20 s<br>variación de tono ±1 st</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/corta-papas/papa-lista.wav"></audio></td></tr></table>
 <h2>dale-sabor</h2><table><tr><td><b>dale-sabor.shake</b><br><code>assets/audio/games/dale-sabor/salero.wav</code><br><span class="st prov">provisorio · pendiente de diseño</span></td>
 <td>Mientras se mueve el salero sobre las papas.</td><td>loop · loop<br>orientativo: loop de 1 s<br>actual: 1.00 s<br>volumen 0.5</td>
 <td><audio controls preload="none" src="../../../assets/audio/games/dale-sabor/salero.wav"></audio></td></tr></table>
@@ -67,11 +70,14 @@ h2{margin:28px 0 8px;border-bottom:3px solid #50B0E0;padding-bottom:4px}table{bo
 <td>Gesto hacia una solapa que no corresponde.</td><td>sfx<br>orientativo: 0,15 s<br>actual: 0.30 s</td>
 <td><audio controls preload="none" src="../../../assets/audio/games/envuelta/pliegue-mal.wav"></audio></td></tr></table>
 <h2>al-palito</h2><table><tr><td><b>al-palito.drop</b><br><code>assets/audio/games/al-palito/lanzamiento.wav</code><br><span class="st prov">provisorio</span></td>
-<td>Se lanza el aro.</td><td>sfx<br>orientativo: 0,1 s<br>actual: 0.13 s</td>
+<td>Se lanza el aro (el guante lo suelta hacia la botella).</td><td>sfx<br>orientativo: 0,1 s<br>actual: 0.13 s</td>
 <td><audio controls preload="none" src="../../../assets/audio/games/al-palito/lanzamiento.wav"></audio></td></tr>
 <tr><td><b>al-palito.miss</b><br><code>assets/audio/games/al-palito/afuera.wav</code><br><span class="st prov">provisorio</span></td>
-<td>El aro cae afuera.</td><td>sfx<br>orientativo: 0,2 s<br>actual: 0.30 s</td>
-<td><audio controls preload="none" src="../../../assets/audio/games/al-palito/afuera.wav"></audio></td></tr></table>
+<td>El aro falla: pega en la tapa de la botella o cae al mostrador.</td><td>sfx<br>orientativo: 0,2 s<br>actual: 0.30 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/al-palito/afuera.wav"></audio></td></tr>
+<tr><td><b>al-palito.emboca</b><br><code>assets/audio/games/al-palito/emboca.wav</code><br><span class="st prov">provisorio</span></td>
+<td>El aro entra en el pico y baja hasta el hombro de la botella (suena junto con el de ganar).</td><td>sfx<br>orientativo: 0,3 s<br>actual: 0.11 s</td>
+<td><audio controls preload="none" src="../../../assets/audio/games/al-palito/emboca.wav"></audio></td></tr></table>
 <h2>sale-esa</h2><table><tr><td><b>sale-esa.ok</b><br><code>assets/audio/games/sale-esa/pedido-ok.wav</code><br><span class="st prov">provisorio</span></td>
 <td>Burger correcta entregada (antes del último pedido).</td><td>sfx<br>orientativo: 0,1 s<br>actual: 0.20 s</td>
 <td><audio controls preload="none" src="../../../assets/audio/games/sale-esa/pedido-ok.wav"></audio></td></tr></table>

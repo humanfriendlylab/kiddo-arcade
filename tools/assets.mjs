@@ -291,7 +291,8 @@ async function generateSoundPlaceholders(browser, url) {
     const path = join(AUD_DIR, it.file);
     if (existsSync(path) && !isPlaceholderWav(path)) { log.push(`= audio/${it.file} (sonido final, no se toca)`); continue; }
     const buf = Buffer.from(it.b64, 'base64');
-    if (existsSync(path) && readFileSync(path).equals(buf)) continue;
+    // el render de audio no es identico byte a byte entre corridas: se compara la firma de la especificacion
+    if (existsSync(path) && readFileSync(path).subarray(0, 512).includes(it.key + '\0')) continue;
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, buf);
     log.push(`+ audio/${it.file} (provisorio)`);

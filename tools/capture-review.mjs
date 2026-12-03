@@ -25,7 +25,7 @@ await until(() => window.__kiddo.state().state === 'hub', 1);
 for (const id of ['vuelta-justa', 'en-su-punto', 'corta-papas', 'dale-sabor', 'hasta-ahi', 'envuelta', 'al-palito', 'sale-esa', 'en-que-bolsa', 'fachero']) {
   await page.goto(`http://localhost:5173/?test&seed=3&skip&game=${id}`);
   await page.waitForFunction(() => window.__kiddo);
-  await until(() => window.__kiddo.state().state === 'play' && window.__kiddo.state().t > 1100);
+  await until(() => window.__kiddo.state().state === 'play' && window.__kiddo.state().t > 1300);
   await shot(`g_${id}`);
 }
 await page.goto('http://localhost:5173/?test&seed=3&skip&game=vuelta-justa');
