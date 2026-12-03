@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BANDS, PASS_GAIN, X_MAX, X_MIN, ZONES, clampX, evenness, sprinkle, status, zoneAt, zoneLevel } from '../../../src/games/dale-sabor/logic';
-import mod from '../../../src/games/dale-sabor';
+import type { GfxManifest } from '../../../src/assets/gfx';
+import { BANDS, PASS_GAIN, X_MAX, X_MIN, ZONES, ZONE_W, clampX, evenness, sprinkle, status, zoneAt, zoneLevel } from '../../../src/games/dale-sabor/logic';
+import mod, { coneX } from '../../../src/games/dale-sabor';
+import manifestJson from '../../../assets/graphics/games/dale-sabor/manifest.json';
+
+const manifest = manifestJson as unknown as GfxManifest;
+const spec = (id: string) => manifest.assets.find((a) => a.id === id)!;
 
 /** Simula pasadas completas de borde a borde (ida o vuelta = 1 pasada). */
 function passes(n: number): number[] {
@@ -72,5 +77,24 @@ describe('dale-sabor', () => {
     expect(clampX(500)).toBe(X_MAX);
     expect(evenness([50, 50, 50], BANDS[0])).toBe(1);
     expect(evenness([40, 65, 90], BANDS[0])).toBe(0);
+  });
+
+  it('el cono se ve exactamente sobre su zona de juego: mismo ancho y misma posicion', () => {
+    const cono = spec('dale-sabor/cono');
+    expect(cono.size[0]).toBe(ZONE_W);
+    expect(cono.anchor![0]).toBe(ZONE_W / 2);
+    ZONES.forEach(([a, b], i) => {
+      expect(b - a).toBe(ZONE_W);
+      // el cuadro se dibuja con su ancla en coneX(i): ocupa [a, b) del escenario
+      const left = coneX(i) - cono.anchor![0];
+      expect([left, left + cono.size[0]]).toEqual([a, b]);
+    });
+    expect(cono.frameNames).toEqual(['cono', 'zona-sal']);
+  });
+
+  it('recursos del manifiesto: fondo opaco 160x240, salero con sus estados', () => {
+    expect(spec('dale-sabor/fondo')).toMatchObject({ size: [160, 240], alpha: 'opaque' });
+    expect(spec('dale-sabor/salero').frameNames).toEqual(['quieto', 'agarrado', 'agitando']);
+    expect(spec('dale-sabor/sal-desbordada')).toBeTruthy();
   });
 });

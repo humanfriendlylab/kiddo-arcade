@@ -98,7 +98,7 @@ test('area tactil generosa: agarra a 24 px del centro', async ({ page }) => {
   expect((await dbg(page)).dragging).toBe(true);
 });
 
-test('velocidad 2: Kiddito se balancea (el objetivo se mueve); velocidad 0 no', async ({ page }) => {
+test('velocidad 2: Quillito se balancea (el objetivo se mueve); velocidad 0 no', async ({ page }) => {
   await start(page, 151, 2);
   const xs = new Set<number>();
   for (let i = 0; i < 8; i++) { xs.add(Math.round((await dbg(page)).target.x)); await k.step(page, 10); }
@@ -107,6 +107,32 @@ test('velocidad 2: Kiddito se balancea (el objetivo se mueve); velocidad 0 no', 
   const x0 = (await dbg(page)).target.x;
   await k.step(page, 60);
   expect((await dbg(page)).target.x).toBe(x0);
+});
+
+test('mover el punto "ojos" del manifiesto mueve el objetivo (sin tocar codigo)', async ({ page }) => {
+  // El juego sin cambios: objetivo original.
+  await start(page, 161, 0);
+  const t0 = (await dbg(page)).target;
+  // Mismo juego con el manifiesto editado (como si la diseñadora moviera los ojos).
+  await page.route(/graphics\/games\/fachero\/manifest\.json/, async (route) => {
+    const res = await route.fetch();
+    const m = await res.json();
+    const q = m.assets.find((a: { id: string }) => a.id === 'fachero/quillito');
+    q.points.ojos = [q.points.ojos[0] + 12, q.points.ojos[1] - 9];
+    await route.fulfill({ response: res, json: m });
+  });
+  await start(page, 161, 0);
+  const d = await dbg(page);
+  expect(d.target).toEqual({ x: t0.x + 12, y: t0.y - 9 });
+  // soltar donde estaban los ojos antes ya no encaja...
+  await dragTo(page, t0.x - d.target.x, t0.y - d.target.y);
+  let s = await k.state(page);
+  expect(s.result).toBeNull();
+  expect((s.debug as unknown as D).misses).toBe(1);
+  // ...y en el punto nuevo, si
+  await dragTo(page, 0, 0);
+  s = await k.state(page);
+  expect(s.result).toBe('win');
 });
 
 test('captura greybox', async ({ page }, info) => {
