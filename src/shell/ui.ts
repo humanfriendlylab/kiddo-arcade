@@ -84,15 +84,28 @@ export function topBar(r: Renderer, scr: Rect, lives: number, order: number, bli
   r.text(`PEDIDO ${String(order).padStart(2, '0')}`, scr.x + scr.w - 8, scr.y + 16, C.INK, { align: 'right', outline: C.CREAM });
 }
 
-/** Rayos de sol (efecto por codigo, como las piezas graficas de Kiddo). */
+/** Rayos de sol (efecto por codigo, como las piezas graficas de Kiddo). Mapa de angulos cacheado. */
+let rayCache: { key: string; ang: Float32Array } | null = null;
 export function sunburst(r: Renderer, scr: Rect, cx: number, cy: number, t: number, a: number, b: number): void {
-  r.rect(scr.x, scr.y, scr.w, scr.h, a);
-  const rot = t / 9000;
-  for (let y = scr.y; y < scr.y + scr.h; y++)
-    for (let x = scr.x; x < scr.x + scr.w; x++) {
-      const ang = Math.atan2(y + 0.5 - cy, x + 0.5 - cx) / (Math.PI * 2) + rot;
-      if ((((ang * 14) % 1) + 1) % 1 < 0.5) r.pset(x, y, b);
+  const key = `${scr.w}x${scr.h}@${cx - scr.x},${cy - scr.y}`;
+  if (rayCache?.key !== key) {
+    const ang = new Float32Array(scr.w * scr.h);
+    for (let y = 0; y < scr.h; y++)
+      for (let x = 0; x < scr.w; x++) ang[y * scr.w + x] = (Math.atan2(y + scr.y + 0.5 - cy, x + scr.x + 0.5 - cx) / (Math.PI * 2)) * 14;
+    rayCache = { key, ang };
+  }
+  const ca = r.color(a), cb = r.color(b), rot = (t / 9000) * 14;
+  const { pix, w: fw, h: fh } = r.fb;
+  const ang = rayCache.ang;
+  for (let y = 0; y < scr.h; y++) {
+    const Y = scr.y + y;
+    if (Y < 0 || Y >= fh) continue;
+    let k = Y * fw + scr.x, j = y * scr.w;
+    for (let x = 0; x < scr.w; x++, k++, j++) {
+      const v = ang[j] + rot;
+      pix[k] = v - Math.floor(v) < 0.5 ? cb : ca;
     }
+  }
 }
 
 /** Circulo como poligono (para mascaras de iris). */

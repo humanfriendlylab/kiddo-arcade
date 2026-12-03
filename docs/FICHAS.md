@@ -25,3 +25,17 @@ Puntaje común: 100 por ganar + hasta 50 de bonus (`bonus01`). Escenario 160×24
 
 ## Fuera de estos 10 (backlog)
 Corte Express con tomate, Papita Karateca, Un bocado más, Acá no pasás, Lluvia de nuggets.
+
+## Evaluación de cada microjuego (game feel)
+Formato: qué entiende al verlo · qué hace · anticipación · respuesta · satisfacción · progreso · victoria/derrota · aporte de la animación · recursos (diseño) · eventos (sonido). Las fichas de los 5 juegos observados se completan al integrar sus refinamientos.
+
+### Vuelta Justa
+- **Entiende:** carne cruda en una plancha y una espátula lista a la derecha; el cartel dice "Dala vuelta!".
+- **Hace:** un toque en el momento justo.
+- **Anticipación:** el borde se va dorando (3 pasos) y aparecen jugos burbujeando arriba justo en la ventana; la espátula "late" a la derecha en ese momento. El medidor inferior también la marca (a revisar: tu criterio para Freír es no usar indicadores; acá se mantiene hasta que lo pidas).
+- **Respuesta:** en el mismo cuadro la espátula entra y la carne salta, gira de canto y cae mostrando la otra cara.
+- **Satisfacción:** cara sellada + pared amarilla + "JUSTO!".
+- **Progreso:** el color de la carne.
+- **Victoria / derrota:** sellada / pálida (temprano) o carbonizada (tarde, con humo).
+- **Recursos:** `vuelta-justa/fondo` (3 estados), `carne` (9 cuadros), `espatula`, `guante`.
+- **Sonido:** `vuelta-justa.flip` (pendiente de cablear), `vuelta-justa.sizzle` (loop, pendiente), acierto/error compartidos.

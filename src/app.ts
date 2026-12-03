@@ -161,6 +161,8 @@ const api = {
   fbOpaque: () => fb.pix.every((v) => v >>> 24 === 255),
   /** Redibuja sin avanzar el tiempo (para ver un recurso recargado en caliente). */
   render: () => render(),
+  /** ms de CPU del ultimo cuadro (tick + render) */
+  frameMs: () => loop.frameCpuMs,
   gfx: (id: string) => { const g = gfx.get(id); return { version: g.version, source: g.source, placeholder: g.placeholder, error: g.error ?? null, w: g.img.w, h: g.img.h }; },
   problems: () => gfx.problems.map((p) => ({ ...p })),
   placeholders: () => renderPlaceholders(),
