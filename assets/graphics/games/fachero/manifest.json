@@ -14,7 +14,7 @@
       ],
       "alpha": "opaque",
       "game": "fachero",
-      "role": "Cuarto de Quillito: pared a rayas celestes y piso crema desde y=172. Incluye la sombra de Quillito en el piso, centrada en x=80 (apoya en y≈165). Abajo, en (80,206), va el estuche con los lentes y arriba (y≈10–70) la consigna: dejá esas zonas tranquilas.",
+      "role": "Cuarto de Quillito: pared a rayas celestes y piso crema desde y≈155 (Quillito apoya sobre el piso). Incluye la sombra de Quillito en el piso, centrada en x=80 (apoya en y≈165). Abajo, en (80,206), va el estuche con los lentes y arriba (y≈10–70) la consigna: dejá esas zonas tranquilas.",
       "status": "provisional"
     },
     {
@@ -36,8 +36,8 @@
       ],
       "points": {
         "ojos": [
-          56,
-          46
+          55,
+          42
         ]
       },
       "game": "fachero",
