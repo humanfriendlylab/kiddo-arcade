@@ -19,3 +19,9 @@ production/graphics/source/
 production/audio/source/
 *.psd
 .claude/settings.local.json
+# referencias IA (con marca de Kiddo) y capturas de WarioWare: solo en local
+imagenes_ia/
+imagenes_ww/
+production/graphics/references/estandar/ia-freir.png
+# borradores IA en alta (Magnific): solo en local
+production/graphics/ia/
