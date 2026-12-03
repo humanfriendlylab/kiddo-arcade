@@ -1,9 +1,9 @@
 // Vuelta Justa (M03). Logica en ../_shared/cook.ts.
 // Graficos por id (assets/graphics/manifest.json): vuelta-justa/fondo, carne,
 // espatula, guante. Efectos por codigo: chisporroteo, humo, vuelta de canto, medidor.
-import type { Renderer } from '../../engine/fb';
+import { ellipseSpans, type Renderer } from '../../engine/fb';
 import { BIG_FONT } from '../../engine/font-big';
-import { C } from '../../engine/palette';
+import { C, packABGR } from '../../engine/palette';
 import type { InputFrame } from '../../engine/input';
 import type { Microgame, MicrogameCtx, MicrogameModule } from '../../engine/types';
 import { CookWindow, Doneness, doneness, judge, makeWindow, rawProgress } from './logic';
@@ -11,7 +11,7 @@ import { gfx } from '../../assets/gfx';
 import { FACE } from './art';
 import './placeholders';
 
-const B1 = 16, B2 = 32;
+const B2 = 32;
 const K = {
   steelL: B2 + 4, steel: B2 + 5, steelD: B2 + 6, plate: B2 + 7, plateD: B2 + 8,
   oil: B2 + 9, oilL: B2 + 10, smoke: B2 + 11, tile: B2 + 12, tileD: B2 + 13,
@@ -69,22 +69,18 @@ export function create(ctx: MicrogameCtx): Microgame {
       if (live === 'raw') face = p < 0.4 ? FACE.top0 : p < 0.75 ? FACE.top1 : FACE.top2;
       else if (live === 'golden') face = Math.floor(t / 140) % 2 ? FACE.topJuiceA : FACE.topJuiceB;
       else face = FACE.topBurnt;
-      let lift = 0, edgeOn = false;
+      let lift = 0, squash = 1;
       if (tapAt !== null) {
         const k = Math.min(1, (t - tapAt) / FLIP_MS);
         lift = Math.round(Math.sin(Math.PI * k) * 30);
-        edgeOn = k > 0.38 && k < 0.62;
-        if (k >= 0.62) face = outcome === 'golden' ? FACE.seared : outcome === 'raw' ? FACE.pale : FACE.charred;
+        // la vuelta: la carne se aplana hasta quedar de canto y se abre mostrando la otra cara
+        squash = Math.abs(Math.cos(Math.PI * k));
+        if (k >= 0.5) face = outcome === 'golden' ? FACE.seared : outcome === 'raw' ? FACE.pale : FACE.charred;
       } else if (outcome === 'burnt') face = FACE.topBurnt;
 
-      if (lift > 0) r.ellipse(PX - 44, PY - 4, 88, 30, K.plateD); // sombra en la plancha
-      if (edgeOn) {
-        r.rect(PX - 44, PY - lift - 2, 88, 6, B1 + 9);
-        r.rect(PX - 44, PY - lift - 2, 88, 2, B1 + 7);
-        r.frame(PX - 45, PY - lift - 3, 90, 8, C.INK);
-      } else {
-        r.img(gfx.get('vuelta-justa/carne'), PX, PY - lift, { frame: face });
-      }
+      if (lift > 0) shadow(r, PX, PY + 2, 88 - lift, 30 - Math.round(lift / 2)); // sombra en la plancha
+      if (squash < 1) r.imgX(gfx.get('vuelta-justa/carne'), PX, PY - lift, { frame: face, sx: 1, sy: Math.max(1 / 16, squash) });
+      else r.img(gfx.get('vuelta-justa/carne'), PX, PY - lift, { frame: face });
       if (!res && live !== 'burnt') drawSizzle(r, t, live === 'golden');
       if (live === 'burnt' || outcome === 'burnt') drawSmoke(r, t);
 
@@ -153,3 +149,11 @@ function drawMeter(r: Renderer, w: number, t: number, total: number, win: CookWi
 
 const mod: MicrogameModule = { meta, create };
 export default mod;
+
+/** Sombra suave (oscurece la plancha, no la tapa): elipse centrada en (cx,cy). */
+const SHADOW = packABGR(12, 14, 28, 120);
+function shadow(r: Renderer, cx: number, cy: number, w: number, h: number): void {
+  if (w <= 0 || h <= 0) return;
+  const sp = ellipseSpans(w, h), x = Math.round(cx - w / 2), y = Math.round(cy - h / 2);
+  for (let j = 0; j < h; j++) r.rectRGBA(x + sp[j * 2], y + j, sp[j * 2 + 1] - sp[j * 2], 1, SHADOW);
+}

@@ -9,6 +9,10 @@
 //     --fit 92x46        caja maxima del sujeto dentro del cuadro (por defecto: cuadro - 4 px)
 //     --key auto|none    quita fondo plano por inundacion desde los bordes (si la imagen no trae alfa)
 //     --outline auto|none|#RRGGBB   contorno interior de 1 px (auto = sombra oscura del color propio)
+//     --cell 0,2         (grid) que celdas usar y en que orden
+//     --halign right     pega el sujeto al borde derecho (o left)
+//     --center anchor    centra el sujeto en el pivote (por defecto, en el cuadro)
+//     --tint-rows 0-70   (con --tints) solo vira esa franja de filas
 //     --tints            cuadros 'acierto'/'error' como variantes de color del primero
 //     --force            sobrescribe aunque el archivo no tenga marca (NO usar con arte de personas)
 import { PNG } from 'pngjs';
@@ -177,13 +181,21 @@ function outline(o, mode) {
 }
 
 /** Variantes de resultado para fondos: acierto = calido amarillo, error = oscuro azulado. */
-function tint(o, kind) {
+function tint(o, kind, rows) {
   const t = img(o.w, o.h);
+  const [r0, r1] = rows ? String(rows).split('-').map(Number) : [0, o.h];
   for (let i = 0; i < o.px.length; i += 4) {
     const [r, g, b] = [o.px[i], o.px[i + 1], o.px[i + 2]];
+    // fuera de la franja (por ejemplo la plancha) queda igual
+    const y = Math.floor(i / 4 / o.w);
+    // debajo de la franja, 24 filas mas donde solo se viran los naranjas (pared que asoma por los costados)
+    const warm = r > 190 && r > g + 40 && b < 70;
+    const k = y < r0 ? 0 : y < r1 ? 1 : y < r1 + 24 && warm ? 1 : 0;
+    if (k === 0) { for (let c = 0; c < 4; c++) t.px[i + c] = o.px[i + c]; continue; }
     const l = 0.3 * r + 0.59 * g + 0.11 * b;
     if (kind === 'acierto') { t.px[i] = 255 * 0.45 + r * 0.55; t.px[i + 1] = 205 * 0.45 + g * 0.55; t.px[i + 2] = 83 * 0.35 + b * 0.5; }
     else { const d = l / 255; t.px[i] = 16 + d * 60; t.px[i + 1] = 29 + d * 70; t.px[i + 2] = 53 + d * 95; }
+    for (let c = 0; c < 3; c++) t.px[i + c] = t.px[i + c] * k + o.px[i + c] * (1 - k);
     t.px[i + 3] = o.px[i + 3];
   }
   return t;
@@ -199,6 +211,8 @@ if (layout.startsWith('grid:')) {
   const s = read(srcs[0]);
   const cw = Math.floor(s.w / c), ch = Math.floor(s.h / r);
   for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) cells.push(crop(s, i * cw, j * ch, cw, ch));
+  // --cell 1 o --cell 0,2: que celdas de la grilla usar, en orden
+  if (opt.cell !== undefined) cells = String(opt.cell).split(',').map((k) => cells[Number(k)]);
 } else if (layout === 'single') {
   cells = [read(srcs[0])];
 } else {
@@ -235,11 +249,13 @@ for (let f = 0; f < n; f++) {
   const cell = cells[ci], b = boxes[ci];
   if (!cell || !b) { console.error(`falta el cuadro ${f} (${names[f]})`); process.exit(1); }
   // centro del sujeto -> centro del cuadro (horizontal en el pivote)
-  const cx = opaqueFill ? fw / 2 : ax, cy = opaqueFill ? fh / 2 : fh / 2;
-  const ox = cx - (b.x + b.w / 2) * scale;
+  // por defecto centrado en el cuadro; --center anchor lo centra en el pivote
+  const cx = !opaqueFill && opt.center === 'anchor' ? ax : fw / 2, cy = fh / 2;
+  // --halign right|left: pega el sujeto a un borde (por ejemplo el mango donde agarra el guante)
+  const ox = opt.halign === 'right' ? fw - (b.x + b.w) * scale : opt.halign === 'left' ? -b.x * scale : cx - (b.x + b.w / 2) * scale;
   const oy = !opaqueFill && opt.align === 'bottom' ? cy + (maxH * scale) / 2 - (b.y + b.h) * scale : cy - (b.y + b.h / 2) * scale;
   let fr = resample(cell, scale, ox, oy, fw, fh);
-  if (tintKind) fr = tint(fr, tintKind);
+  if (tintKind) fr = tint(fr, tintKind, opt['tint-rows']);
   finishAlpha(fr);
   outline(fr, opt.outline ?? 'auto');
   frames.push(fr);
