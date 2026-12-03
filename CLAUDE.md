@@ -30,7 +30,8 @@ lo bloquea para Edit/Write; con Bash respetá la misma regla. `npm run assets` y
 - Efectos programáticos (partículas, máscaras, líquidos, barras, iris) quedan en código; no convertirlos en PNG estáticos.
 - Nunca importar archivos de `assets/` desde el código (se sirven tal cual y se piden por fetch).
 - Texto: fuente de titulares (`assets/fonts/`) para consignas, carteles y botones; la pixelada 5×7 solo para números chicos.
-- Nada de recursos de Nintendo en la build (las capturas de WarioWare son solo referencia en `docs/research/`).
+- Nada de recursos de Nintendo en la build (las capturas de WarioWare son solo referencia local en `docs/research/frames/`, fuera de git).
+- **El repo es público.** No versionar material de Kiddo sin publicar (pitch, guía de tono, fotos: `carpetas/`, `imagenes_kiddo/`, fuera de git) ni capturas de terceros.
 
 ## Estructura
 ```

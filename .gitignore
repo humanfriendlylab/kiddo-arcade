@@ -5,6 +5,11 @@ dist/
 gameplay_warioware/*.mp4
 out/
 docs/research/frames_raw/
+docs/research/frames/
+production/graphics/references/estandar/warioware-ref.png
+# material de Kiddo (pitch, guía de tono, fotos y logos originales): el repo es público
+carpetas/
+imagenes_kiddo/
 test-results/
 playwright-report/
 *.log
