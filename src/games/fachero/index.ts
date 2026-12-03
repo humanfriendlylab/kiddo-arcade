@@ -1,16 +1,34 @@
-// Fachero (M12) - GREYBOX.
-// Kiddito grande en el centro, sin lentes, con un aro punteado donde van.
+// Fachero (M12).
+// Quillito grande en el centro, sin lentes, con un aro punteado donde van.
 // Los lentes esperan abajo en su estuche: press sobre ellos -> arrastrar ->
 // soltar. Dentro de la tolerancia encajan (FACHERO!); afuera quedan donde se
-// soltaron. Render procedural con la paleta real (Kiddito con elipses).
+// soltaron.
+// Graficos por id (assets/graphics/games/fachero/manifest.json): fachero/fondo,
+// quillito, lentes, estuche. Por codigo: aro punteado guia, brillitos, textos.
+// El objetivo sale del punto 'ojos' de fachero/quillito (manifiesto), no del dibujo.
 import type { Renderer } from '../../engine/fb';
 import { HUD_FONT } from '../../engine/font';
 import type { InputFrame } from '../../engine/input';
 import { C } from '../../engine/palette';
 import type { Microgame, MicrogameCtx, MicrogameModule } from '../../engine/types';
+import { gfx, type GraphicStore } from '../../assets/gfx';
 import {
-  canGrab, clampStage, GLASSES_START, judgeDrop, KIDDITO, LENS_D, LENS_DX, type Pt, swayX, target, TOL,
+  canGrab, clampStage, GLASSES_START, judgeDrop, type Pt, QUILLITO, swayX, target, TOL,
 } from './logic';
+import './placeholders';
+
+/** Radio del aro punteado guia alrededor de cada lente (points lente-izq/lente-der). */
+const GUIDE_R = 11;
+
+/**
+ * Ojos de Quillito relativos a su ancla: punto 'ojos' de fachero/quillito en el
+ * manifiesto. Se lee en cada tick, asi un cambio del manifiesto (recarga en
+ * caliente) mueve el objetivo sin tocar codigo.
+ */
+export function eyesOffset(store: GraphicStore = gfx): Pt {
+  const [x, y] = store.point('fachero/quillito', 'ojos');
+  return { x, y };
+}
 
 const MISS_MS = 500;
 
@@ -34,7 +52,7 @@ export function create(ctx: MicrogameCtx): Microgame {
   let miss: { t: number; dist: number } | null = null;
   let lastDist: number | null = null;
 
-  const tgt = () => target(ctx.speed, ctx.t, ctx.msPerBeat);
+  const tgt = () => target(ctx.speed, ctx.t, ctx.msPerBeat, eyesOffset());
 
   return {
     update(input: InputFrame) {
@@ -69,16 +87,18 @@ export function create(ctx: MicrogameCtx): Microgame {
     },
 
     render(r: Renderer) {
-      const { w, h } = ctx.stage;
+      const { w } = ctx.stage;
       const t = ctx.t;
       const timedOut = ctx.result === 'lose' && !placed;
-      drawRoom(r, w, h);
+      r.img(gfx.get('fachero/fondo'), 0, 0);
 
       const bounce = placed && Math.floor((t - placedAt) / 120) % 2 === 0 ? -3 : 0;
-      const kx = Math.round(KIDDITO.x + swayX(ctx.speed, t, ctx.msPerBeat));
-      const ky = KIDDITO.y + bounce;
-      const tp = { x: kx, y: ky + (tgt().y - KIDDITO.y) };
-      drawKiddito(r, kx, ky, placed ? 'happy' : timedOut ? 'lost' : 'bare');
+      const kx = Math.round(QUILLITO.x + swayX(ctx.speed, t, ctx.msPerBeat));
+      const ky = QUILLITO.y + bounce;
+      const eyes = eyesOffset();
+      const tp = { x: kx + eyes.x, y: ky + eyes.y };
+      const face = placed ? 'feliz' : timedOut ? 'perdido' : 'sin-lentes';
+      r.img(gfx.get('fachero/quillito'), kx, ky, { frame: gfx.frame('fachero/quillito', face) });
 
       if (!placed) {
         // Aro punteado donde van los lentes; se pone verde si soltando encaja
@@ -87,15 +107,14 @@ export function create(ctx: MicrogameCtx): Microgame {
       }
 
       // Estuche abajo
-      r.rect(GLASSES_START.x - 30, GLASSES_START.y - 8, 60, 20, C.BLUE_MID);
-      r.frame(GLASSES_START.x - 30, GLASSES_START.y - 8, 60, 20, C.INK);
-      r.rect(GLASSES_START.x - 28, GLASSES_START.y - 6, 56, 3, C.BLUE);
+      r.img(gfx.get('fachero/estuche'), GLASSES_START.x, GLASSES_START.y);
 
+      const lentes = gfx.get('fachero/lentes');
       if (placed) {
-        drawGlasses(r, tp.x, tp.y, false);
+        r.img(lentes, tp.x, tp.y, { frame: gfx.frame('fachero/lentes', 'normal') });
         drawSparkles(r, tp.x, tp.y, t - placedAt);
       } else {
-        drawGlasses(r, g.x, g.y, dragging);
+        r.img(lentes, g.x, g.y, { frame: gfx.frame('fachero/lentes', dragging ? 'levantados' : 'normal') });
       }
 
       // Mensajes
@@ -119,90 +138,16 @@ export function create(ctx: MicrogameCtx): Microgame {
   };
 }
 
-// ------------------------------------------------------------------ escenario
-function drawRoom(r: Renderer, w: number, h: number): void {
-  r.rect(0, 0, w, 172, C.SKY_LIGHT);
-  for (let x = 0; x < w; x += 20) r.rect(x, 0, 8, 172, C.SKY);
-  r.dither(0, 0, w, 172, C.SKY_LIGHT, 6);
-  r.rect(0, 172, w, h - 172, C.CREAM);
-  r.rect(0, 172, w, 2, C.BLUE_MID);
-  r.dither(0, 174, w, h - 174, C.GRAY, 4);
-  // sombra de Kiddito
-  r.ellipse(KIDDITO.x - 34, 164, 68, 10, C.GRAY);
-}
-
-type Face = 'bare' | 'happy' | 'lost';
-
-/** Kiddito: bola naranja con contorno azul, gorra, guantes y zapatillas blancas. */
-function drawKiddito(r: Renderer, kx: number, ky: number, face: Face): void {
-  // zapatillas
-  r.ellipse(kx - 28, ky + 30, 24, 12, C.WHITE, C.BLUE);
-  r.ellipse(kx + 4, ky + 30, 24, 12, C.WHITE, C.BLUE);
-  r.rect(kx - 24, ky + 38, 18, 1, C.GRAY);
-  r.rect(kx + 8, ky + 38, 18, 1, C.GRAY);
-  // cuerpo (contorno azul de 2 px)
-  r.ellipse(kx - 39, ky - 37, 78, 74, C.BLUE);
-  r.ellipse(kx - 37, ky - 35, 74, 70, C.ORANGE_DARK);
-  r.ellipse(kx - 37, ky - 37, 70, 66, C.ORANGE);
-  // guantes
-  r.ellipse(kx - 52, ky - 2 + (face === 'happy' ? -10 : 0), 18, 16, C.WHITE, C.BLUE);
-  r.ellipse(kx + 34, ky - 2 + (face === 'happy' ? -10 : 0), 18, 16, C.WHITE, C.BLUE);
-  // gorra: copa azul + visera
-  const cy = ky - 50;
-  r.ellipse(kx - 28, cy, 56, 30, C.BLUE, C.INK);
-  r.rect(kx - 30, cy + 15, 60, 6, C.BLUE_MID);
-  r.frame(kx - 30, cy + 15, 60, 6, C.INK);
-  r.ellipse(kx - 32, cy + 18, 64, 8, C.BLUE_MID, C.INK);
-  r.rect(kx - 2, cy - 1, 4, 3, C.ORANGE);
-  r.text('K', kx, cy + 6, C.WHITE, { align: 'center' });
-  // ojos (sin lentes: entrecerrados, no ve nada)
-  const ey = ky - 12;
-  if (face === 'bare' || face === 'lost') {
-    for (const s of [-1, 1]) {
-      const ex = kx + s * LENS_DX;
-      r.rect(ex - 3, ey, 6, 2, C.INK);
-    }
-    // gotita de "no veo nada"
-    if (face === 'lost') { r.rect(kx + 22, ey - 6, 2, 4, C.SKY); r.rect(kx + 21, ey - 3, 4, 3, C.SKY); }
-  }
-  // boca
-  if (face === 'lost') {
-    for (let i = -5; i <= 5; i++) r.pset(kx + i, ky + 10 + Math.round(Math.abs(i) < 3 ? 0 : 1), C.INK);
-  } else {
-    const k = face === 'happy' ? 6 : 14;
-    for (let i = -7; i <= 7; i++) r.pset(kx + i, ky + 6 + Math.round((49 - i * i) / k), C.INK);
-    if (face === 'happy') r.rect(kx - 4, ky + 8, 9, 2, C.RED);
-  }
-}
-
-/** Lentes redondos azules centrados en (gx, gy). */
-function drawGlasses(r: Renderer, gx: number, gy: number, lifted: boolean): void {
-  gx = Math.round(gx); gy = Math.round(gy);
-  const R = LENS_D / 2;
-  if (lifted) {
-    // sombra: los lentes estan levantados (feedback de agarre)
-    for (const s of [-1, 1]) r.ellipse(gx + s * LENS_DX - R + 3, gy - R + 5, LENS_D, LENS_D, C.SLATE);
-  }
-  r.rect(gx - 4, gy - 3, 8, 2, C.BLUE); // puente
-  for (const s of [-1, 1]) {
-    const lx = gx + s * LENS_DX;
-    r.ellipse(lx - R, gy - R, LENS_D, LENS_D, C.BLUE);
-    r.ellipse(lx - R + 2, gy - R + 2, LENS_D - 4, LENS_D - 4, C.SKY_LIGHT);
-    r.dither(lx - R + 2, gy - R + 2, LENS_D - 4, LENS_D - 4, C.SKY, 5);
-    r.rect(lx - 5, gy - 5, 3, 2, C.WHITE); // brillo
-    r.rect(lx + s * (R + 1) - (s > 0 ? 1 : 0), gy - 3, 3, 2, C.BLUE); // patillas
-  }
-}
-
+/** Aro punteado (animado) alrededor de cada lente, centrado en (gx, gy). */
 function drawDottedGlasses(r: Renderer, gx: number, gy: number, near: boolean, t: number): void {
-  const R = LENS_D / 2 + 1;
   const spin = Math.floor(t / 160) % 2;
   const c0 = near ? C.GREEN : C.WHITE, c1 = near ? C.WHITE : C.BLUE;
-  for (const s of [-1, 1]) {
-    const lx = gx + s * LENS_DX;
+  for (const name of ['lente-izq', 'lente-der']) {
+    const [dx, dy] = gfx.point('fachero/lentes', name);
+    const lx = gx + dx, ly = gy + dy;
     for (let i = 0; i < 20; i++) {
       const a = (i / 20) * Math.PI * 2;
-      r.rect(Math.round(lx + Math.cos(a) * R) - 1, Math.round(gy + Math.sin(a) * R) - 1, 2, 2, (i + spin) % 2 ? c0 : c1);
+      r.rect(Math.round(lx + Math.cos(a) * GUIDE_R) - 1, Math.round(ly + Math.sin(a) * GUIDE_R) - 1, 2, 2, (i + spin) % 2 ? c0 : c1);
     }
   }
 }

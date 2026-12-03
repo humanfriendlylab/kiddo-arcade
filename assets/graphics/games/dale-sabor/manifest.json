@@ -1,4 +1,77 @@
 {
   "version": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "dale-sabor/fondo",
+      "file": "games/dale-sabor/fondo.png",
+      "size": [
+        160,
+        240
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": "opaque",
+      "game": "dale-sabor",
+      "role": "Cocina: azulejos celestes arriba, mesada crema desde y=100 (con borde de acero) y franja oscura desde y=196 para el texto. El salero se mueve a lo ancho por y≈60–90, los conos se apoyan en la mesada (boca en y=136, centros en x=30, 80 y 130) y las barras de sal van en y=185: dejá esas zonas tranquilas.",
+      "status": "provisional"
+    },
+    {
+      "id": "dale-sabor/cono",
+      "file": "games/dale-sabor/cono.png",
+      "size": [
+        44,
+        76
+      ],
+      "frames": 2,
+      "frameNames": [
+        "cono",
+        "zona-sal"
+      ],
+      "anchor": [
+        22,
+        30
+      ],
+      "game": "dale-sabor",
+      "role": "Cono de papel Kiddo con papas, sin sal. El cuadro mide 44 px de ancho = el ancho de la zona de juego de cada cono (ZONES en logic.ts): la boca del cono ocupa todo el ancho, así se ve exactamente dónde cuenta la sal. Se dibuja 3 veces, centrado en x=30, 80 y 130. Ancla (22,30) = centro de la boca del cono. cono: el dibujo; zona-sal: pintá (en cualquier color, opaco) solo las partes de papa donde se tiene que ver la sal: el código espolvorea ahí puntitos blancos, más cuanto más sal lleva.",
+      "status": "provisional"
+    },
+    {
+      "id": "dale-sabor/salero",
+      "file": "games/dale-sabor/salero.png",
+      "size": [
+        16,
+        34
+      ],
+      "frames": 3,
+      "frameNames": [
+        "quieto",
+        "agarrado",
+        "agitando"
+      ],
+      "anchor": [
+        8,
+        28
+      ],
+      "game": "dale-sabor",
+      "role": "Salero dado vuelta (tapa con agujeros abajo). quieto: sin tocar; agarrado: con el dedo apoyado (se ilumina); agitando: mientras se mueve, con un chorrito de sal saliendo. Ancla (8,28) = centro de la tapa, por donde sale la sal: los granos que caen y el sacudón los hace el código.",
+      "status": "provisional"
+    },
+    {
+      "id": "dale-sabor/sal-desbordada",
+      "file": "games/dale-sabor/sal-desbordada.png",
+      "size": [
+        32,
+        12
+      ],
+      "anchor": [
+        16,
+        11
+      ],
+      "game": "dale-sabor",
+      "role": "Montañita de sal que rebalsa sobre las papas cuando un cono se pasa de sal (se pierde). Ancla (16,11) = centro de la base: se apoya sobre las papas (y=114) del cono pasado. El código la hace temblar.",
+      "status": "provisional"
+    }
+  ]
 }
