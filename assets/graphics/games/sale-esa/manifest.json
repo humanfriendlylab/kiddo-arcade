@@ -1,4 +1,131 @@
 {
   "version": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "sale-esa/fondo",
+      "file": "games/sale-esa/fondo.png",
+      "size": [
+        160,
+        240
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": "opaque",
+      "role": "Fondo: pared de azulejos con el pasaplatos de acero (franja y≈50–56, de ahí cuelga el ticket) y mostrador de madera desde y=124. Las burgers van en tres lugares fijos sobre el mostrador (y 136–214); la franja y≈10–70 la tapa la consigna en el primer beat.",
+      "game": "sale-esa",
+      "status": "provisional"
+    },
+    {
+      "id": "sale-esa/ticket",
+      "file": "games/sale-esa/ticket.png",
+      "size": [
+        100,
+        56
+      ],
+      "frames": 3,
+      "frameNames": [
+        "cheese",
+        "melvin",
+        "park"
+      ],
+      "anchor": [
+        50,
+        0
+      ],
+      "points": {
+        "contador": [
+          94,
+          9
+        ],
+        "sello": [
+          50,
+          45
+        ]
+      },
+      "role": "Comanda colgada del pasaplatos: un cuadro por burger pedida (CHEESE, MELVIN, PARK) con el nombre bien grande. El ancla es la pinza de arriba. Dejá libre la esquina del punto «contador» (el código escribe 1/3, 2/3… alineado a la derecha) y la franja del punto «sello» (ahí se estampa el sello). Entra bajando y sale volando hacia la derecha.",
+      "game": "sale-esa",
+      "status": "provisional"
+    },
+    {
+      "id": "sale-esa/sello",
+      "file": "games/sale-esa/sello.png",
+      "size": [
+        59,
+        12
+      ],
+      "frames": 4,
+      "frameNames": [
+        "sale",
+        "sale-esa",
+        "esa-no",
+        "se-enfrio"
+      ],
+      "anchor": [
+        29,
+        6
+      ],
+      "role": "Sello que se estampa sobre el ticket: «SALE!» (verde, pedido despachado), «SALE ESA!» (verde, ganaste), «ESA NO!» (rojo, burger equivocada) y «SE ENFRIÓ!» (rojo, se acabó el tiempo). Va centrado en el punto «sello» del ticket; la fila de arriba es para el acento de la Ó.",
+      "game": "sale-esa",
+      "status": "provisional"
+    },
+    {
+      "id": "sale-esa/lugar",
+      "file": "games/sale-esa/lugar.png",
+      "size": [
+        46,
+        26
+      ],
+      "frames": 3,
+      "frameNames": [
+        "cheese",
+        "melvin",
+        "park"
+      ],
+      "anchor": [
+        23,
+        9
+      ],
+      "role": "Lugar fijo de cada burger en el mostrador: papel de envolver (arriba) y plaquita con el nombre (abajo). Un cuadro por burger, de izquierda a derecha CHEESE, MELVIN, PARK. La burger se apoya en el ancla. El contorno de resaltado (verde/rojo/amarillo) lo dibuja el código alrededor de la zona táctil de 50x78.",
+      "game": "sale-esa",
+      "status": "provisional"
+    },
+    {
+      "id": "sale-esa/punto",
+      "file": "games/sale-esa/punto.png",
+      "size": [
+        8,
+        8
+      ],
+      "frames": 3,
+      "frameNames": [
+        "falta",
+        "listo",
+        "error"
+      ],
+      "anchor": [
+        4,
+        4
+      ],
+      "role": "Puntito de progreso debajo del ticket, uno por pedido (2 o 3): falta despachar (crema), despachado (verde), el que falló (rojo).",
+      "game": "sale-esa",
+      "status": "provisional"
+    },
+    {
+      "id": "sale-esa/error",
+      "file": "games/sale-esa/error.png",
+      "size": [
+        31,
+        29
+      ],
+      "anchor": [
+        15,
+        14
+      ],
+      "role": "Cruz roja sobre la burger equivocada (centrada sobre la burger).",
+      "game": "sale-esa",
+      "status": "provisional"
+    }
+  ]
 }

@@ -75,6 +75,16 @@ for (const speed of [0, 2]) {
   });
 }
 
+test('graficos por id: cargan de su archivo, sin problemas', async ({ page }) => {
+  await start(page, 21, 0);
+  const ids = ['fondo', 'ticket', 'sello', 'lugar', 'punto', 'error'].map((n) => `sale-esa/${n}`)
+    .concat(['cheese', 'melvin', 'park'].map((n) => `shared/burger-${n}`));
+  const info = await page.evaluate((ids) => ids.map((id) => ({ id, ...(window as any).__kiddo.gfx(id) })), ids);
+  for (const g of info) expect(g, g.id).toMatchObject({ source: 'file', error: null });
+  const probs = await page.evaluate(() => (window as any).__kiddo.problems());
+  expect(probs.filter((p: any) => p.id.startsWith('sale-esa/') || p.id.startsWith('shared/burger-'))).toEqual([]);
+});
+
 test('captura greybox', async ({ page }, info) => {
   test.skip(info.project.name !== 'android-chromium', 'una sola captura');
   await start(page, 21, 2);

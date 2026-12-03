@@ -1,4 +1,134 @@
 {
   "version": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "en-que-bolsa/fondo",
+      "file": "games/en-que-bolsa/fondo.png",
+      "size": [
+        160,
+        240
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "alpha": "opaque",
+      "role": "Fondo: pared de azulejos con el pasaplatos de acero (franja y≈50–56, de ahí cuelga el ticket) y mostrador de despacho de acero desde y=116, para que las bolsas de papel contrasten. Las bolsas van en tres lugares fijos (y 124–214); la franja y≈10–70 la tapa la consigna en el primer beat.",
+      "game": "en-que-bolsa",
+      "status": "provisional"
+    },
+    {
+      "id": "en-que-bolsa/ticket",
+      "file": "games/en-que-bolsa/ticket.png",
+      "size": [
+        108,
+        54
+      ],
+      "frames": 4,
+      "frameNames": [
+        "mira-bien",
+        "cheese",
+        "melvin",
+        "park"
+      ],
+      "anchor": [
+        54,
+        0
+      ],
+      "points": {
+        "barra": [
+          14,
+          38
+        ],
+        "sello": [
+          54,
+          44
+        ]
+      },
+      "role": "Comanda colgada del pasaplatos (el ancla es la pinza). mira-bien: mientras se ven las burgers; dejá libre la franja del punto «barra» (el código dibuja ahí una barra de 80x5 que se vacía). cheese/melvin/park: cuando se cierran las bolsas, pregunta dónde está esa burger. El sello del resultado se estampa en el punto «sello».",
+      "game": "en-que-bolsa",
+      "status": "provisional"
+    },
+    {
+      "id": "en-que-bolsa/sello",
+      "file": "games/en-que-bolsa/sello.png",
+      "size": [
+        65,
+        12
+      ],
+      "frames": 3,
+      "frameNames": [
+        "ahi-esta",
+        "esa-no-era",
+        "se-enfrio"
+      ],
+      "anchor": [
+        32,
+        6
+      ],
+      "role": "Sello que se estampa sobre el ticket: «AHÍ ESTÁ!» (verde, acertaste), «ESA NO ERA!» (rojo, bolsa equivocada) y «SE ENFRIÓ!» (rojo, se acabó el tiempo). Va centrado en el punto «sello» del ticket; la fila de arriba es para los acentos.",
+      "game": "en-que-bolsa",
+      "status": "provisional"
+    },
+    {
+      "id": "en-que-bolsa/papel",
+      "file": "games/en-que-bolsa/papel.png",
+      "size": [
+        44,
+        12
+      ],
+      "anchor": [
+        22,
+        7
+      ],
+      "role": "Papel de envolver bajo cada burger mientras se ven (antes de que caigan las bolsas). La burger se apoya en el ancla.",
+      "game": "en-que-bolsa",
+      "status": "provisional"
+    },
+    {
+      "id": "en-que-bolsa/bolsa",
+      "file": "games/en-que-bolsa/bolsa.png",
+      "size": [
+        44,
+        62
+      ],
+      "anchor": [
+        22,
+        61
+      ],
+      "role": "Bolsa de papel madera Kiddo cerrada, con sello y «KIDDO», apoyada en el ancla (centro abajo). Cae desde arriba y tapa la burger; las tres son iguales (no se tienen que poder distinguir).",
+      "game": "en-que-bolsa",
+      "status": "provisional"
+    },
+    {
+      "id": "en-que-bolsa/bolsa-abierta",
+      "file": "games/en-que-bolsa/bolsa-abierta.png",
+      "size": [
+        44,
+        28
+      ],
+      "anchor": [
+        22,
+        27
+      ],
+      "role": "Frente bajo de la bolsa abierta: se dibuja DELANTE de la burger, que sube y asoma por arriba. Misma base (ancla) que la bolsa cerrada.",
+      "game": "en-que-bolsa",
+      "status": "provisional"
+    },
+    {
+      "id": "en-que-bolsa/error",
+      "file": "games/en-que-bolsa/error.png",
+      "size": [
+        27,
+        25
+      ],
+      "anchor": [
+        13,
+        12
+      ],
+      "role": "Cruz roja sobre la burger de la bolsa equivocada (centrada sobre la burger).",
+      "game": "en-que-bolsa",
+      "status": "provisional"
+    }
+  ]
 }

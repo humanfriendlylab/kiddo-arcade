@@ -1,6 +1,53 @@
 import { describe, expect, it } from 'vitest';
+import manifestJson from '../../../assets/graphics/games/sale-esa/manifest.json';
+import type { GfxManifest } from '../../../src/assets/gfx';
+import { paint, PAINTERS } from '../../../src/assets/placeholders';
 import { Rng } from '../../../src/engine/rng';
 import { BURGERS, hitSlot, makeOrders, newSale, ORDERS, serve, SLOTS, timeBonus } from '../../../src/games/sale-esa/logic';
+import '../../../src/games/sale-esa/placeholders';
+
+describe('sale-esa: graficos', () => {
+  const m = manifestJson as unknown as GfxManifest;
+  const spec = (n: string) => m.assets.find((a) => a.id === `sale-esa/${n}`)!;
+  const lower = BURGERS.map((b) => b.toLowerCase());
+
+  it('cada recurso tiene archivo propio del juego y pintor provisorio que llena cada cuadro', () => {
+    expect(m.assets.map((a) => a.id).sort()).toEqual(['error', 'fondo', 'lugar', 'punto', 'sello', 'ticket'].map((n) => `sale-esa/${n}`));
+    for (const s of m.assets) {
+      expect(s.file).toBe(`games/${s.id}.png`);
+      expect(s.game).toBe('sale-esa');
+      const img = paint(s, PAINTERS.get(s.id)!);
+      const n = s.frames ?? 1;
+      expect(s.frameNames?.length ?? 1).toBe(n);
+      for (let f = 0; f < n; f++) {
+        let px = 0;
+        for (let y = 0; y < s.size[1]; y++) for (let x = 0; x < s.size[0]; x++) if (img.px[y * img.w + f * s.size[0] + x] >>> 24) px++;
+        expect(px, `${s.id} cuadro ${f}`).toBeGreaterThan(0);
+        if (s.alpha === 'opaque') expect(px).toBe(s.size[0] * s.size[1]);
+      }
+    }
+    expect(spec('fondo').size).toEqual([160, 240]);
+    expect(spec('fondo').alpha).toBe('opaque');
+  });
+
+  it('los nombres de cuadro que pide el render existen', () => {
+    expect(spec('ticket').frameNames).toEqual(lower);
+    expect(spec('lugar').frameNames).toEqual(lower);
+    expect(spec('sello').frameNames).toEqual(['sale', 'sale-esa', 'esa-no', 'se-enfrio']);
+    expect(spec('punto').frameNames).toEqual(['falta', 'listo', 'error']);
+    expect(Object.keys(spec('ticket').points ?? {}).sort()).toEqual(['contador', 'sello']);
+  });
+
+  it('los lugares (imagen) entran en las zonas tactiles de logic.ts', () => {
+    const [w, h] = spec('lugar').size, [ax, ay] = spec('lugar').anchor!;
+    for (const s of SLOTS) {
+      const x0 = s.cx - ax, y0 = s.y + 55 - ay; // BURGER_BASE en index.ts
+      expect(x0).toBeGreaterThanOrEqual(s.x + 2); // sin pisar el contorno de 2 px
+      expect(x0 + w).toBeLessThanOrEqual(s.x + s.w - 2);
+      expect(y0 + h).toBeLessThanOrEqual(s.y + s.h - 2);
+    }
+  });
+});
 
 describe('sale-esa', () => {
   it('pedidos por velocidad: 2 / 3 / 3', () => {
