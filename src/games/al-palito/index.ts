@@ -1,25 +1,31 @@
-// Al palito (M13) - GREYBOX.
-// Aro de cebolla oscilando arriba; palillo de comandas con banderin abajo.
-// Tap = el aro cae vertical. La sombra sobre la mesada ayuda a apuntar.
+// Al palito (M13): embocar el aro de cebolla en el pico de la botella de Kiddo Sauce.
+// Pseudo-3D sin motor 3D (reglas y camara en ./logic.ts):
+// - escala por profundidad s = f/(f+z) y aplanado del aro segun el angulo de vista;
+// - trayectoria en arco interpolada (z lineal, y parabolica): se ve frenar al alejarse;
+// - orden de capas por profundidad (algoritmo del pintor) y oclusion: el aro que
+//   entra se dibuja en dos mitades, la de atras detras de la botella;
+// - sombra en el mostrador que acompaña al aro (por codigo).
+// Graficos por id: al-palito/fondo, botella, aro, guante. El arte tiene tamaño fijo:
+// la tolerancia vive solo en logic.ts.
 import type { Renderer } from '../../engine/fb';
+import { ellipseSpans } from '../../engine/fb';
 import { C } from '../../engine/palette';
 import type { InputFrame } from '../../engine/input';
 import type { Microgame, MicrogameCtx, MicrogameModule } from '../../engine/types';
-import { Drop, FALL_BEATS, makeSwing, MAX_MISSES, ringX, RingToss } from './logic';
+import { gfx } from '../../assets/gfx';
+import { display } from '../../assets/fonts';
+import {
+  BOTTLE, CAM, HAND, PICO_Y, RingToss, aimAt, handXAt, makeSetup, poseAt, project, type Throw, type Vec3,
+} from './logic';
+import './placeholders';
 
-const B1 = 16; // banco carne-pan
-const B2 = 32; // banco cocina
-const RING = { light: B1 + 12, base: B1 + 13, shade: B1 + 14 };
-const K = { tile: B2 + 12, tileShadow: B2 + 13, wood: B2 + 14, woodShade: B2 + 15 };
-
-const RING_Y = 68; // centro del aro oscilando
-const RING_H = 14, HOLE_H = 6;
-const STICK_TIP = 122;
-const BLOCK_Y = 186;
-const COUNTER_Y = 196;
-const REST_Y = 181; // centro del aro ensartado
-const FLOOR_Y = COUNTER_Y - 3; // centro de un aro caido sobre la mesada
-const BOUNCE_MS = 260;
+const FR = { entero: 0, atras: 1, adelante: 2 } as const;
+const GL = { sostiene: 0, suelta: 1 } as const;
+/** Radio del aro en el mundo (para la sombra). */
+const RING_R = 24;
+/** Lugar del aro de repuesto en la canasta del fondo (punto 'canasta' del manifiesto). */
+const CANASTA = { x: 22, y: 210, lip: 213 };
+const HAND_Y = project({ x: 0, y: HAND.y, z: HAND.z }).y;
 
 export const meta = {
   id: 'al-palito',
@@ -32,11 +38,19 @@ export const meta = {
 
 type End = 'win' | 'misses' | 'timeout';
 
+/** Seno del angulo con que la camara ve un plano horizontal en (y, z). */
+const viewSin = (y: number, z: number) => {
+  const a = Math.atan2(CAM.eye - y, CAM.f + z);
+  return Math.max(0.05, Math.sin(a));
+};
+const VIEW0 = viewSin(HAND.y, HAND.z);
+/** Aplanado del aro respecto de como se ve en la mano (suavizado para que siga leyendose). */
+const flatten = (y: number, z: number) => Math.min(1.05, Math.max(0.6, Math.sqrt(viewSin(y, z) / VIEW0)));
+
 export function create(ctx: MicrogameCtx): Microgame {
-  const swing = makeSwing(ctx.rng, ctx.speed, ctx.msPerBeat, ctx.stage.w);
-  const toss = new RingToss(swing, FALL_BEATS * ctx.msPerBeat);
-  const outerW = 2 * swing.tol + 14;
-  const holeW = 2 * swing.tol;
+  const S = makeSetup(ctx.rng, ctx.speed, ctx.msPerBeat);
+  const toss = new RingToss(S);
+  const mpb = ctx.msPerBeat;
   let end: End | null = null;
 
   const finish = (e: End) => {
@@ -45,95 +59,152 @@ export function create(ctx: MicrogameCtx): Microgame {
     ctx.resolve(e === 'win' ? 'win' : 'lose', e === 'win' ? toss.bonus01 : 0);
   };
 
-  /** Posicion animada de un aro que cayo afuera. */
-  const missPose = (d: Drop, t: number): { x: number; y: number; flat: boolean } => {
-    const dt = t - d.t0;
-    const collide = Math.abs(d.dx) < outerW / 2 + 1; // pega en la punta del palillo
-    const landY = collide ? STICK_TIP - RING_H / 2 : FLOOR_Y;
-    if (dt < toss.fallMs) {
-      const p = dt / toss.fallMs;
-      return { x: d.x, y: RING_Y + 3 + (landY - RING_Y - 3) * p * p, flat: false };
-    }
-    const q = Math.min(1, (dt - toss.fallMs) / BOUNCE_MS);
-    const side = d.dx >= 0 ? 1 : -1;
-    const drift = collide ? outerW / 2 + 10 : 10;
-    const x = Math.max(outerW / 2, Math.min(ctx.stage.w - outerW / 2, d.x + side * drift * q));
-    const y = landY + (FLOOR_Y - landY) * q - (collide ? 14 : 8) * Math.sin(Math.PI * q);
-    return { x, y, flat: q >= 1 };
-  };
-
   return {
     update(input: InputFrame) {
       if (end) return;
-      const ev = toss.update(ctx.t);
-      if (ev === 'hit') return finish('win');
+      const t = ctx.t;
+      const ev = toss.update(t);
+      if (ev === 'hit') { ctx.sfx('emboca'); return finish('win'); }
       if (ev === 'lose') return finish('misses');
       if (ev === 'miss') ctx.sfx('miss');
       for (const e of input.events) {
         if (e.type !== 'press') continue;
         if (e.x < 0 || e.y < 0 || e.x >= ctx.stage.w || e.y >= ctx.stage.h) continue;
-        if (toss.drop(ctx.t)) ctx.sfx('drop');
+        if (toss.throw(t)) ctx.sfx('drop');
       }
-      if (ctx.t >= ctx.totalMs) finish(toss.timeout() === 'hit' ? 'win' : 'timeout');
+      if (t >= ctx.totalMs) finish(toss.timeout(t) === 'hit' ? 'win' : 'timeout');
     },
 
     render(r: Renderer) {
-      const { w, h } = ctx.stage;
       const t = ctx.t;
-      drawBackdrop(r, w, h);
-      drawStick(r, swing.stickX, t);
+      const aro = gfx.get('al-palito/aro');
+      const bottle = gfx.get('al-palito/botella');
+      r.img(gfx.get('al-palito/fondo'), 0, 0, { frame: end === 'win' ? 1 : end ? 2 : 0 });
 
-      // Aros que cayeron afuera
-      for (const d of toss.missed) {
-        const m = missPose(d, t);
-        drawRing(r, m.x, m.y, outerW, m.flat ? 8 : RING_H, holeW, m.flat ? 2 : HOLE_H, false, swing.stickX);
+      const base = project({ x: S.bottleX, y: 0, z: BOTTLE.z });
+      const last = toss.throws[toss.throws.length - 1] as Throw | undefined;
+      // impacto: sacudida de 1 px de la botella (y del aro) cuando el aro la toca
+      const since = last ? t - last.contactAt : Infinity;
+      const shake = last?.kind !== 'out' && since >= 0 && since < 130 ? (Math.floor(t / 33) % 2 ? 1 : -1) : 0;
+
+      /** Dibuja un aro en el mundo (escala por profundidad + aplanado + giro). */
+      const ring = (p: Vec3, frame: number, spin = 0, squash = 1, dx = 0) => {
+        const sp = project(p);
+        r.imgX(aro, sp.x + dx, sp.y, { frame, sx: sp.s, sy: sp.s * flatten(p.y, p.z) * squash, rot: spin });
+      };
+
+      // --- sombras sobre el mostrador (por codigo): se achican y aclaran con la altura
+      shadow(r, base.x, base.y, 26, 5, 9);
+      for (const th of toss.throws) {
+        const { pos } = poseAt(th, t, S);
+        const g = project({ x: pos.x, y: 0, z: pos.z });
+        const w = 2 * RING_R * g.s * (0.9 - Math.min(0.35, pos.y / 400));
+        const lvl = pos.y < 1 ? 10 : Math.round(8 - Math.min(5, pos.y / 30));
+        shadow(r, g.x, g.y + 1, w, Math.max(2, w * 0.58 * flatten(0, pos.z)), lvl, 0.5);
       }
 
-      // Aro activo: oscilando, cayendo o ensartado
-      const f = toss.fall;
-      if (f) {
-        const p = Math.min(1, (t - f.t0) / toss.fallMs);
-        const y = f.hit ? RING_Y + 3 + (REST_Y - RING_Y - 3) * p * p : missPose(f, t).y;
-        if (p < 1) {
-          drawShadow(r, f.x, outerW);
-          for (let i = 0; i < 3; i++) r.rect(f.x - 8 + i * 8, y - 14 - (i % 2) * 3, 1, 6, C.WHITE);
+      // --- guia de punteria (sutil, sobre el mostrador)
+      const ready = toss.ready(t) && !end;
+      if (ready) guide(r, t, S);
+
+      // --- objetos ordenados por profundidad (el mas lejano primero)
+      const items: { z: number; draw: () => void }[] = [];
+      let wob = 0, sq = 1;
+      if (last && since >= 0) {
+        if (last.kind === 'cap') wob = Math.sin(since / 40) * 0.16 * Math.max(0, 1 - since / (0.6 * mpb));
+        if (last.kind === 'in') {
+          const s2 = t - last.restAt;
+          if (s2 >= 0 && s2 < 140) sq = 0.92;
         }
-        drawRing(r, f.x, y, outerW, RING_H, holeW, HOLE_H, f.hit && y + HOLE_H / 2 > STICK_TIP, swing.stickX);
-        if (f.hit && p >= 1) drawSparkle(r, swing.stickX, REST_Y, t);
-      } else if (!end) {
-        const x = ringX(t, swing);
-        drawShadow(r, x, outerW);
-        drawRing(r, x, RING_Y, outerW, RING_H, holeW, HOLE_H, false, swing.stickX);
       }
-
-      // Intentos (2 aritos; el usado se tacha)
-      for (let i = 0; i < MAX_MISSES; i++) {
-        const ix = w - 30 + i * 14;
-        r.ellipse(ix - 6, 6, 12, 7, RING.base, C.INK);
-        r.rect(ix - 2, 9, 4, 1, K.tileShadow);
-        if (i < toss.misses) {
-          r.line(ix - 5, 4, ix + 5, 14, C.RED);
-          r.line(ix + 5, 4, ix - 5, 14, C.RED);
+      items.push({ z: BOTTLE.z, draw: () => r.imgX(bottle, base.x + shake, base.y, { rot: wob, sy: sq, sx: sq < 1 ? 1.07 : 1 }) });
+      for (const th of toss.throws) {
+        const pose = poseAt(th, t, S);
+        const { pos, phase, k } = pose;
+        const dt = t - th.t0;
+        if (th.kind === 'in' && phase !== 'air') {
+          // oclusion: mitad de atras detras de la botella, mitad de adelante delante
+          items.push({ z: BOTTLE.z + 0.01, draw: () => ring(pos, FR.atras, 0, 1, shake) });
+          items.push({ z: BOTTLE.z - 0.01, draw: () => ring(pos, FR.adelante, 0, 1, shake) });
+          continue;
         }
+        let spin = 0, squash = 1;
+        if (phase === 'air') {
+          // el aro gira sobre si mismo (bambolea) y se inclina hacia donde va
+          const w = Math.sin(dt / 55);
+          squash = 0.86 + 0.14 * w;
+          spin = Math.max(-0.25, Math.min(0.25, (th.aim - th.hx) / 260)) + 0.06 * Math.sin(dt / 70);
+        } else if (phase === 'tumble') {
+          // da vueltas en el aire y cae plano
+          squash = 0.3 + 0.7 * Math.abs(Math.cos(k * Math.PI * (th.kind === 'cap' ? 2 : 1)));
+          spin = (Math.sign(th.dx) || 1) * Math.sin(k * Math.PI) * 0.5;
+        }
+        items.push({ z: pos.z, draw: () => {
+          if (phase === 'air') trail(r, th, t, S);
+          ring(pos, FR.entero, spin, squash);
+        } });
+      }
+      items.sort((a, b) => b.z - a.z);
+      for (const it of items) it.draw();
+
+      // --- efectos de contacto
+      if (last && since >= 0) {
+        const pico = project({ x: last.kind === 'in' ? S.bottleX : last.aim, y: PICO_Y, z: BOTTLE.z });
+        if (last.kind === 'cap' && since < 160) star(r, pico.x, pico.y - 1, since < 80 ? 4 : 3, C.WHITE);
+        if (last.kind === 'in' && since < 100) star(r, pico.x, pico.y - 2, 2, C.WHITE);
+        if (last.kind === 'in' && t >= last.restAt) sparkles(r, base.x, base.y - BOTTLE.hombroPx, t, t - last.restAt);
+        if (last.kind === 'out' && since < 140) puff(r, poseAt(last, t, S).pos, since);
       }
 
-      let label: string, col: number;
-      if (end === 'win') { label = 'ADENTRO!'; col = C.YELLOW; }
-      else if (end === 'misses') { label = 'AFUERA!'; col = C.RED; }
-      else if (end === 'timeout') { label = 'TIEMPO!'; col = C.RED; }
-      else if (toss.misses > 0 && !toss.fall) { label = 'AFUERA! UNA MÁS'; col = C.ORANGE; }
-      else if (toss.fall) { label = ''; col = C.CREAM; }
-      else { label = 'TOCÁ PARA SOLTAR'; col = C.CREAM; }
-      if (label) r.text(label, w / 2, 216, col, { align: 'center', outline: C.INK });
+      // --- aro de repuesto en la canasta
+      if (toss.spare() > 0) {
+        r.pushMask({ rect: [0, 0, ctx.stage.w, CANASTA.lip] });
+        r.imgX(aro, CANASTA.x, CANASTA.y, { sx: 0.75, sy: 0.6 });
+        r.popMask();
+      }
+
+      // --- guante de Quillito con el aro en primer plano
+      const g = gfx.get('al-palito/guante');
+      if (toss.hasRing() && !end) {
+        const rising = Math.max(0, Math.min(1, 1 - (toss.readyAt - t) / S.reloadMs));
+        const up = toss.throws.length === 0 ? 1 : rising;
+        const hx = CAM.cx + handXAt(t, S);
+        const bob = ready && (ctx.beat % 1) < 0.18 ? 1 : 0;
+        const y = HAND_Y + Math.round((1 - up) ** 2 * 80) + bob; // sube rapido y asienta
+        r.img(aro, hx, y);
+        r.img(g, hx, y, { frame: GL.sostiene });
+      } else if (last) {
+        // empuje hacia adelante al soltar y despues baja fuera de cuadro
+        const dt = t - last.t0;
+        const push = dt < 90 ? Math.sin((Math.PI * dt) / 90) : 0;
+        const drop = dt < 90 ? 0 : Math.min(1, (dt - 90) / (0.6 * mpb)) ** 2;
+        if (drop < 1) {
+          const hx = CAM.cx + last.hx + (last.aim - last.hx) * 0.15 * push;
+          r.imgX(g, hx, HAND_Y - 8 * push + 90 * drop, { frame: GL.suelta, sx: 1 - 0.08 * push, sy: 1 - 0.08 * push });
+        }
+      } else if (end) {
+        // timeout sin lanzar: el aro sigue en la mano
+        r.img(aro, CAM.cx + handXAt(t, S), HAND_Y);
+        r.img(g, CAM.cx + handXAt(t, S), HAND_Y, { frame: GL.sostiene });
+      }
+
+      // --- resultado (refuerzo; el fondo y el aro ya lo cuentan)
+      if (end) {
+        const word = end === 'win' ? 'ADENTRO!' : end === 'misses' ? 'AFUERA!' : 'TIEMPO!';
+        r.text(word, ctx.stage.w / 2, 30, end === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(20) });
+      }
     },
 
     debug: () => ({
-      ringX: toss.fall ? toss.fall.x : ringX(ctx.t, swing),
-      stickX: swing.stickX,
-      tol: swing.tol,
-      periodMs: swing.periodMs,
-      fallMs: toss.fallMs,
-      falling: toss.fall !== null && !toss.outcome,
+      aim: aimAt(ctx.t, S),
+      bottleX: S.bottleX,
+      tol: S.tol,
+      periodMs: S.periodMs,
+      flightMs: S.flightMs,
+      ready: toss.ready(ctx.t),
+      flying: toss.flying !== null,
+      kind: toss.throws.length ? toss.throws[toss.throws.length - 1].kind : null,
+      throws: toss.throws.length,
       misses: toss.misses,
       outcome: end,
       bonus01: toss.bonus01,
@@ -141,58 +212,77 @@ export function create(ctx: MicrogameCtx): Microgame {
   };
 }
 
-function drawBackdrop(r: Renderer, w: number, h: number): void {
-  r.rect(0, 0, w, COUNTER_Y, K.tile);
-  for (let y = 0; y < COUNTER_Y; y += 16) r.rect(0, y, w, 1, K.tileShadow);
-  for (let y = 0; y < COUNTER_Y; y += 16) for (let x = (y / 16) % 2 ? 8 : 0; x < w; x += 16) r.rect(x, y, 1, 16, K.tileShadow);
-  // Mostrador de madera
-  r.rect(0, COUNTER_Y, w, h - COUNTER_Y, K.wood);
-  r.rect(0, COUNTER_Y, w, 1, C.INK);
-  r.rect(0, COUNTER_Y + 8, w, 2, K.woodShade);
-  r.dither(0, COUNTER_Y + 10, w, h - COUNTER_Y - 10, K.woodShade, 3);
-}
-
-function drawStick(r: Renderer, x: number, t: number): void {
-  // Base (taquito) + palillo + banderin rojo
-  r.rect(x - 9, BLOCK_Y, 18, COUNTER_Y - BLOCK_Y, K.woodShade);
-  r.frame(x - 9, BLOCK_Y, 18, COUNTER_Y - BLOCK_Y + 1, C.INK);
-  r.rect(x - 2, STICK_TIP, 5, BLOCK_Y - STICK_TIP, C.INK);
-  r.rect(x - 1, STICK_TIP + 1, 3, BLOCK_Y - STICK_TIP - 1, RING.light);
-  r.pset(x, STICK_TIP - 1, C.INK);
-  const wave = Math.floor(t / 150) % 2;
-  for (let j = 0; j < 10; j++) {
-    const len = Math.round(13 * (1 - Math.abs(j - 4.5) / 5.5)) + (j > 2 && j < 7 ? wave : 0);
-    r.rect(x + 3, STICK_TIP + 2 + j, len + 1, 1, C.INK);
-    r.rect(x + 3, STICK_TIP + 2 + j, len, 1, j === 0 || j === 9 ? C.INK : C.RED);
+/** Sombra eliptica con trama (sirve sobre cualquier color del mostrador). hole: fraccion hueca (sombra de un aro). */
+function shadow(r: Renderer, cx: number, cy: number, w: number, h: number, level: number, hole = 0): void {
+  const W = Math.max(2, Math.round(w)), H = Math.max(1, Math.round(h));
+  const X = Math.round(cx - W / 2), Y = Math.round(cy - H / 2);
+  const sp = ellipseSpans(W, H);
+  const hw = Math.round(W * hole), hh = Math.round(H * hole);
+  const hs = hw > 1 && hh > 0 ? ellipseSpans(hw, hh) : null;
+  const hx = Math.round((W - hw) / 2), hy = Math.round((H - hh) / 2);
+  for (let j = 0; j < H; j++) {
+    const a = sp[j * 2], b = sp[j * 2 + 1];
+    const k = j - hy;
+    if (hs && k >= 0 && k < hh) {
+      r.dither(X + a, Y + j, hx + hs[k * 2] - a, 1, C.INK, level, 0, 0);
+      r.dither(X + hx + hs[k * 2 + 1], Y + j, b - hx - hs[k * 2 + 1], 1, C.INK, level, 0, 0);
+    } else r.dither(X + a, Y + j, b - a, 1, C.INK, level, 0, 0);
   }
 }
 
-function drawShadow(r: Renderer, x: number, outerW: number): void {
-  const sw = Math.round(outerW * 0.7);
-  r.dither(Math.round(x - sw / 2), COUNTER_Y + 1, sw, 4, C.INK, 8);
-}
-
-function drawRing(r: Renderer, x: number, y: number, ow: number, oh: number, hw: number, hh: number, threaded: boolean, stickX: number): void {
-  const X = Math.round(x - ow / 2), Y = Math.round(y - oh / 2);
-  r.ellipse(X, Y, ow, oh, RING.base, C.INK);
-  r.dither(X + 3, Y + 1, ow / 2, 3, RING.light, 10, X, Y);
-  r.dither(X + ow / 2, Y + oh - 4, ow / 2 - 3, 3, RING.shade, 8, X, Y);
-  // Agujero: muestra el fondo (y el palillo si quedo ensartado)
-  const HX = Math.round(x - hw / 2), HY = Math.round(y - hh / 2);
-  const behind = y < COUNTER_Y ? K.tile : K.wood;
-  r.ellipse(HX, HY, hw, hh, behind, C.INK);
-  if (threaded) {
-    r.rect(stickX - 2, HY + 1, 5, hh - 2, C.INK);
-    r.rect(stickX - 1, HY + 1, 3, hh - 2, RING.light);
+/**
+ * Guia de punteria sutil: trazos sobre el mostrador por donde va a pasar la sombra
+ * del aro si se lanza ahora (convergen en perspectiva y avanzan hacia el fondo).
+ * Se dibuja debajo de los objetos: cuando apunta bien, la botella tapa el final.
+ */
+function guide(r: Renderer, t: number, S: ReturnType<typeof makeSetup>): void {
+  const aim = aimAt(t, S), hx = handXAt(t, S);
+  const step = 0.11, march = ((t / 380) % 1) * step;
+  for (let u = 0.3 + march; u < 1.02; u += step) {
+    const a = project({ x: hx + (aim - hx) * u, y: 0, z: BOTTLE.z * u });
+    const b = project({ x: hx + (aim - hx) * (u + 0.045), y: 0, z: BOTTLE.z * (u + 0.045) });
+    const wide = a.s > 0.62;
+    for (let k = 0; k <= 3; k++) {
+      const x = Math.round(a.x + (b.x - a.x) * (k / 3)), y = Math.round(a.y + (b.y - a.y) * (k / 3));
+      r.rect(x - (wide ? 1 : 0), y, wide ? 2 : 1, 1, C.WHITE);
+    }
   }
 }
 
-function drawSparkle(r: Renderer, x: number, y: number, t: number): void {
-  const f = Math.floor(t / 100) % 2;
-  for (const [dx, dy] of [[-22, -14], [22, -10], [-16, 10], [18, 12]]) {
-    const s = f ? 3 : 2;
-    r.rect(x + dx - s, y + dy, 2 * s + 1, 1, C.YELLOW_LIGHT);
-    r.rect(x + dx, y + dy - s, 1, 2 * s + 1, C.YELLOW_LIGHT);
+/** Estela: dos rayitas a los costados del aro, hacia donde vino. */
+function trail(r: Renderer, th: Throw, t: number, S: ReturnType<typeof makeSetup>): void {
+  for (let i = 1; i <= 3; i++) {
+    const back = t - i * 22;
+    if (back <= th.t0) break;
+    const p = poseAt(th, back, S).pos;
+    const sp = project(p);
+    const half = RING_R * sp.s;
+    r.pset(sp.x - half, sp.y, C.WHITE);
+    r.pset(sp.x + half - 1, sp.y, C.WHITE);
+  }
+}
+
+function star(r: Renderer, x: number, y: number, s: number, c: number): void {
+  r.rect(x - s, y, 2 * s + 1, 1, c);
+  r.rect(x, y - s, 1, 2 * s + 1, c);
+  r.pset(x - 1, y - 1, c); r.pset(x + 1, y - 1, c); r.pset(x - 1, y + 1, c); r.pset(x + 1, y + 1, c);
+}
+
+function sparkles(r: Renderer, x: number, y: number, t: number, since: number): void {
+  if (since > 900) return;
+  const f = Math.floor(t / 90) % 2;
+  const spread = 10 + Math.min(10, since / 25);
+  for (const [dx, dy] of [[-1, -0.8], [1, -0.6], [-0.9, 0.5], [0.8, 0.7], [0, -1.2]]) {
+    star(r, Math.round(x + dx * spread), Math.round(y + dy * spread), f ? 2 : 1, C.YELLOW_LIGHT);
+  }
+}
+
+function puff(r: Renderer, p: Vec3, since: number): void {
+  const sp = project({ x: p.x, y: 0, z: p.z });
+  const k = since / 140, d = 6 + 8 * k;
+  for (const s of [-1, 1]) {
+    r.pset(sp.x + s * d, sp.y - 1 - 3 * k, C.WHITE);
+    r.pset(sp.x + s * (d - 3), sp.y - 2 - 4 * k, C.CREAM);
   }
 }
 
