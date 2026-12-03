@@ -303,6 +303,51 @@
       "game": "shell",
       "role": "Pantalla de carga: Quillito arma una burger, una capa por cada parte cargada.",
       "status": "provisional"
+    },
+    {
+      "id": "shared/burger-cheese",
+      "file": "shared/burger-cheese.png",
+      "size": [
+        46,
+        41
+      ],
+      "anchor": [
+        23,
+        40
+      ],
+      "game": "shared",
+      "role": "Burger CHEESE: pan, carne y queso amarillo que chorrea por el borde. Kit compartido (lo usan sale-esa y en-que-bolsa). Vista de costado, mismo cuadro y misma base para las 3: la fila de abajo del cuadro es la base del pan, donde va el ancla (centro abajo). Hoy el pan mide 44 px de ancho; la PARK, la más alta, ocupa todo el alto. Las 3 se tienen que distinguir de un vistazo y a 1x.",
+      "status": "provisional"
+    },
+    {
+      "id": "shared/burger-melvin",
+      "file": "shared/burger-melvin.png",
+      "size": [
+        46,
+        41
+      ],
+      "anchor": [
+        23,
+        40
+      ],
+      "game": "shared",
+      "role": "Burger MELVIN: pan, carne, panceta ahumada (ondas rojo-marrón) y cebolla crispy dorada arriba. Kit compartido (lo usan sale-esa y en-que-bolsa). Vista de costado, mismo cuadro y misma base para las 3: la fila de abajo del cuadro es la base del pan, donde va el ancla (centro abajo). Hoy el pan mide 44 px de ancho; la PARK, la más alta, ocupa todo el alto. Las 3 se tienen que distinguir de un vistazo y a 1x.",
+      "status": "provisional"
+    },
+    {
+      "id": "shared/burger-park",
+      "file": "shared/burger-park.png",
+      "size": [
+        46,
+        41
+      ],
+      "anchor": [
+        23,
+        40
+      ],
+      "game": "shared",
+      "role": "Burger PARK: pan, carne, Kiddo Sauce (naranja), tomate, cebolla y lechuga. Kit compartido (lo usan sale-esa y en-que-bolsa). Vista de costado, mismo cuadro y misma base para las 3: la fila de abajo del cuadro es la base del pan, donde va el ancla (centro abajo). Hoy el pan mide 44 px de ancho; la PARK, la más alta, ocupa todo el alto. Las 3 se tienen que distinguir de un vistazo y a 1x.",
+      "status": "provisional"
     }
   ]
 }
