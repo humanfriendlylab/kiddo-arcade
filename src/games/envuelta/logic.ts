@@ -1,47 +1,71 @@
 // Envuelta y lista (M04) - logica pura.
-// Secuencia guiada de 3 solapas: izquierda (swipe a la derecha), derecha
-// (swipe a la izquierda), inferior (swipe hacia arriba). Un swipe en otra
-// direccion no avanza ni pierde. Cerrar las 3 gana; timeout con solapas
-// abiertas pierde. Bonus: tiempo sobrante.
+// Papel cuadrado con la burger al centro, apoyado en diagonal (se envuelve "en
+// sobre", como en el local): cada esquina del papel es una solapa. Un swipe
+// hacia adentro pliega la solapa del lado opuesto: arriba -> la de abajo,
+// abajo -> la de arriba, izquierda -> la de la derecha, derecha -> la de la
+// izquierda. En cualquier orden; se apilan en el orden plegado.
+// Un swipe hacia una solapa ya plegada no avanza ni pierde (aviso).
+// Plegar las 4 gana; el timeout con solapas abiertas pierde. Bonus: tiempo sobrante.
 import type { Dir } from '../../engine/input';
 
-export type Flap = 'left' | 'right' | 'bottom';
-export const FLAPS: readonly Flap[] = ['left', 'right', 'bottom'];
-/** Direccion de swipe que cierra cada solapa, en orden. */
-export const SEQUENCE: readonly Dir[] = ['right', 'left', 'up'];
+export type Flap = 'top' | 'right' | 'bottom' | 'left';
+export const FLAPS: readonly Flap[] = ['top', 'right', 'bottom', 'left'];
 
-export type SwipeResult = 'advance' | 'done' | 'wrong' | 'ignored';
+/** Direccion del swipe que pliega cada solapa (siempre hacia adentro). */
+export const FOLD_DIR: Readonly<Record<Flap, Dir>> = { top: 'down', right: 'left', bottom: 'up', left: 'right' };
+
+/** Solapa que pliega un swipe en esa direccion. */
+export function flapFor(dir: Dir): Flap {
+  return dir === 'up' ? 'bottom' : dir === 'down' ? 'top' : dir === 'left' ? 'right' : 'left';
+}
+
+/** Duracion del pliegue (la solapa responde en el mismo cuadro del gesto). */
+export const FOLD_MS = 220;
+/** Duracion del "ya esta" cuando se repite el gesto de una solapa plegada. */
+export const WIGGLE_MS = 260;
+
+export type SwipeResult = 'fold' | 'done' | 'wrong' | 'ignored';
 
 export class Wrap {
-  step = 0; // solapas cerradas
+  /** Solapas plegadas, en orden (la ultima queda arriba). */
+  readonly order: Flap[] = [];
+  readonly foldedAt: Partial<Record<Flap, number>> = {};
   wrongs = 0;
-  closedAt: number[] = [];
-  lastWrongAt: number | null = null;
+  lastWrong: { flap: Flap; t: number } | null = null;
 
   get done(): boolean {
-    return this.step >= FLAPS.length;
+    return this.order.length >= FLAPS.length;
   }
 
-  /** Solapa activa (la proxima a cerrar) o null si ya esta envuelta. */
-  get active(): Flap | null {
-    return this.done ? null : FLAPS[this.step];
-  }
-
-  get expected(): Dir | null {
-    return this.done ? null : SEQUENCE[this.step];
+  isFolded(f: Flap): boolean {
+    return this.foldedAt[f] !== undefined;
   }
 
   swipe(dir: Dir, t: number): SwipeResult {
     if (this.done) return 'ignored';
-    if (dir !== SEQUENCE[this.step]) {
+    const f = flapFor(dir);
+    if (this.isFolded(f)) {
       this.wrongs++;
-      this.lastWrongAt = t;
+      this.lastWrong = { flap: f, t };
       return 'wrong';
     }
-    this.step++;
-    this.closedAt.push(t);
-    return this.done ? 'done' : 'advance';
+    this.foldedAt[f] = t;
+    this.order.push(f);
+    return this.done ? 'done' : 'fold';
   }
+}
+
+/** Angulo de la solapa (0 = abierta, PI = plegada) dt ms despues del gesto: arranca rapido y asienta. */
+export function foldAngle(dt: number): number {
+  if (dt <= 0) return 0;
+  const p = Math.min(1, dt / FOLD_MS);
+  return Math.PI * (1 - (1 - p) ** 3);
+}
+
+/** Solapa ya plegada que se levanta un poco y vuelve a caer (gesto repetido). */
+export function wiggleAngle(dt: number): number {
+  if (dt < 0 || dt >= WIGGLE_MS) return Math.PI;
+  return Math.PI - 0.6 * Math.sin((Math.PI * dt) / WIGGLE_MS);
 }
 
 /** Bonus por tiempo sobrante: 1 al instante, 0 al final. */

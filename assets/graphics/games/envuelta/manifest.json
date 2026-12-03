@@ -1,4 +1,46 @@
 {
   "version": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "envuelta/fondo",
+      "file": "games/envuelta/fondo.png",
+      "size": [160, 240],
+      "frames": 3,
+      "frameNames": ["normal", "acierto", "error"],
+      "anchor": [0, 0],
+      "alpha": "opaque",
+      "game": "envuelta",
+      "role": "Mesada de acero vista desde arriba con la pared del local en la franja superior (y 0–55). 3 versiones: normal, acierto (pared amarilla) y error (pared oscura): el resultado se comunica con el fondo. El papel ocupa el centro (rombo de 144 px centrado en (80,140)): dejá esa zona lisa; los adornos van en las esquinas.",
+      "status": "provisional"
+    },
+    {
+      "id": "envuelta/papel",
+      "file": "games/envuelta/papel.png",
+      "size": [144, 144],
+      "frames": 2,
+      "frameNames": ["frente", "dorso"],
+      "anchor": [72, 72],
+      "game": "envuelta",
+      "role": "Pliego de papel Kiddo apoyado en diagonal: un cuadrado girado 45° cuyas esquinas tocan el centro de cada borde del cuadro (punta arriba, abajo, izquierda y derecha); fuera del rombo, transparente. frente = la cara de adentro, donde se apoya la burger (se ve con el papel abierto); dorso = la cara de afuera, la que aparece al plegar cada solapa. El dorso se dibuja alineado pixel a pixel con el frente, como si el papel fuera transparente (mismo punto del papel = mismo pixel). El juego recorta y pliega esta imagen por código sobre las líneas del cuadrado central de 72×72 (el de la burger): usá diseños simétricos (cuadros, guardas) porque cada solapa se ve espejada al plegarse. Contorno de 1 px en el borde del rombo.",
+      "status": "provisional"
+    },
+    {
+      "id": "envuelta/burger",
+      "file": "games/envuelta/burger.png",
+      "size": [64, 64],
+      "anchor": [32, 32],
+      "game": "envuelta",
+      "role": "Burger vista desde arriba (pan con sésamo, queso que asoma, canto de la carne). Va centrada sobre el papel, dentro del cuadrado de pliegue de 72×72; las solapas la tapan al plegarse. La sombra sobre el papel la pone el juego.",
+      "status": "provisional"
+    },
+    {
+      "id": "envuelta/sello",
+      "file": "games/envuelta/sello.png",
+      "size": [28, 28],
+      "anchor": [14, 14],
+      "game": "envuelta",
+      "role": "Sello o calco Kiddo que cierra el paquete: cae sobre el centro, donde se juntan las cuatro puntas.",
+      "status": "provisional"
+    }
+  ]
 }
