@@ -21,6 +21,54 @@ code{background:var(--cream);padding:1px 4px;border-radius:3px;font-size:13px}
 <main>
 
 <section>
+<h2><span class="tag">v0.3</span>Pipeline de equipo, base visual y microjuegos refinados — 2/12</h2>
+<p>El juego queda preparado para que <b>diseño y sonido trabajen en paralelo sin tocar código</b>: cada gráfico y cada sonido es un archivo con un id estable, se reemplaza con el mismo nombre y el juego lo muestra al instante, sin perder la partida. La base visual se rehízo con la tipografía de titulares, el sello oficial y un kit de interfaz reutilizable, y los 5 microjuegos observados se rediseñaron. <b>Todo el arte sigue siendo provisorio</b>: es la especificación para la diseñadora, no el dibujo final.</p>
+
+<h3>Microjuegos observados: antes → después (capturas reales)</h3>
+<table><tr><th>Juego</th><th>Antes (v0.2)</th><th>Después</th></tr><tr><td><b>Cortá las papas</b><br><small>sin tope de cortes, cuchillo en primera persona, papa → 5 bastones → bandeja, la siguiente entra enseguida</small></td><td><img src="../../production/graphics/previews/antes/g_corta-papas.png" width="180"></td><td><img src="../../production/graphics/previews/despues/g_corta-papas.png" width="180"></td></tr><tr><td><b>Llenar el vaso</b><br><small>vaso de gaseosa en capas (atrás, máscara, frente con reflejos), línea punteada, espuma, burbujas y chorro</small></td><td><img src="../../production/graphics/previews/antes/g_hasta-ahi.png" width="180"></td><td><img src="../../production/graphics/previews/despues/g_hasta-ahi.png" width="180"></td></tr><tr><td><b>Envolver</b><br><small>papel cuadrado con 4 solapas que se pliegan sobre su doblez, con dorso, superposición y sello</small></td><td><img src="../../production/graphics/previews/antes/g_envuelta.png" width="180"></td><td><img src="../../production/graphics/previews/despues/g_envuelta.png" width="180"></td></tr><tr><td><b>Freír las papas</b><br><small>bajar y subir la canasta; la cocción se lee en las papas, el burbujeo y el humo, sin medidor</small></td><td><img src="../../production/graphics/previews/antes/g_en-su-punto.png" width="180"></td><td><img src="../../production/graphics/previews/despues/g_en-su-punto.png" width="180"></td></tr><tr><td><b>Aro de cebolla</b><br><small>primera persona en pseudo-3D hacia la botella de Kiddo Sauce: escala por profundidad, arco, sombra y oclusión</small></td><td><img src="../../production/graphics/previews/antes/g_al-palito.png" width="180"></td><td><img src="../../production/graphics/previews/despues/g_al-palito.png" width="180"></td></tr></table>
+
+<h3>Los otros 5, migrados al pipeline (sin cambios de mecánica)</h3>
+<div class="shots"><figure><img src="../../production/graphics/previews/despues/g_vuelta-justa.png"><figcaption>Vuelta Justa</figcaption></figure><figure><img src="../../production/graphics/previews/despues/g_dale-sabor.png"><figcaption>Dale sabor (conos = zonas)</figcaption></figure><figure><img src="../../production/graphics/previews/despues/g_sale-esa.png"><figcaption>Sale esa (kit de burgers)</figcaption></figure><figure><img src="../../production/graphics/previews/despues/g_en-que-bolsa.png"><figcaption>¿En qué bolsa?</figcaption></figure><figure><img src="../../production/graphics/previews/despues/g_fachero.png"><figcaption>Fachero (ojos = punto del manifiesto)</figcaption></figure></div>
+
+<h3>Base visual</h3>
+<div class="shots"><figure><img src="../../production/graphics/previews/despues/s03_boot_logo.png"><figcaption>Apertura (arcoíris → blanco)</figcaption></figure><figure><img src="../../production/graphics/previews/despues/s05_title.png"><figcaption>Título con el sello oficial</figcaption></figure><figure><img src="../../production/graphics/previews/despues/s06_menu.png"><figcaption>Menú con botones 9-slice</figcaption></figure><figure><img src="../../production/graphics/previews/despues/s07_hub.png"><figcaption>Intermedio</figcaption></figure><figure><img src="../../production/graphics/previews/despues/s08_hub_consigna.png"><figcaption>Cartel de consigna</figcaption></figure></div>
+<p>Video: <code>docs/changelog/video/gameplay_v0.3.mp4</code> (31 s, cuadro a cuadro, sin audio; el bot solo juega Vuelta Justa, en el resto pierde por tiempo).</p>
+
+<h3>Pruebas ejecutadas</h3>
+<table>
+<tr><th>Suite</th><th>Resultado</th><th>Qué cubre</th></tr>
+<tr><td><code>npx tsc --noEmit</code></td><td class="ok">sin errores</td><td>Tipos de todo el proyecto.</td></tr>
+<tr><td><code>npm test</code></td><td class="ok">153/153</td><td>Render (imágenes, escala, polígonos, máscaras, alfa), reglas de los 10 juegos, puntos del manifiesto ↔ lógica (ojos de Quillito, pico de la botella, vaso), ventanas mínimas de acierto.</td></tr>
+<tr><td><code>npm run e2e</code></td><td class="ok">227 pasan · 23 omitidos a propósito</td><td>Chromium y WebKit: ganar, cada forma de perder y timeout en los 10 juegos; toques rápidos (cortar a 12–60 por segundo sin perder ninguno); flujo completo, pausa, grilla de píxeles en 6 densidades, audio.</td></tr>
+<tr><td>Aceptación del pipeline gráfico</td><td class="ok">pasa</td><td>Con el juego en marcha se reemplaza un PNG real: cambia en pantalla, la partida sigue en el mismo instante; PNG mal medido → aviso y se conserva el anterior; borrado → provisorio.</td></tr>
+<tr><td>Aceptación del pipeline de sonido</td><td class="ok">pasa</td><td>Se reemplaza un WAV real en caliente; el evento usa el archivo nuevo sin recargar.</td></tr>
+<tr><td>Protección de archivos</td><td class="ok">pasa</td><td>Un intento real de Claude de editar un PNG "de diseño" fue bloqueado por el hook.</td></tr>
+<tr><td><code>npm run assets -- --check</code></td><td class="ok">69 gráficos · 28 sonidos · 0 errores</td><td>Archivos, medidas, formato, loops de beats enteros.</td></tr>
+<tr><td>Rendimiento (CPU ×4)</td><td class="ok">≤ 11 ms/cuadro p95</td><td>Título 5,7 ms (antes 13,5), juego ~6 ms, intermedio ~7 ms. Presupuesto 16,7 ms.</td></tr>
+<tr><td>Build de producción</td><td class="ok">ok</td><td>JS ~59 KB gzip.</td></tr>
+<tr><td>Audio a oído · teléfono real · personas</td><td class="warn">pendiente</td><td>No lo puedo hacer yo. Protocolo en <code>docs/QA/PRUEBA_HUMANA.md</code>.</td></tr>
+</table>
+
+<h3>Decisiones</h3>
+<ul>
+<li>Motor a color libre (RGBA) con la misma API: el cambio no alteró ni un píxel (18 capturas comparadas). Permite PNG con alfa, escala por profundidad, máscaras y pliegues.</li>
+<li>Manifiestos por microjuego: cada sesión o persona edita el suyo, sin conflictos.</li>
+<li>Tipografía de titulares Lilita One (OFL) como provisoria: se ve bien desde 16 px; la pixelada queda solo para números.</li>
+<li>Freír: la consigna pasó a <b>Freílas!</b> porque ahora primero se baja la canasta.</li>
+<li>Cortá las papas: una comanda en la pared muestra la meta de papas (sin texto).</li>
+<li>Los WAV provisorios llevan la firma de su especificación: no se regeneran si no cambian (el render no es idéntico byte a byte).</li>
+</ul>
+
+<h3>Pendiente</h3>
+<ul>
+<li><b>Diseño:</b> los 69 gráficos son provisorios (lista, medidas y guías en el catálogo <code>production/graphics/asset-catalog/index.html</code>). Prioridad: Quillito grande y mini, sello/marco/botones, y los 5 juegos observados.</li>
+<li><b>Sonido:</b> 28 eventos provisorios (catálogo <code>production/audio/audio-catalog/index.html</code>); nuevos: <code>corta-papas.ok</code>, <code>al-palito.emboca</code>, loops de plancha, aceite, chorro y salero.</li>
+<li><b>Kiddo:</b> wordmark original, manual (tipografías y colores), video de referencia de la apertura, nombre oficial "Quillito", ¿vaso o lata?</li>
+<li><b>Revisión humana:</b> audio, comprensión y dificultad (en particular la velocidad 2 de Cortá las papas: ~5,5 toques por segundo).</li>
+</ul>
+</section>
+
+<section>
 <h2><span class="tag">v0.2-fase2</span>Fase 2 · Base estética para aprobar — miércoles 2/12</h2>
 <p>Experiencia completa desde el encendido: <b>apertura Kiddtendo → carga → título → menú → intermedio → microjuego</b>, con música y efectos originales. <b>Vuelta Justa</b> con arte final como estándar. Los otros 9 microjuegos están <b>jugables en greybox</b> (lógica y tests completos, arte pendiente de tu aprobación). Ritmo WarioWare: 8 beats por microjuego.</p>
 
