@@ -23,8 +23,6 @@ const FR = { entero: 0, atras: 1, adelante: 2 } as const;
 const GL = { sostiene: 0, suelta: 1 } as const;
 /** Radio del aro en el mundo (para la sombra). */
 const RING_R = 24;
-/** Lugar del aro de repuesto en la canasta del fondo (punto 'canasta' del manifiesto). */
-const CANASTA = { x: 22, y: 210, lip: 213 };
 const HAND_Y = project({ x: 0, y: HAND.y, z: HAND.z }).y;
 
 export const meta = {
@@ -156,10 +154,16 @@ export function create(ctx: MicrogameCtx): Microgame {
         if (last.kind === 'out' && since < 140) puff(r, poseAt(last, t, S).pos, since);
       }
 
-      // --- aro de repuesto en la canasta
+      // --- aro de repuesto en la canasta del fondo (puntos del manifiesto): inclinado
+      // como el labio de adelante, que tapa lo que queda debajo de esa linea
       if (toss.spare() > 0) {
-        r.pushMask({ rect: [0, 0, ctx.stage.w, CANASTA.lip] });
-        r.imgX(aro, CANASTA.x, CANASTA.y, { sx: 0.75, sy: 0.6 });
+        const [cx, cy] = gfx.point('al-palito/fondo', 'canasta');
+        const [ax, ay] = gfx.point('al-palito/fondo', 'labio-izq');
+        const [bx, by] = gfx.point('al-palito/fondo', 'labio-der');
+        const m = (by - ay) / (bx - ax || 1);
+        const L = ax - 40, R = bx + 40;
+        r.pushMask({ poly: [L, 0, R, 0, R, ay + m * (R - ax), L, ay + m * (L - ax)] });
+        r.imgX(aro, cx, cy, { sx: 0.75, sy: 0.6, rot: Math.atan(m) });
         r.popMask();
       }
 

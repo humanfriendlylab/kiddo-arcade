@@ -195,7 +195,12 @@ function tint(o, kind, rows) {
     const y = Math.floor(i / 4 / o.w);
     // debajo de la franja, 24 filas mas donde solo se viran los naranjas (pared que asoma por los costados)
     const warm = r > 190 && r > g + 40 && b < 70;
-    const k = y < r0 ? 0 : y < r1 ? 1 : y < r1 + 24 && warm ? 1 : 0;
+    // --tint-only pared: en la franja solo se viran los pixeles de la pared lavanda (no los
+    // objetos que la cruzan, como frascos o pilas de papel), sin la extension de naranjas
+    const wall = b > r + 12 && b > g + 8 && 0.3 * r + 0.59 * g + 0.11 * b > 70;
+    const k = opt['tint-only'] === 'pared'
+      ? (y >= r0 && y < r1 && wall ? 1 : 0)
+      : y < r0 ? 0 : y < r1 ? 1 : y < r1 + 24 && warm ? 1 : 0;
     if (k === 0) { for (let c = 0; c < 4; c++) t.px[i + c] = o.px[i + c]; continue; }
     const l = 0.3 * r + 0.59 * g + 0.11 * b;
     if (kind === 'acierto' && opt['tint-mode'] === 'luma') {

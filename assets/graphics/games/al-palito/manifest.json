@@ -8,10 +8,10 @@
       "frames": 3,
       "frameNames": ["normal", "acierto", "error"],
       "anchor": [0, 0],
-      "points": { "canasta": [22, 210] },
+      "points": { "canasta": [13, 181], "labio-izq": [0, 191], "labio-der": [34, 174] },
       "alpha": "opaque",
       "game": "al-palito",
-      "role": "Mostrador visto desde los ojos del jugador (perspectiva con un punto de fuga en (80,70), la altura de los ojos). Pared de azulejos hasta y=130 (borde trasero del mostrador); el mostrador de acero ocupa de y=130 hasta abajo y sus juntas convergen al punto de fuga. Abajo a la izquierda, una canasta de papel Kiddo: el aro de repuesto se dibuja en 'canasta' y queda tapado por el frente de la canasta desde y=213. Dejá despejada la franja central de la pared (y 70-130): ahí vuela el aro. 3 versiones: normal, acierto (pared amarilla) y error (pared oscura): el resultado se comunica con el fondo.",
+      "role": "Mostrador visto desde los ojos del jugador (perspectiva con un punto de fuga en (80,70), la altura de los ojos). Pared de azulejos hasta y=130 (borde trasero del mostrador); el mostrador de acero ocupa de y=130 hasta abajo y sus juntas convergen al punto de fuga. Abajo a la izquierda, una canasta de papel Kiddo: el aro de repuesto se dibuja en 'canasta', inclinado como el labio de adelante de la canasta ('labio-izq' a 'labio-der'), y lo que queda debajo de esa línea lo tapa el frente. Si movés la canasta, mové esos tres puntos. Dejá despejada la franja central de la pared (y 70-130): ahí vuela el aro. 3 versiones: normal, acierto (pared amarilla) y error (pared oscura): el resultado se comunica con el fondo.",
       "status": "provisional"
     },
     {

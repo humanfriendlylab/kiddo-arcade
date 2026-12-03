@@ -1,6 +1,7 @@
 // Provisorios de Al palito (npm run assets los exporta a PNG marcados) hasta que
 // la diseñadora entregue los definitivos. Formas y colores de marca, legibles a
 // 1x; la geometria que importa (pico, hombro, agujero del aro) respeta logic.ts.
+import { gfx } from '../../assets/gfx';
 import { registerPlaceholder } from '../../assets/placeholders';
 import type { Renderer } from '../../engine/fb';
 import { C } from '../../engine/palette';
@@ -163,17 +164,24 @@ function drawCounter(r: Renderer, res: 'win' | 'lose' | null): void {
   for (const z of [20, 50, 90, 140, 200]) r.rect(0, Math.round(CAM.horizon + (CAM.eye * CAM.f) / (CAM.f + z)), W, 1, K.steel);
   for (const X of [-210, -90, 90, 210])
     for (let y = BACK_Y + 1; y < H; y++) r.pset(Math.round(CAM.cx + (X * (y - CAM.horizon)) / CAM.eye), y, K.steelD);
-  // Canasta de papel Kiddo (abajo a la izquierda) con el aro de repuesto
-  r.ellipse(0, 226, 46, 10, K.steel); // sombra
-  r.ellipse(1, 203, 42, 14, B1 + 10, C.INK); // interior oscuro
-  const top = 213, bot = 233;
-  for (let y = top; y < bot; y++) {
-    const k = (y - top) / (bot - top);
-    const x0 = Math.round(1 + 4 * k), x1 = Math.round(43 - 4 * k);
-    for (let x = x0; x < x1; x++) {
-      const cell = (Math.floor((x - 1) / 7) + Math.floor((y - top) / 5)) % 2;
-      r.pset(x, y, x === x0 || x === x1 - 1 || y === bot - 1 ? C.INK : cell ? C.RED : C.CREAM);
+  // Canasta de papel Kiddo (abajo a la izquierda): sigue el labio de adelante de los
+  // puntos del manifiesto ('labio-izq' a 'labio-der'); ahi el juego mete el aro de repuesto
+  const [ax, ay] = gfx.point('al-palito/fondo', 'labio-izq');
+  const [bx, by] = gfx.point('al-palito/fondo', 'labio-der');
+  const x0 = Math.round(Math.min(ax, bx)), x1 = Math.round(Math.max(ax, bx));
+  const lipY = (x: number) => ay + ((by - ay) * (x - ax)) / (bx - ax || 1);
+  const DEPTH = 20, BACK = 10;
+  for (let x = x0; x < x1; x++) {
+    const top = Math.round(lipY(x));
+    for (let y = top + DEPTH; y < top + DEPTH + 4; y++) r.pset(x, y, K.steel); // sombra
+    for (let y = top - BACK; y < top; y++) r.pset(x, y, y === top - BACK ? C.INK : B1 + 10); // interior
+    for (let y = top; y < top + DEPTH; y++) {
+      const k = (y - top) / DEPTH;
+      const inL = x - x0 >= Math.round(4 * k), inR = x1 - 1 - x >= Math.round(4 * k);
+      if (!inL || !inR) continue;
+      const edge = y === top || y === top + DEPTH - 1 || x - x0 === Math.round(4 * k) || x1 - 1 - x === Math.round(4 * k);
+      const cell = (Math.floor((x - x0) / 7) + Math.floor((y - top) / 5)) % 2;
+      r.pset(x, y, edge ? C.INK : cell ? C.RED : C.CREAM);
     }
   }
-  r.rect(1, top, 42, 1, C.INK);
 }
