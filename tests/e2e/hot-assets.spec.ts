@@ -35,6 +35,7 @@ test('reemplazar un PNG con el juego en marcha lo actualiza en caliente', async 
     const g1 = await gfxInfo();
     expect(g1.source).toBe('file');
     expect(g1.placeholder).toBe(false);
+    expect(g1.iaDraft).toBe(false);
     await page.evaluate(() => (window as any).__kiddo.render());
     expect(await page.evaluate(() => (window as any).__kiddo.fbHash())).not.toBe(hash0);
     // la partida sigue exactamente donde estaba: sin recarga de pagina
@@ -62,5 +63,8 @@ test('reemplazar un PNG con el juego en marcha lo actualiza en caliente', async 
   }
   // restaurado: sin problemas
   await page.waitForFunction((id) => !(window as any).__kiddo.problems().some((p: any) => p.id === id), ID, { timeout: 10000 });
-  expect((await gfxInfo()).placeholder).toBe(true);
+  // vuelve a ser lo que era (provisorio o borrador IA, segun la marca del archivo original)
+  const restored = await gfxInfo();
+  expect(restored.placeholder).toBe(original.includes('kiddo:placeholder'));
+  expect(restored.iaDraft).toBe(original.includes('kiddo:ia-borrador'));
 });

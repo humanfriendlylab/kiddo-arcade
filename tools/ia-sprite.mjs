@@ -13,7 +13,9 @@
 //     --halign right     pega el sujeto al borde derecho (o left)
 //     --center anchor    centra el sujeto en el pivote (por defecto, en el cuadro)
 //     --tint-rows 0-70   (con --tints) solo vira esa franja de filas
+//     --tint-mode luma   (con --tints) 'acierto' amarillo por luminancia, para paredes no naranjas
 //     --tints            cuadros 'acierto'/'error' como variantes de color del primero
+//     --place fill       cada fuente ya es el cuadro completo (recortes de tools/ia-escena.mjs)
 //     --force            sobrescribe aunque el archivo no tenga marca (NO usar con arte de personas)
 import { PNG } from 'pngjs';
 import { crc32 } from 'node:zlib';
@@ -82,11 +84,14 @@ function withMark(buf, mark) {
 
 /** Fondo plano -> transparente: inundacion desde los bordes con tolerancia (no borra blancos internos). */
 function keyOut(o, tol = 40) {
-  let hasAlpha = false;
-  for (let i = 3; i < o.px.length; i += 4) if (o.px[i] < 250) { hasAlpha = true; break; }
-  if (hasAlpha) return o;
-  const corners = [[0, 0], [o.w - 1, 0], [0, o.h - 1], [o.w - 1, o.h - 1]].map(([x, y]) => (y * o.w + x) * 4);
-  const bg = [0, 1, 2].map((c) => corners.map((i) => o.px[i + c]).sort((a, b) => a - b)[1]);
+  // si la fuente ya trae alfa de verdad (p. ej. quitado el fondo en Magnific) no se toca;
+  // las filas vacias (alfa 0) de un recorte de tools/ia-escena.mjs no cuentan: se atraviesan
+  let partial = false;
+  for (let i = 3; i < o.px.length; i += 4) if (o.px[i] > 5 && o.px[i] < 250) { partial = true; break; }
+  if (partial) return o;
+  const corners = [[0, 0], [o.w - 1, 0], [0, o.h - 1], [o.w - 1, o.h - 1]].map(([x, y]) => (y * o.w + x) * 4).filter((i) => o.px[i + 3] > 128);
+  if (!corners.length) return o;
+  const bg = [0, 1, 2].map((c) => corners.map((i) => o.px[i + c]).sort((a, b) => a - b)[Math.floor((corners.length - 1) / 2)]);
   const dist = (i) => Math.max(Math.abs(o.px[i] - bg[0]), Math.abs(o.px[i + 1] - bg[1]), Math.abs(o.px[i + 2] - bg[2]));
   const seen = new Uint8Array(o.w * o.h);
   const stack = [];
@@ -95,10 +100,10 @@ function keyOut(o, tol = 40) {
   while (stack.length) {
     const k = stack.pop();
     if (seen[k]) continue;
-    const d = dist(k * 4);
+    const d = o.px[k * 4 + 3] < 128 ? 0 : dist(k * 4);
     if (d > tol) continue;
     seen[k] = 1;
-    o.px[k * 4 + 3] = d < tol * 0.5 ? 0 : 255 * ((d - tol * 0.5) / (tol * 0.5));
+    o.px[k * 4 + 3] = d < tol * 0.5 ? 0 : Math.min(o.px[k * 4 + 3], 255 * ((d - tol * 0.5) / (tol * 0.5)));
     const x = k % o.w, y = (k / o.w) | 0;
     if (x > 0) stack.push(k - 1); if (x < o.w - 1) stack.push(k + 1);
     if (y > 0) stack.push(k - o.w); if (y < o.h - 1) stack.push(k + o.w);
@@ -193,7 +198,11 @@ function tint(o, kind, rows) {
     const k = y < r0 ? 0 : y < r1 ? 1 : y < r1 + 24 && warm ? 1 : 0;
     if (k === 0) { for (let c = 0; c < 4; c++) t.px[i + c] = o.px[i + c]; continue; }
     const l = 0.3 * r + 0.59 * g + 0.11 * b;
-    if (kind === 'acierto') { t.px[i] = 255 * 0.45 + r * 0.55; t.px[i + 1] = 205 * 0.45 + g * 0.55; t.px[i + 2] = 83 * 0.35 + b * 0.5; }
+    if (kind === 'acierto' && opt['tint-mode'] === 'luma') {
+      // --tint-mode luma: amarillo por luminancia (paredes que no son naranjas, p. ej. lavanda)
+      const q = Math.max(0, Math.min(1, (l - 60) / 150));
+      t.px[i] = 170 + 85 * q; t.px[i + 1] = 110 + 116 * q; t.px[i + 2] = 10 + 100 * q;
+    } else if (kind === 'acierto') { t.px[i] = 255 * 0.45 + r * 0.55; t.px[i + 1] = 205 * 0.45 + g * 0.55; t.px[i + 2] = 83 * 0.35 + b * 0.5; }
     else { const d = l / 255; t.px[i] = 16 + d * 60; t.px[i + 1] = 29 + d * 70; t.px[i + 2] = 53 + d * 95; }
     for (let c = 0; c < 3; c++) t.px[i + c] = t.px[i + c] * k + o.px[i + c] * (1 - k);
     t.px[i + 3] = o.px[i + 3];
@@ -224,7 +233,8 @@ if (key !== 'none') cells = cells.map((c) => keyOut(c, Number(opt.tol ?? 40)));
 // ------------------------------------------------------------------ escala comun y armado
 const strip = img(fw * n, fh);
 const [fitW, fitH] = opt.fit ? String(opt.fit).split('x').map(Number) : [fw - 4, fh - 4];
-const opaqueFill = alphaMode === 'opaque' || layout === 'single';
+// --place fill: la fuente ya es el cuadro entero (recortes de tools/ia-escena.mjs): sin buscar sujeto
+const opaqueFill = alphaMode === 'opaque' || layout === 'single' || opt.place === 'fill';
 const boxes = cells.map((c) => (opaqueFill ? { x: 0, y: 0, w: c.w, h: c.h } : mainBox(c)));
 if (opt.verbose) boxes.forEach((b, i) => console.log(`  celda ${i}: ${cells[i].w}x${cells[i].h} sujeto`, b));
 // mediana: un estado con humo pegado o un salpicon no achica a todos los demas

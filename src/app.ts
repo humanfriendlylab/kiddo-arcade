@@ -163,7 +163,7 @@ const api = {
   render: () => render(),
   /** ms de CPU del ultimo cuadro (tick + render) */
   frameMs: () => loop.frameCpuMs,
-  gfx: (id: string) => { const g = gfx.get(id); return { version: g.version, source: g.source, placeholder: g.placeholder, error: g.error ?? null, w: g.img.w, h: g.img.h }; },
+  gfx: (id: string) => { const g = gfx.get(id); return { version: g.version, source: g.source, placeholder: g.placeholder, iaDraft: g.iaDraft, error: g.error ?? null, w: g.img.w, h: g.img.h }; },
   problems: () => gfx.problems.map((p) => ({ ...p })),
   placeholders: () => renderPlaceholders(),
 };

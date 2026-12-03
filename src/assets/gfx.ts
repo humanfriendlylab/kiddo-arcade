@@ -40,6 +40,8 @@ export interface Gfx extends Drawable {
   source: 'file' | 'fallback';
   /** el archivo actual es un provisorio generado por codigo */
   placeholder: boolean;
+  /** el archivo actual es un borrador IA (Magnific) para retocar: tampoco es diseño final */
+  iaDraft: boolean;
   error?: string;
 }
 
@@ -94,15 +96,22 @@ export async function decodePng(blob: Blob): Promise<Image32> {
   return { w, h, px: new Uint32Array(data.buffer.slice(0)) };
 }
 
-/** Detecta la marca 'kiddo:placeholder' (chunk tEXt) que llevan los PNG provisorios. */
-async function isPlaceholder(blob: Blob): Promise<boolean> {
+type Mark = 'placeholder' | 'ia' | null;
+/**
+ * Marca (chunk tEXt) del PNG: 'kiddo:placeholder' = provisorio generado por codigo,
+ * 'kiddo:ia-borrador' = borrador IA para retocar. Sin marca = diseño de una persona.
+ */
+async function readMark(blob: Blob): Promise<Mark> {
   const head = new Uint8Array(await blob.slice(0, Math.min(blob.size, 4096)).arrayBuffer());
-  const needle = new TextEncoder().encode('kiddo:placeholder');
-  outer: for (let i = 0; i + needle.length <= head.length; i++) {
-    for (let j = 0; j < needle.length; j++) if (head[i + j] !== needle[j]) continue outer;
-    return true;
-  }
-  return false;
+  const has = (text: string) => {
+    const needle = new TextEncoder().encode(text);
+    outer: for (let i = 0; i + needle.length <= head.length; i++) {
+      for (let j = 0; j < needle.length; j++) if (head[i + j] !== needle[j]) continue outer;
+      return true;
+    }
+    return false;
+  };
+  return has('kiddo:placeholder') ? 'placeholder' : has('kiddo:ia-borrador') ? 'ia' : null;
 }
 
 export class GraphicStore {
@@ -158,7 +167,7 @@ export class GraphicStore {
     if (g) return g;
     const spec = this.specs.get(id) ?? { id, file: '?', size: [8, 8] as [number, number], game: '?', role: '?', status: 'pendiente' as AssetStatus };
     if (!this.specs.has(id)) this.problem({ id, kind: 'spec', msg: 'el codigo pide un recurso que no esta en el manifiesto' });
-    g = this.makeEntry(spec, this.fallbackImage(spec), 'fallback', false);
+    g = this.makeEntry(spec, this.fallbackImage(spec), 'fallback', null);
     this.entries.set(id, g);
     return g;
   }
@@ -210,14 +219,14 @@ export class GraphicStore {
     return missingImage(s);
   }
 
-  private makeEntry(spec: GfxSpec, img: Image32, source: Gfx['source'], placeholder: boolean, error?: string): Gfx {
+  private makeEntry(spec: GfxSpec, img: Image32, source: Gfx['source'], mark: Mark, error?: string): Gfx {
     const [ax, ay] = this.anchorOf(spec);
     const frames = frameCount(spec);
     // el reemplazo provisorio puede no tener el tamaño exacto: se ajusta el cuadro
     const frameW = source === 'file' ? spec.size[0] : Math.floor(img.w / frames) || spec.size[0];
     const frameH = source === 'file' ? spec.size[1] : img.h || spec.size[1];
     const prev = this.entries.get(spec.id);
-    return { spec, img, frameW, frameH, frames, ax, ay, alpha: spec.alpha ?? 'binary', version: (prev?.version ?? 0) + 1, source, placeholder, error };
+    return { spec, img, frameW, frameH, frames, ax, ay, alpha: spec.alpha ?? 'binary', version: (prev?.version ?? 0) + 1, source, placeholder: mark === 'placeholder', iaDraft: mark === 'ia', error };
   }
 
   private async loadOne(id: string): Promise<void> {
@@ -234,7 +243,7 @@ export class GraphicStore {
       const ew = spec.size[0] * frameCount(spec), eh = spec.size[1];
       if (img.w !== ew || img.h !== eh)
         throw Object.assign(new Error(`graphics/${spec.file} mide ${img.w}x${img.h}; tiene que medir ${ew}x${eh}${frameCount(spec) > 1 ? ` (${frameCount(spec)} cuadros de ${spec.size[0]}x${spec.size[1]})` : ''}`), { kind: 'invalid' });
-      entry = this.makeEntry(spec, img, 'file', await isPlaceholder(blob));
+      entry = this.makeEntry(spec, img, 'file', await readMark(blob));
       this.problems = this.problems.filter((p) => p.id !== id);
     } catch (e) {
       const err = e as Error & { kind?: Problem['kind'] };
@@ -244,7 +253,7 @@ export class GraphicStore {
       this.problem({ id, kind, msg });
       // si ya habia una version buena del archivo, se conserva
       const prev = this.entries.get(id);
-      entry = prev && prev.source === 'file' && kind === 'invalid' ? { ...prev, error: msg } : this.makeEntry(spec, this.fallbackImage(spec), 'fallback', false, msg);
+      entry = prev && prev.source === 'file' && kind === 'invalid' ? { ...prev, error: msg } : this.makeEntry(spec, this.fallbackImage(spec), 'fallback', null, msg);
     }
     // se reemplaza el contenido del mismo objeto: quien lo tenga guardado ve el cambio
     const cur = this.entries.get(id);

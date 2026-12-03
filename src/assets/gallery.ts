@@ -18,7 +18,7 @@ export function startGallery(filter: string | null): void {
       const g = gfx.get(s.id);
       const card = document.createElement('div');
       card.style.cssText = 'display:inline-block;vertical-align:top;margin:0 12px 12px 0;padding:8px;background:#fff;border:2px solid #101D35;border-radius:8px;max-width:520px';
-      const status = g.source === 'fallback' ? '<b style="color:#c00">FALTA / ERROR</b>' : g.placeholder ? '<b style="color:#b45309">provisorio</b>' : '<b style="color:#2b8a2b">diseño</b>';
+      const status = g.source === 'fallback' ? '<b style="color:#c00">FALTA / ERROR</b>' : g.placeholder ? '<b style="color:#b45309">provisorio</b>' : g.iaDraft ? '<b style="color:#7c3aed">borrador IA</b>' : '<b style="color:#2b8a2b">diseño</b>';
       card.innerHTML = `<div><b>${s.id}</b> · ${status} · ${s.size[0]}x${s.size[1]}${g.frames > 1 ? ` × ${g.frames}` : ''}</div><div style="color:#526076">graphics/${s.file}</div>${g.error ? `<div style="color:#c00">${g.error}</div>` : ''}`;
       const c = document.createElement('canvas');
       c.width = g.frameW * S;

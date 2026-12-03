@@ -12,7 +12,7 @@ TypeScript + Vite, motor propio (framebuffer RGBA de baja resolución, escala en
 
 **Nunca edites, regeneres ni borres un PNG/WAV/fuente hecho por una persona.** Solo se tocan los
 provisorios (marcados `kiddo:placeholder` / `kiddo-synth`) y los borradores IA (`kiddo:ia-borrador`,
-hechos con Magnific + `node tools/ia-sprite.mjs`; originales en alta en `production/graphics/ia/`, fuera de git). El hook `.claude/hooks/protect-assets.sh`
+hechos con Magnific + `node tools/ia-sprite.mjs` (escenas: `tools/ia-escena.mjs` las reparte en capas con la geometría de la lógica); originales en alta y recetas en `production/graphics/ia/`, fuera de git). El hook `.claude/hooks/protect-assets.sh`
 lo bloquea para Edit/Write; con Bash respetá la misma regla. `npm run assets` ya la respeta.
 
 ## Decisiones aprobadas (no revertir sin justificación técnica y OK de Nacho)
