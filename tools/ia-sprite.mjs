@@ -14,6 +14,7 @@
 //     --center anchor    centra el sujeto en el pivote (por defecto, en el cuadro)
 //     --tint-rows 0-70   (con --tints) solo vira esa franja de filas
 //     --tint-mode luma   (con --tints) 'acierto' amarillo por luminancia, para paredes no naranjas
+//     --recorte no       (con --align bottom) no recorta lo que sobresale arriba (pilas que crecen)
 //     --tints            cuadros 'acierto'/'error' como variantes de color del primero
 //     --place fill       cada fuente ya es el cuadro completo (recortes de tools/ia-escena.mjs)
 //     --force            sobrescribe aunque el archivo no tenga marca (NO usar con arte de personas)
@@ -249,7 +250,7 @@ const maxW = opaqueFill ? used[0].w : med(used.map((b) => b.w));
 const maxH = opaqueFill ? used[0].h : med(used.map((b) => b.h));
 const scale = opaqueFill ? Math.max(fw / maxW, fh / maxH) : Math.min(fitW / maxW, fitH / maxH);
 // alineado por la base: lo que sobresale arriba de la altura tipica (humo) se recorta
-if (!opaqueFill && opt.align === 'bottom') boxes.forEach((b, i) => {
+if (!opaqueFill && opt.align === 'bottom' && opt.recorte !== 'no') boxes.forEach((b, i) => {
   if (!b) return;
   const top = b.y + b.h - maxH * 1.0;
   if (top <= b.y) return;

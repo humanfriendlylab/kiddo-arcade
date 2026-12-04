@@ -2,7 +2,7 @@
 // los PNG provisorios y como respaldo si falta un archivo.
 import { registerPlaceholder } from '../assets/placeholders';
 import { C, packABGR } from '../engine/palette';
-import { parseSpr, sprite } from '../engine/spr';
+import { parseSpr } from '../engine/spr';
 import kiddtendoSrc from '../data/kiddtendo.spr.txt?raw';
 import { LEGACY_FRAME, LEGACY_QUILLITO } from './quillito-legacy';
 
@@ -29,9 +29,30 @@ registerPlaceholder('characters/quillito-mini', (r, f) => {
   if (f === 6) r.ellipse(18, 4, 6, 5, C.WHITE, C.BLUE); // guante arriba
 });
 
-const HEART = sprite('ui/corazon', 0, ['.11.11.', '1cc1cc1', '1c3ccc1', '1ccccc1', '.1ccc1.', '..1c1..', '...1...'], 3, 3);
-const HEART_EMPTY = sprite('ui/corazon-vacio', 0, ['.11.11.', '1ee1ee1', '1eeeee1', '1eeeee1', '.1eee1.', '..1e1..', '...1...'], 3, 3);
-registerPlaceholder('ui/corazon', (r, f) => r.spr(f ? HEART_EMPTY : HEART, 3, 3));
+// Vida = hamburguesa: llena, dos mordidas y plato vacio.
+registerPlaceholder('ui/vida', (r, f) => {
+  r.ellipse(0, 11, 16, 4, C.WHITE, C.INK); // plato
+  if (f === 3) { r.pset(5, 12, C.ORANGE); r.pset(10, 13, C.ORANGE_DARK); return; }
+  r.ellipse(2, 8, 12, 5, C.ORANGE, C.INK); // pan de abajo
+  r.rect(2, 7, 12, 2, C.ORANGE_DARK); // carne
+  r.rect(2, 6, 12, 1, C.GREEN);
+  r.ellipse(2, 1, 12, 7, C.ORANGE, C.INK); // pan de arriba
+  r.pset(5, 3, C.CREAM); r.pset(8, 2, C.CREAM); r.pset(10, 4, C.CREAM);
+  if (f >= 1) r.ellipse(10, 0, 7, 6, 0); // mordida (transparente)
+  if (f >= 2) r.ellipse(9, 5, 8, 6, 0);
+});
+registerPlaceholder('ui/pausa', (r) => {
+  r.ellipse(0, 0, 16, 16, C.BLUE, C.INK);
+  r.rect(5, 4, 2, 8, C.WHITE);
+  r.rect(9, 4, 2, 8, C.WHITE);
+});
+registerPlaceholder('ui/trofeo', (r) => {
+  r.rect(7, 16, 6, 3, C.ORANGE_DARK); r.frame(6, 16, 8, 4, C.INK);
+  r.rect(9, 12, 2, 4, C.YELLOW);
+  r.ellipse(4, 1, 12, 12, C.YELLOW, C.INK);
+  r.ellipse(0, 3, 5, 6, 0, C.INK); r.ellipse(15, 3, 5, 6, 0, C.INK);
+  r.pset(10, 6, C.WHITE);
+});
 
 registerPlaceholder('ui/campana', (r, f) => {
   const s = f ? 1 : 0;
@@ -70,29 +91,20 @@ function button(base: number, light: number, shade: number) {
   return (r: Parameters<Parameters<typeof registerPlaceholder>[1]>[0], f: number) => {
     const press = f === 1 ? 2 : 0;
     const body = f === 2 ? C.GRAY : base, top = f === 2 ? C.WHITE : light;
-    if (f !== 1) round(r, 0, 3, 24, 21, 6, C.INK); // sombra dura
-    round(r, 0, press, 24, 21, 6, C.INK);
-    round(r, 1, 1 + press, 22, 19, 5, shade);
-    round(r, 1, 1 + press, 22, 16, 5, body);
-    r.rect(5, 2 + press, 14, 1, top);
+    round(r, 0, press, 36, 20 - press, 6, C.INK);
+    round(r, 1, 1 + press, 34, 18 - press, 5, shade);
+    round(r, 1, 1 + press, 34, 13 - press, 5, body);
+    r.rect(6, 2 + press, 24, 1, top);
   };
 }
 registerPlaceholder('ui/boton', button(C.CREAM, C.WHITE, C.GRAY));
 registerPlaceholder('ui/boton-principal', button(C.ORANGE, C.YELLOW, C.ORANGE_DARK));
 
 registerPlaceholder('ui/cartel', (r) => {
-  const pts = (rx: number, ry: number, ri: number) => {
-    const p: number[] = [];
-    for (let i = 0; i < 28; i++) {
-      const a = (i / 28) * Math.PI * 2, k = i % 2 ? ri : 1;
-      p.push(84 + Math.cos(a) * rx * k, 36 + Math.sin(a) * ry * k);
-    }
-    return p;
-  };
-  r.fillPoly(pts(84, 36, 0.8), C.INK);
-  r.fillPoly(pts(81, 33, 0.8), C.YELLOW);
-  r.fillPoly(pts(66, 25, 0.92), C.YELLOW_LIGHT);
-  r.ellipse(18, 16, 132, 40, C.YELLOW);
+  round(r, 0, 0, 36, 20, 6, C.INK);
+  round(r, 1, 1, 34, 18, 5, C.ORANGE_DARK);
+  round(r, 1, 1, 34, 13, 5, C.YELLOW);
+  r.rect(6, 2, 24, 1, C.YELLOW_LIGHT);
 });
 
 registerPlaceholder('ui/riel', (r) => {

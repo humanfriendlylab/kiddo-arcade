@@ -136,23 +136,25 @@
       "status": "pendiente"
     },
     {
-      "id": "ui/corazon",
-      "file": "ui/corazon.png",
+      "id": "ui/vida",
+      "file": "ui/vida.png",
       "size": [
-        7,
-        7
+        16,
+        15
       ],
-      "frames": 2,
+      "frames": 4,
       "frameNames": [
-        "lleno",
-        "vacio"
+        "llena",
+        "mordida-1",
+        "mordida-2",
+        "vacia"
       ],
       "anchor": [
-        3,
-        3
+        8,
+        14
       ],
       "game": "shell",
-      "role": "Vida del HUD (3 en fila).",
+      "role": "Vida = una hamburguesa Kiddo (3 en la barra superior y en el intermedio). Al perder una vida se reproduce mordida-1, mordida-2 y queda vacia (plato con migas). Base apoyada en la última fila.",
       "status": "provisional"
     },
     {
@@ -216,8 +218,8 @@
       "id": "ui/boton",
       "file": "ui/boton.png",
       "size": [
-        24,
-        24
+        36,
+        20
       ],
       "frames": 3,
       "frameNames": [
@@ -230,21 +232,21 @@
         0
       ],
       "nineSlice": [
-        7,
-        7,
-        9,
-        7
+        6,
+        6,
+        8,
+        6
       ],
       "game": "shell",
-      "role": "Botón secundario del menú (9-slice). El texto lo pone el juego con la fuente de titulares. presionado = el botón hundido (sin sombra).",
+      "role": "Botón secundario (crema) en 9-slice: normal, presionado, apagado. Bordes de 6 px y labio inferior de 8 px; el centro se repite, así que tiene que ser liso.",
       "status": "provisional"
     },
     {
       "id": "ui/boton-principal",
       "file": "ui/boton-principal.png",
       "size": [
-        24,
-        24
+        36,
+        20
       ],
       "frames": 3,
       "frameNames": [
@@ -257,29 +259,35 @@
         0
       ],
       "nineSlice": [
-        7,
-        7,
-        9,
-        7
+        6,
+        6,
+        8,
+        6
       ],
       "game": "shell",
-      "role": "Botón principal (JUGAR), misma estructura que ui/boton.",
+      "role": "Botón principal (naranja) en 9-slice: normal, presionado, apagado. Mismas medidas que ui/boton.",
       "status": "provisional"
     },
     {
       "id": "ui/cartel",
       "file": "ui/cartel.png",
       "size": [
-        168,
-        72
+        36,
+        20
       ],
       "anchor": [
-        84,
-        36
+        18,
+        10
       ],
       "game": "shell",
-      "role": "Estallido detrás de la consigna (DALA VUELTA!, LLENÁ!...). El texto lo pone el juego centrado; dejá el centro liso (unos 140x30 px) para que se lea.",
-      "status": "provisional"
+      "role": "Cartel de consigna (placa amarilla) en 9-slice: se estira al tamaño del texto y entra con rebote. Bordes de 6 px y labio inferior de 7 px; centro liso.",
+      "status": "provisional",
+      "nineSlice": [
+        6,
+        6,
+        7,
+        6
+      ]
     },
     {
       "id": "brand/kiddo-sello-mini",
@@ -334,6 +342,36 @@
       ],
       "game": "shell",
       "role": "Pantalla de carga: Quillito arma una burger, una capa por cada parte cargada.",
+      "status": "provisional"
+    },
+    {
+      "id": "ui/pausa",
+      "file": "ui/pausa.png",
+      "size": [
+        16,
+        16
+      ],
+      "anchor": [
+        8,
+        8
+      ],
+      "game": "shell",
+      "role": "Botón de pausa redondo de la barra superior (zona táctil más grande por código).",
+      "status": "provisional"
+    },
+    {
+      "id": "ui/trofeo",
+      "file": "ui/trofeo.png",
+      "size": [
+        20,
+        20
+      ],
+      "anchor": [
+        10,
+        19
+      ],
+      "game": "shell",
+      "role": "Trofeo del ranking (botón del menú y título de la tabla).",
       "status": "provisional"
     },
     {

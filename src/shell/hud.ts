@@ -16,8 +16,8 @@ export function drawBorder(r: Renderer, w: number, h: number, scroll = 0): void 
 }
 
 export function drawLives(r: Renderer, x: number, y: number, lives: number, max = 3): void {
-  const h = gfx.get('ui/corazon');
-  for (let i = 0; i < max; i++) r.img(h, x + i * 9, y, { frame: i < lives ? 0 : 1 });
+  const h = gfx.get('ui/vida');
+  for (let i = 0; i < max; i++) r.img(h, x + i * 17 + 8, y + 14, { frame: i < lives ? 0 : 3 });
 }
 
 /**
