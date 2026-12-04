@@ -12,8 +12,9 @@ palabra se "empaste" a 1× en el celular y que el tono sea parejo.
 - Separación de 1 px entre letras y avance acumulado en float: las letras ya no se
   tocan ni bailan al moverse (`src/engine/fb.ts` `text()`/`measure()`).
 - Siempre con contorno INK cuando el texto va sobre el escenario o el fondo de damero.
-- Mayúsculas solo en la **consigna** (el grito tipo arcade: "DALA VUELTA!"). Todo lo
-  demás en minúscula con mayúscula inicial.
+- Todo en minúscula con mayúscula inicial. La consigna se escribe en mayúsculas en la
+  ficha del juego (`verb: 'DALA VUELTA!'`) y el cartel la muestra como "Dala vuelta!"
+  (`sentence()` en `src/shell/ui.ts`).
 - Voseo, corto, sin signos de apertura (`¿`, `¡`).
 
 ## Cambios
