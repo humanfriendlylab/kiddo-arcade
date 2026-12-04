@@ -25,3 +25,5 @@ imagenes_ww/
 production/graphics/references/estandar/ia-freir.png
 # borradores IA en alta (Magnific): solo en local
 production/graphics/ia/
+# GIFs/MP4 de gameplay (pesados; se regeneran con node tools/gif-gameplay.mjs)
+production/difusion/gameplay/

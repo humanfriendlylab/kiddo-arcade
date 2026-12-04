@@ -18,7 +18,7 @@ import {
 import './placeholders';
 
 /** Radio del aro punteado guia alrededor de cada lente (points lente-izq/lente-der). */
-const GUIDE_R = 11;
+const GUIDE_R = 9;
 
 /**
  * Ojos de Kiddito relativos a su ancla: punto 'ojos' de fachero/kiddito en el
