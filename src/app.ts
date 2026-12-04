@@ -62,7 +62,7 @@ onAssetChange((e) => (e.file.startsWith('audio/') ? sound.reload(e.file) : undef
 
 /** Que musica corresponde a cada estado del shell. */
 function musicFor(state: string): string | null {
-  if (state === 'title' || state === 'menu' || state === 'howto' || state === 'ranking' || state === 'iniciales') return 'music.titulo';
+  if (state === 'title' || state === 'menu' || state === 'tutorial' || state === 'ranking' || state === 'iniciales') return 'music.titulo';
   if (state === 'hub' || state === 'play' || state === 'result' || state === 'speedup') return 'music.juego';
   return null;
 }
@@ -141,6 +141,7 @@ const api = {
       totalMs: shell.play?.ctx.totalMs ?? 0,
       result: shell.play?.ctx.result ?? null,
       debug: shell.play?.game.debug?.() ?? null,
+      tutorial: shell.tutorialInfo(),
       log: shell.log,
       ticks,
     },

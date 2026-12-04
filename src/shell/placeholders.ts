@@ -4,17 +4,17 @@ import { registerPlaceholder } from '../assets/placeholders';
 import { C, packABGR } from '../engine/palette';
 import { parseSpr } from '../engine/spr';
 import kiddtendoSrc from '../data/kiddtendo.spr.txt?raw';
-import { LEGACY_FRAME, LEGACY_QUILLITO } from './quillito-legacy';
+import { LEGACY_FRAME, LEGACY_KIDDITO } from './kiddito-legacy';
 
 const KIDDTENDO = parseSpr(kiddtendoSrc, 'brand/kiddtendo-logo');
 registerPlaceholder('brand/kiddtendo-logo', (r) => r.spr(KIDDTENDO, 70, 15));
 
-// Quillito grande: el dibujo viejo (64 px) centrado en el cuadro nuevo de 80x112.
+// Kiddito grande: el dibujo viejo (64 px) centrado en el cuadro nuevo de 80x112.
 const BIG = ['idle', 'idle', 'idleBlink', 'cheer', 'cheer', 'sad', 'sad', 'cheer'] as const;
-registerPlaceholder('characters/quillito', (r, f) => r.spr(LEGACY_QUILLITO, 40, 111 - (f === 1 ? 1 : 0), { frame: LEGACY_FRAME[BIG[f]] }));
+registerPlaceholder('characters/kiddito', (r, f) => r.spr(LEGACY_KIDDITO, 40, 111 - (f === 1 ? 1 : 0), { frame: LEGACY_FRAME[BIG[f]] }));
 
-// Quillito mini del temporizador: bola naranja con lentes y piernas que alternan.
-registerPlaceholder('characters/quillito-mini', (r, f) => {
+// Kiddito mini del temporizador: bola naranja con lentes y piernas que alternan.
+registerPlaceholder('characters/kiddito-mini', (r, f) => {
   const hop = f % 2;
   r.ellipse(6, 9 - hop, 13, 13, C.ORANGE, C.BLUE);
   r.ellipse(2, 3 - hop, 10, 7, C.WHITE, C.BLUE); // gorra

@@ -53,7 +53,7 @@
       "frameNames": ["arriba", "abajo"],
       "anchor": [12, 50],
       "game": "corta-papas",
-      "role": "Cuchillo en primera persona sostenido por el guante blanco de Quillito (brazo naranja que sale por abajo a la derecha). La hoja apunta hacia el fondo y pasa por encima de la papa. Ancla = filo sobre la línea media de la papa. arriba = levantado unos 9 px, listo para el próximo corte; abajo = golpe, el filo apoya en la línea de corte. El brazo tiene que llegar al borde inferior del cuadro en los dos y no tocar el borde derecho (sigue en diagonal hasta abajo).",
+      "role": "Cuchillo en primera persona sostenido por el guante blanco de Kiddito (brazo naranja que sale por abajo a la derecha). La hoja apunta hacia el fondo y pasa por encima de la papa. Ancla = filo sobre la línea media de la papa. arriba = levantado unos 9 px, listo para el próximo corte; abajo = golpe, el filo apoya en la línea de corte. El brazo tiene que llegar al borde inferior del cuadro en los dos y no tocar el borde derecho (sigue en diagonal hasta abajo).",
       "status": "provisional"
     },
     {
@@ -64,7 +64,7 @@
       "frameNames": ["agarra", "suelta"],
       "anchor": [36, 22],
       "game": "corta-papas",
-      "role": "Guante izquierdo de Quillito sosteniendo la punta izquierda de la papa (ancla = borde izquierdo de la papa). La manga ocupa los primeros 16 px del cuadro y arranca fuera del escenario. Los dedos no pueden pasar de x=54 del cuadro: el último corte cae en x=56. agarra = dedos apoyados sobre la papa; suelta = mano abierta (reserva para animaciones).",
+      "role": "Guante izquierdo de Kiddito sosteniendo la punta izquierda de la papa (ancla = borde izquierdo de la papa). La manga ocupa los primeros 16 px del cuadro y arranca fuera del escenario. Los dedos no pueden pasar de x=54 del cuadro: el último corte cae en x=56. agarra = dedos apoyados sobre la papa; suelta = mano abierta (reserva para animaciones).",
       "status": "provisional"
     },
     {

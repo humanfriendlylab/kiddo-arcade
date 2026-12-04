@@ -144,7 +144,7 @@ export function create(ctx: MicrogameCtx): Microgame {
       else if (outcome === 'over') { label = 'Se pasó!'; col = C.RED; }
       else if (outcome === 'short') { label = 'Le falta sal'; col = C.RED; }
       else if (travel > 0) { label = 'Más!'; col = C.YELLOW; }
-      r.text(label, w / 2, 202, col, { align: 'center', outline: C.INK, font: display.at(16) });
+      r.text(label, w / 2, 202, col, { align: 'center', outline: C.INK, font: display.at(16), maxW: 140 });
     },
 
     debug: () => ({ coverage: [...cov], band, outcome, overZone, travel, x: sx }),

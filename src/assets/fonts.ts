@@ -1,4 +1,4 @@
-// Fuente de titulares (assets/fonts/display.ttf, hoy Lilita One OFL; reemplazable).
+// Fuente de titulares (assets/fonts/display.ttf, hoy Paytone One OFL; reemplazable).
 // Se rasteriza a la resolucion del juego con umbral de alfa: el caracter "pixelado"
 // sale de la resolucion, no de una tipografia pixelada. Cache por tamaño; se
 // recarga en caliente si se reemplaza el archivo.
@@ -75,11 +75,12 @@ export class DisplayFont {
       name: `display-${px}`,
       lineHeight: Math.round(px * 1.15),
       bodyHeight: cap,
-      spacing: 1, // 1 px entre letras: Lilita es muy pesada y sin aire se empasta
+      spacing: 1, // 1 px entre letras: las titulares son gruesas y sin aire se empastan
       spaceWidth: space,
       upper: false,
       glyph,
       accent: () => undefined,
+      smaller: px > 10 ? () => this.at(px - 2) : undefined,
     };
   }
 }

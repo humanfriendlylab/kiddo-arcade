@@ -42,7 +42,7 @@ test('3 derrotas = game over, reintento con 3 vidas', async ({ page }) => {
   await k.open(page, `seed=14&${VJ}&force=lose`);
   await k.until(page, (s) => s.state === 'over', 5000);
   await k.step(page, 60);
-  await k.press(page, 80, 100);
+  await k.press(page, 80, 120); // Otra vuelta
   await k.step(page, 2);
   const s = await k.state(page);
   expect(s.state).toBe('hub');

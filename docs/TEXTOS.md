@@ -4,6 +4,10 @@ Revisión de todos los textos en pantalla (diciembre 2026). El objetivo es que n
 palabra se "empaste" a 1× en el celular y que el tono sea parejo.
 
 ## Reglas
+- **Tipografía de titulares: Paytone One** (OFL, reemplaza a Lilita One, que se empastaba).
+  Contorno solo por fuera de la letra: antes el contorno también llenaba los huecos de
+  la e, a, o ("Nuevo récord" se leía como manchas).
+- Todo texto tiene `maxW` (ancho disponible): si no entra, la fuente baja de a 2 px.
 - **Fuente de titulares** (`display.at(N)`, `src/assets/fonts.ts`) para toda palabra:
   consignas, carteles, botones, avisos y resultados. Tamaños: 24 (resultado del
   microjuego), 20 (consignas), 16 (avisos, botones y textos chicos).
@@ -35,12 +39,19 @@ palabra se "empaste" a 1× en el celular y que el tono sea parejo.
 | Envuelta | LISTA! / SE ENFRIÓ | Lista! / Se enfrió |
 | En su punto | EN SU PUNTO! / CRUDAS / PÁLIDAS / QUEMADAS / TARDE! | En su punto! / Crudas / Pálidas / Quemadas / Tarde! |
 | En qué bolsa | título "¿En qué bolsa?" | En qué bolsa? |
+| Fin de partida | Se cerró la cocina (una línea, se salía del panel) | Se cerró / la cocina (dos líneas) |
+| Ranking vacío | Todavía no hay récords. Jugá y dejá tus iniciales. (se salía) | 4 líneas cortas |
+| Menú | Cómo jugar → pantalla de instrucciones | Cómo jugar → tutorial con Kiddito |
 
 ## Pantallas nuevas
 - Pausa: **Pausa** · Seguir · Menú.
 - Fin de partida: **Se cerró la cocina** · Otra vuelta · Ranking · Menú.
 - Iniciales: **Nuevo récord** · Dejá tus iniciales · Listo.
 - Ranking: **Ranking** · Todavía no hay récords. Jugá y dejá tus iniciales.
+- Presentación: **Human Friendly** (logo) · presenta.
+- Tutorial: **Tutorial** · N/10 · Ayuda · Siguiente / Terminar · Otra vez · Jugar · Menú.
+  Los textos de Kiddito están en `src/shell/tutorial.ts` (`INTRO`, `LESSONS`, `OUTRO`), un
+  globo por página, voseo y frases cortas.
 
 ## Queda como está
 - Power ON/OFF del arranque (es una perilla, 5×7).

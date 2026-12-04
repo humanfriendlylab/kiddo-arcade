@@ -21,7 +21,7 @@ export function drawLives(r: Renderer, x: number, y: number, lives: number, max 
 }
 
 /**
- * Temporizador "Quillito corre a la campana": pista inferior, el
+ * Temporizador "Kiddito corre a la campana": pista inferior, el
  * corredor avanza hacia la campana de mostrador; en los ultimos 3 beats
  * aparece el conteo y al final suena la campana.
  */
@@ -34,11 +34,11 @@ export function drawTimer(r: Renderer, area: Rect, t: number, total: number, msP
   const bx = x1 + 12;
   const shake = rang ? ((Math.floor(t / 50) & 1) ? 1 : -1) : 0;
   r.img(gfx.get('ui/campana'), bx + shake, y + 6, { frame: rang ? 1 : 0 });
-  // Quillito corre hacia la campana: un ciclo de carrera por beat, sprint al final
+  // Kiddito corre hacia la campana: un ciclo de carrera por beat, sprint al final
   const p = Math.max(0, Math.min(1, t / total));
   const rx = x0 + Math.round((x1 - x0 - 8) * p);
   const beatsLeft = (total - t) / msPerBeat;
-  const q = gfx.get('characters/quillito-mini');
+  const q = gfx.get('characters/kiddito-mini');
   const cyc = Math.floor((t / msPerBeat) * 4) % 4;
   const frame = rang ? 6 : beatsLeft <= 3 ? 4 + (Math.floor((t / msPerBeat) * 4) % 2) : cyc;
   r.img(q, rang ? bx - 14 : rx + 4, y + 6, { frame });

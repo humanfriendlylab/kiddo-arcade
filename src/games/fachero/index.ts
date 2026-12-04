@@ -1,11 +1,11 @@
 // Fachero (M12).
-// Quillito grande en el centro, sin lentes, con un aro punteado donde van.
+// Kiddito grande en el centro, sin lentes, con un aro punteado donde van.
 // Los lentes esperan abajo en su estuche: press sobre ellos -> arrastrar ->
 // soltar. Dentro de la tolerancia encajan (FACHERO!); afuera quedan donde se
 // soltaron.
 // Graficos por id (assets/graphics/games/fachero/manifest.json): fachero/fondo,
-// quillito, lentes, estuche. Por codigo: aro punteado guia, brillitos, textos.
-// El objetivo sale del punto 'ojos' de fachero/quillito (manifiesto), no del dibujo.
+// kiddito, lentes, estuche. Por codigo: aro punteado guia, brillitos, textos.
+// El objetivo sale del punto 'ojos' de fachero/kiddito (manifiesto), no del dibujo.
 import type { Renderer } from '../../engine/fb';
 import type { InputFrame } from '../../engine/input';
 import { C } from '../../engine/palette';
@@ -13,7 +13,7 @@ import type { Microgame, MicrogameCtx, MicrogameModule } from '../../engine/type
 import { gfx, type GraphicStore } from '../../assets/gfx';
 import { display } from '../../assets/fonts';
 import {
-  canGrab, clampStage, GLASSES_START, judgeDrop, type Pt, QUILLITO, swayX, target, TOL,
+  canGrab, clampStage, GLASSES_START, judgeDrop, type Pt, KIDDITO, swayX, target, TOL,
 } from './logic';
 import './placeholders';
 
@@ -21,12 +21,12 @@ import './placeholders';
 const GUIDE_R = 11;
 
 /**
- * Ojos de Quillito relativos a su ancla: punto 'ojos' de fachero/quillito en el
+ * Ojos de Kiddito relativos a su ancla: punto 'ojos' de fachero/kiddito en el
  * manifiesto. Se lee en cada tick, asi un cambio del manifiesto (recarga en
  * caliente) mueve el objetivo sin tocar codigo.
  */
 export function eyesOffset(store: GraphicStore = gfx): Pt {
-  const [x, y] = store.point('fachero/quillito', 'ojos');
+  const [x, y] = store.point('fachero/kiddito', 'ojos');
   return { x, y };
 }
 
@@ -93,12 +93,12 @@ export function create(ctx: MicrogameCtx): Microgame {
       r.img(gfx.get('fachero/fondo'), 0, 0);
 
       const bounce = placed && Math.floor((t - placedAt) / 120) % 2 === 0 ? -3 : 0;
-      const kx = Math.round(QUILLITO.x + swayX(ctx.speed, t, ctx.msPerBeat));
-      const ky = QUILLITO.y + bounce;
+      const kx = Math.round(KIDDITO.x + swayX(ctx.speed, t, ctx.msPerBeat));
+      const ky = KIDDITO.y + bounce;
       const eyes = eyesOffset();
       const tp = { x: kx + eyes.x, y: ky + eyes.y };
       const face = placed ? 'feliz' : timedOut ? 'perdido' : 'sin-lentes';
-      r.img(gfx.get('fachero/quillito'), kx, ky, { frame: gfx.frame('fachero/quillito', face) });
+      r.img(gfx.get('fachero/kiddito'), kx, ky, { frame: gfx.frame('fachero/kiddito', face) });
 
       if (!placed) {
         // Aro punteado donde van los lentes; se pone verde si soltando encaja
@@ -118,10 +118,10 @@ export function create(ctx: MicrogameCtx): Microgame {
       }
 
       // Mensajes
-      if (placed) r.text('Fachero!', w / 2, 50, C.YELLOW, { align: 'center', outline: C.INK, font: display.at(24) });
-      else if (timedOut) r.text('No ve nada!', w / 2, 50, C.RED, { align: 'center', outline: C.INK, font: display.at(24) });
+      if (placed) r.text('Fachero!', w / 2, 50, C.YELLOW, { align: 'center', outline: C.INK, font: display.at(24), maxW: 140 });
+      else if (timedOut) r.text('No ve nada!', w / 2, 50, C.RED, { align: 'center', outline: C.INK, font: display.at(24), maxW: 140 });
       else if (miss && t - miss.t < MISS_MS) {
-        r.text(miss.dist < tol * 2.5 ? 'Casi!' : 'Ahí no!', w / 2, 222, C.WHITE, { align: 'center', outline: C.INK, font: display.at(16) });
+        r.text(miss.dist < tol * 2.5 ? 'Casi!' : 'Ahí no!', w / 2, 222, C.WHITE, { align: 'center', outline: C.INK, font: display.at(16), maxW: 140 });
       }
     },
 

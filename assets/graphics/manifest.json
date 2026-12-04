@@ -79,8 +79,60 @@
       "status": "provisional"
     },
     {
-      "id": "characters/quillito",
-      "file": "characters/quillito/quillito.png",
+      "id": "brand/human-friendly",
+      "file": "brand/human-friendly.png",
+      "size": [
+        132,
+        64
+      ],
+      "frames": 7,
+      "frameNames": [
+        "cuadro-1",
+        "cuadro-2",
+        "cuadro-3",
+        "cuadro-4",
+        "cuadro-5",
+        "cuadro-6",
+        "cuadro-7"
+      ],
+      "anchor": [
+        66,
+        32
+      ],
+      "game": "shell",
+      "role": "Logo de Human Friendly (la agencia) para la presentación después de la apertura Kiddtendo. Reducción del GIF original (production/graphics/references/brand/human-friendly.gif) con tools/logo-hf.mjs: 7 cuadros del muñequito que \"tiembla\" (150 ms cada uno). Solo tinta negra y roja; el blanco es transparente porque el juego lo apoya sobre una placa blanca. Ancla en el centro.",
+      "status": "provisional",
+      "placeholderFrom": "production/graphics/references/brand/human-friendly.png"
+    },
+    {
+      "id": "brand/human-friendly-mini",
+      "file": "brand/human-friendly-mini.png",
+      "size": [
+        72,
+        35
+      ],
+      "frames": 7,
+      "frameNames": [
+        "cuadro-1",
+        "cuadro-2",
+        "cuadro-3",
+        "cuadro-4",
+        "cuadro-5",
+        "cuadro-6",
+        "cuadro-7"
+      ],
+      "anchor": [
+        36,
+        17
+      ],
+      "game": "shell",
+      "role": "Logo chico de Human Friendly para el menú principal (sobre una placa blanca). Mismo GIF y mismos 7 cuadros que brand/human-friendly, con el trazo rojo apenas engordado para que no se corte a 1x.",
+      "status": "provisional",
+      "placeholderFrom": "production/graphics/references/brand/human-friendly-mini.png"
+    },
+    {
+      "id": "characters/kiddito",
+      "file": "characters/kiddito/kiddito.png",
       "size": [
         80,
         112
@@ -107,12 +159,12 @@
         ]
       },
       "game": "shell",
-      "role": "Quillito grande para título, menú e intermedio. Pies apoyados en la última fila (ancla). Altura del personaje: 90 a 108 px. quieto-1/2 se alternan al ritmo (respiración); festeja y triste reaccionan al pedido anterior.",
+      "role": "Kiddito grande para título, menú e intermedio. Pies apoyados en la última fila (ancla). Altura del personaje: 90 a 108 px. quieto-1/2 se alternan al ritmo (respiración); festeja y triste reaccionan al pedido anterior.",
       "status": "pendiente"
     },
     {
-      "id": "characters/quillito-mini",
-      "file": "characters/quillito/quillito-mini.png",
+      "id": "characters/kiddito-mini",
+      "file": "characters/kiddito/kiddito-mini.png",
       "size": [
         24,
         32
@@ -132,7 +184,7 @@
         31
       ],
       "game": "shell",
-      "role": "Quillito del temporizador: corre por el riel hacia la campana. corre-1..4 = ciclo de carrera (1 ciclo por beat); sprint = últimos 3 beats; campana = golpea la campana al terminar el tiempo.",
+      "role": "Kiddito del temporizador: corre por el riel hacia la campana. corre-1..4 = ciclo de carrera (1 ciclo por beat); sprint = últimos 3 beats; campana = golpea la campana al terminar el tiempo.",
       "status": "pendiente"
     },
     {
@@ -317,7 +369,7 @@
         0
       ],
       "game": "shell",
-      "role": "Riel del temporizador por donde corre Quillito (se repite en horizontal).",
+      "role": "Riel del temporizador por donde corre Kiddito (se repite en horizontal).",
       "status": "provisional"
     },
     {
@@ -341,7 +393,7 @@
         47
       ],
       "game": "shell",
-      "role": "Pantalla de carga: Quillito arma una burger, una capa por cada parte cargada.",
+      "role": "Pantalla de carga: Kiddito arma una burger, una capa por cada parte cargada.",
       "status": "provisional"
     },
     {

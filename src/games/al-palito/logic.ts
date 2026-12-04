@@ -1,6 +1,6 @@
 // Al palito (M13) - logica pura (sin render, sin tamaños de imagen).
 //
-// Escena pseudo-3D vista desde los ojos del jugador: el guante de Quillito sostiene
+// Escena pseudo-3D vista desde los ojos del jugador: el guante de Kiddito sostiene
 // un aro de cebolla en primer plano y al fondo del mostrador hay una botella de
 // Kiddo Sauce. La direccion del tiro oscila de izquierda a derecha (sinusoide); el
 // toque lanza el aro en arco hacia el fondo. Si al soltarlo la puntería queda a

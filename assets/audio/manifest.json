@@ -54,6 +54,15 @@
       "status": "provisional"
     },
     {
+      "id": "shell.presenta",
+      "file": "ui/presenta.wav",
+      "category": "jingle",
+      "game": "shell",
+      "when": "Cuando el logo de Human Friendly termina de armarse (sale del mosaico), después de la apertura Kiddtendo.",
+      "duration": "0,4 a 0,7 s",
+      "status": "provisional"
+    },
+    {
       "id": "shell.select",
       "file": "ui/toque.wav",
       "category": "ui",

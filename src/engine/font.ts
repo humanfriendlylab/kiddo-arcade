@@ -23,6 +23,8 @@ export interface BitmapFont {
   glyph(ch: string): Glyph | undefined;
   accent(ch: string): { mark: Glyph; base: string } | undefined;
   upper: boolean;
+  /** la misma fuente 2 px mas chica (para que un texto entre en `maxW`) */
+  smaller?: () => BitmapFont;
 }
 
 const G: Record<string, string> = {

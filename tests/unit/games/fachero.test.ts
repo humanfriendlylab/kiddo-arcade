@@ -3,7 +3,7 @@ import { GraphicStore, type GfxManifest, type GfxSpec } from '../../../src/asset
 import mod, { eyesOffset } from '../../../src/games/fachero';
 import manifestJson from '../../../assets/graphics/games/fachero/manifest.json';
 import {
-  canGrab, clampStage, GLASSES_START, GRAB, judgeDrop, QUILLITO, SWAY, swayX, target, TOL,
+  canGrab, clampStage, GLASSES_START, GRAB, judgeDrop, KIDDITO, SWAY, swayX, target, TOL,
 } from '../../../src/games/fachero/logic';
 
 const MPB = 60000 / 192;
@@ -14,7 +14,7 @@ function storeFromManifest(edit?: (q: GfxSpec) => void): GraphicStore {
   const m = structuredClone(manifestJson) as unknown as GfxManifest;
   const store = new GraphicStore();
   for (const s of m.assets) store.specs.set(s.id, s);
-  if (edit) edit(store.specs.get('fachero/quillito')!);
+  if (edit) edit(store.specs.get('fachero/kiddito')!);
   return store;
 }
 
@@ -45,22 +45,22 @@ describe('fachero', () => {
       expect(Math.abs(swayX(2, t, MPB))).toBeLessThanOrEqual(SWAY.amp);
     }
     expect(swayX(2, (SWAY.periodBeats * MPB) / 4, MPB)).toBeCloseTo(SWAY.amp);
-    expect(target(2, (SWAY.periodBeats * MPB) / 4, MPB, EYES).x).toBeCloseTo(QUILLITO.x + SWAY.amp);
-    expect(target(0, 500, MPB, EYES).x).toBe(QUILLITO.x);
+    expect(target(2, (SWAY.periodBeats * MPB) / 4, MPB, EYES).x).toBeCloseTo(KIDDITO.x + SWAY.amp);
+    expect(target(0, 500, MPB, EYES).x).toBe(KIDDITO.x);
   });
 
-  it('el objetivo es el ancla de Quillito + el punto de los ojos', () => {
-    expect(target(0, 0, MPB, EYES)).toEqual({ x: QUILLITO.x, y: QUILLITO.y - 53 });
-    expect(target(0, 0, MPB, { x: 4, y: -60 })).toEqual({ x: QUILLITO.x + 4, y: QUILLITO.y - 60 });
+  it('el objetivo es el ancla de Kiddito + el punto de los ojos', () => {
+    expect(target(0, 0, MPB, EYES)).toEqual({ x: KIDDITO.x, y: KIDDITO.y - 53 });
+    expect(target(0, 0, MPB, { x: 4, y: -60 })).toEqual({ x: KIDDITO.x + 4, y: KIDDITO.y - 60 });
   });
 
   it('el objetivo sale del punto "ojos" del manifiesto (relativo al ancla)', () => {
     const store = storeFromManifest();
-    const q = store.specs.get('fachero/quillito')!;
+    const q = store.specs.get('fachero/kiddito')!;
     const [ox, oy] = q.points!.ojos;
     const e = eyesOffset(store);
     expect(e).toEqual({ x: ox - q.anchor![0], y: oy - q.anchor![1] });
-    // el punto cae dentro del cuadro de Quillito
+    // el punto cae dentro del cuadro de Kiddito
     expect(ox).toBeGreaterThanOrEqual(0);
     expect(ox).toBeLessThan(q.size[0]);
     expect(oy).toBeGreaterThanOrEqual(0);

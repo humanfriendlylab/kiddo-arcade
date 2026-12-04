@@ -98,7 +98,7 @@ test('area tactil generosa: agarra a 24 px del centro', async ({ page }) => {
   expect((await dbg(page)).dragging).toBe(true);
 });
 
-test('velocidad 2: Quillito se balancea (el objetivo se mueve); velocidad 0 no', async ({ page }) => {
+test('velocidad 2: Kiddito se balancea (el objetivo se mueve); velocidad 0 no', async ({ page }) => {
   await start(page, 151, 2);
   const xs = new Set<number>();
   for (let i = 0; i < 8; i++) { xs.add(Math.round((await dbg(page)).target.x)); await k.step(page, 10); }
@@ -117,7 +117,7 @@ test('mover el punto "ojos" del manifiesto mueve el objetivo (sin tocar codigo)'
   await page.route(/graphics\/games\/fachero\/manifest\.json/, async (route) => {
     const res = await route.fetch();
     const m = await res.json();
-    const q = m.assets.find((a: { id: string }) => a.id === 'fachero/quillito');
+    const q = m.assets.find((a: { id: string }) => a.id === 'fachero/kiddito');
     q.points.ojos = [q.points.ojos[0] + 12, q.points.ojos[1] - 9];
     await route.fulfill({ response: res, json: m });
   });

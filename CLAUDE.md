@@ -18,7 +18,7 @@ lo bloquea para Edit/Write; con Bash respetá la misma regla. `npm run assets` y
 ## Decisiones aprobadas (no revertir sin justificación técnica y OK de Nacho)
 - Resolución interna **180×320**, escenario de microjuego **160×240**, escala entera en píxeles de dispositivo.
 - Formato vertical mobile. Microjuegos estilo WarioWare: **8 beats** a 140/160/192 BPM (3,4/3,0/2,5 s), sube la velocidad cada 3 pedidos, 3 vidas.
-- Temporizador: **Quillito corre hacia la campana** (no bomba).
+- Temporizador: **Kiddito corre hacia la campana** (no bomba).
 - Microcopy en tono Kiddo: corto, voseo, sin signo de apertura (`docs/` + guía de tono en `carpetas/`).
 - Mecánicas sin observaciones negativas se conservan (ver `docs/FICHAS.md`).
 - No hay juegos nuevos hasta que Nacho apruebe la base (Etapa 6).
@@ -64,4 +64,4 @@ Distinguir validación técnica de aprobación artística o pruebas con jugadore
 - Equipo: `production/documentation/{WORKFLOW,DISEÑO,SONIDO}.md`
 - Catálogos: `production/graphics/asset-catalog/index.html`, `production/audio/audio-catalog/index.html`
 - Diseño de juego: `docs/FICHAS.md`, `docs/BIBLIA.md`, investigación en `docs/research/`
-- Pendiente de Kiddo: wordmark original, manual (tipografías y colores), video de referencia de la apertura, confirmar el nombre "Quillito".
+- Pendiente de Kiddo: wordmark original, manual (tipografías y colores), video de referencia de la apertura. El personaje se llama **Kiddito** (antes "Quillito", confirmado por Nacho).

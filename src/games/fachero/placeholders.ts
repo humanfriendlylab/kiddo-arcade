@@ -1,16 +1,16 @@
 // Provisorios de Fachero: el arte por codigo del greybox, exportado a PNG
 // (npm run assets) hasta que la diseñadora entregue los definitivos.
-// Unico cambio respecto del greybox: la gorra de Quillito respeta la mascota
+// Unico cambio respecto del greybox: la gorra de Kiddito respeta la mascota
 // (copa blanca atras y visera naranja inclinada hacia arriba-derecha; antes era
 // una gorra azul con una "K").
 import { gfx } from '../../assets/gfx';
 import { registerPlaceholder } from '../../assets/placeholders';
 import type { Renderer } from '../../engine/fb';
 import { C } from '../../engine/palette';
-import { QUILLITO } from './logic';
+import { KIDDITO } from './logic';
 
-// --- fachero/quillito: cuadro 112x104, ancla (56,99) en el piso
-const Q_ID = 'fachero/quillito';
+// --- fachero/kiddito: cuadro 112x104, ancla (56,99) en el piso
+const Q_ID = 'fachero/kiddito';
 const BODY = { x: 56, y: 58 }; // centro del cuerpo dentro del cuadro
 const EYES_DEFAULT: [number, number] = [56, 46];
 const LENS_DX_DEFAULT = 13;
@@ -18,7 +18,7 @@ const LENS_DX_DEFAULT = 13;
 type Face = 'bare' | 'happy' | 'lost';
 const FACES: Face[] = ['bare', 'happy', 'lost']; // = frameNames sin-lentes, feliz, perdido
 
-registerPlaceholder(Q_ID, (r, f) => drawQuillito(r, FACES[f] ?? 'bare'));
+registerPlaceholder(Q_ID, (r, f) => drawKiddito(r, FACES[f] ?? 'bare'));
 registerPlaceholder('fachero/lentes', (r, f) => drawGlasses(r, 28, 11, f === 1));
 registerPlaceholder('fachero/estuche', (r) => drawCase(r));
 registerPlaceholder('fachero/fondo', (r) => drawRoom(r, 160, 240));
@@ -37,8 +37,8 @@ function lensDX(): number {
   return dx > 0 ? dx : LENS_DX_DEFAULT;
 }
 
-/** Quillito: bola naranja con contorno azul, gorra (copa blanca + visera naranja), guantes y zapatillas blancas. */
-function drawQuillito(r: Renderer, face: Face): void {
+/** Kiddito: bola naranja con contorno azul, gorra (copa blanca + visera naranja), guantes y zapatillas blancas. */
+function drawKiddito(r: Renderer, face: Face): void {
   const kx = BODY.x, ky = BODY.y;
   // zapatillas
   r.ellipse(kx - 28, ky + 30, 24, 12, C.WHITE, C.BLUE);
@@ -49,7 +49,7 @@ function drawQuillito(r: Renderer, face: Face): void {
   r.ellipse(kx - 39, ky - 37, 78, 74, C.BLUE);
   r.ellipse(kx - 37, ky - 35, 74, 70, C.ORANGE_DARK);
   r.ellipse(kx - 37, ky - 37, 70, 66, C.ORANGE);
-  // gorra de Quillito: copa blanca calzada en la cabeza, un poco ladeada...
+  // gorra de Kiddito: copa blanca calzada en la cabeza, un poco ladeada...
   const band = [kx - 44, ky - 20, kx + 30, ky - 40]; // borde de la copa (izq -> der)
   r.pushMask({ poly: [kx - 50, 0, kx + 50, 0, band[2] + 6, band[3] - 2, band[0] - 6, band[1] + 2] });
   r.ellipse(kx - 38, ky - 54, 66, 52, C.WHITE, C.BLUE);
@@ -127,6 +127,6 @@ function drawRoom(r: Renderer, w: number, h: number): void {
   r.rect(0, 172, w, h - 172, C.CREAM);
   r.rect(0, 172, w, 2, C.BLUE_MID);
   r.dither(0, 174, w, h - 174, C.GRAY, 4);
-  // sombra de Quillito
-  r.ellipse(QUILLITO.x - 34, 164, 68, 10, C.GRAY);
+  // sombra de Kiddito
+  r.ellipse(KIDDITO.x - 34, 164, 68, 10, C.GRAY);
 }

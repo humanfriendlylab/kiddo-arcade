@@ -46,7 +46,8 @@ export function stageFrame(r: Renderer, s: Rect): void {
 
 export type ButtonState = 'normal' | 'presionado' | 'apagado';
 
-export function button(r: Renderer, b: Rect, label: string, state: ButtonState, primary = false): void {
+/** `padL`: lugar a la izquierda para un icono (el texto se centra en el resto). */
+export function button(r: Renderer, b: Rect, label: string, state: ButtonState, primary = false, padL = 0): void {
   const g = gfx.get(primary ? 'ui/boton-principal' : 'ui/boton');
   const f = state === 'normal' ? 0 : state === 'presionado' ? 1 : 2;
   const nine = g.spec.nineSlice ?? [6, 6, 8, 6];
@@ -55,8 +56,9 @@ export function button(r: Renderer, b: Rect, label: string, state: ButtonState, 
   r.nine(g, f, nine, b.x, b.y + down, b.w, b.h - down);
   const font = display.at(16);
   const ty = b.y + Math.floor((b.h - nine[2] + 2 - font.bodyHeight) / 2) + down;
-  if (primary && state !== 'apagado') r.text(label, b.x + b.w / 2, ty, C.WHITE, { align: 'center', font, outline: C.INK });
-  else r.text(label, b.x + b.w / 2, ty, state === 'apagado' ? C.SLATE : C.INK, { align: 'center', font });
+  const maxW = b.w - (padL ? 6 : 10) - padL, lx = b.x + padL + (b.w - padL) / 2;
+  if (primary && state !== 'apagado') r.text(label, lx, ty, C.WHITE, { align: 'center', font, outline: C.INK, maxW });
+  else r.text(label, lx, ty, state === 'apagado' ? C.SLATE : C.INK, { align: 'center', font, maxW });
 }
 
 /** Rectangulo de un boton que contiene el punto. */
@@ -176,7 +178,7 @@ export function drawLives(r: Renderer, x: number, y: number, lives: number, lost
 /** Barra superior del juego: vidas (hamburguesas), numero de pedido y boton de pausa. */
 export function topBar(r: Renderer, scr: Rect, lives: number, order: number, lostAgeMs: number | null, pauseOn = true): void {
   drawLives(r, scr.x + 13, scr.y + 22, lives, lostAgeMs);
-  r.text(`Pedido ${order}`, scr.x + 104, scr.y + 8, C.WHITE, { align: 'center', font: display.at(16), outline: C.INK });
+  r.text(`Pedido ${order}`, scr.x + 104, scr.y + 8, C.WHITE, { align: 'center', font: display.at(16), outline: C.INK, maxW: 90 });
   if (pauseOn) r.img(gfx.get('ui/pausa'), scr.x + scr.w - 16, scr.y + 14);
 }
 

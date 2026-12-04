@@ -14,12 +14,12 @@
       ],
       "alpha": "opaque",
       "game": "fachero",
-      "role": "Cuarto de Quillito: pared a rayas celestes y piso crema desde y≈155 (Quillito apoya sobre el piso). Incluye la sombra de Quillito en el piso, centrada en x=80 (apoya en y≈165). Abajo, en (80,206), va el estuche con los lentes y arriba (y≈10–70) la consigna: dejá esas zonas tranquilas.",
+      "role": "Cuarto de Kiddito: pared a rayas celestes y piso crema desde y≈155 (Kiddito apoya sobre el piso). Incluye la sombra de Kiddito en el piso, centrada en x=80 (apoya en y≈165). Abajo, en (80,206), va el estuche con los lentes y arriba (y≈10–70) la consigna: dejá esas zonas tranquilas.",
       "status": "provisional"
     },
     {
-      "id": "fachero/quillito",
-      "file": "games/fachero/quillito.png",
+      "id": "fachero/kiddito",
+      "file": "games/fachero/kiddito.png",
       "size": [
         112,
         104
@@ -41,7 +41,7 @@
         ]
       },
       "game": "fachero",
-      "role": "Quillito grande, de frente y SIN lentes (los lentes son otro recurso: se los pone el jugador). Gorra con visera naranja y copa blanca, guantes y zapatillas blancas. sin-lentes: ojos entrecerrados, no ve nada; feliz: ganó, los lentes ya están puestos encima (no dibujes ojos), brazos arriba y sonrisa grande; perdido: se acabó el tiempo, triste con una gotita. Ancla (56,99) = donde apoya en el piso, entre las zapatillas. El punto 'ojos' es el centro entre los dos ojos: ahí encajan los lentes y es el objetivo del juego. Si en tu dibujo los ojos quedan en otro lugar, se cambia solo ese punto del manifiesto (sin tocar código).",
+      "role": "Kiddito grande, de frente y SIN lentes (los lentes son otro recurso: se los pone el jugador). Gorra con visera naranja y copa blanca, guantes y zapatillas blancas. sin-lentes: ojos entrecerrados, no ve nada; feliz: ganó, los lentes ya están puestos encima (no dibujes ojos), brazos arriba y sonrisa grande; perdido: se acabó el tiempo, triste con una gotita. Ancla (56,99) = donde apoya en el piso, entre las zapatillas. El punto 'ojos' es el centro entre los dos ojos: ahí encajan los lentes y es el objetivo del juego. Si en tu dibujo los ojos quedan en otro lugar, se cambia solo ese punto del manifiesto (sin tocar código).",
       "status": "provisional"
     },
     {
@@ -71,7 +71,7 @@
         ]
       },
       "game": "fachero",
-      "role": "Lentes redondos de Quillito, de frente. Ancla (28,11) = centro del puente: es lo que el jugador arrastra y lo que tiene que caer sobre los 'ojos' de Quillito. normal: en el estuche y ya puestos; levantados: mientras se arrastran (con sombra corrida abajo-derecha, como si flotaran). Los puntos lente-izq / lente-der son el centro de cada lente: el aro punteado que muestra dónde van se dibuja por código alrededor de esos puntos (radio 11 px).",
+      "role": "Lentes redondos de Kiddito, de frente. Ancla (28,11) = centro del puente: es lo que el jugador arrastra y lo que tiene que caer sobre los 'ojos' de Kiddito. normal: en el estuche y ya puestos; levantados: mientras se arrastran (con sombra corrida abajo-derecha, como si flotaran). Los puntos lente-izq / lente-der son el centro de cada lente: el aro punteado que muestra dónde van se dibuja por código alrededor de esos puntos (radio 11 px).",
       "status": "provisional"
     },
     {

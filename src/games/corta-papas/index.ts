@@ -133,7 +133,7 @@ export function create(ctx: MicrogameCtx): Microgame {
       // --- resultado
       if (res) {
         const word = res === 'win' ? 'Listas!' : 'Faltaron';
-        r.text(word, 80, 30, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(24) });
+        r.text(word, 80, 30, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(24), maxW: 140 });
       }
     },
 

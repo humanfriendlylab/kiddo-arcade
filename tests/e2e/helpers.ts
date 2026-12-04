@@ -5,6 +5,7 @@ export type KState = {
   game: string | null; t: number; totalMs: number; result: string | null;
   debug: { windowStart: number; windowEnd: number; windowCenter: number; outcome: string | null } | null;
   log: { result: string; firstInputMs: number | null }[];
+  tutorial?: unknown;
 };
 
 export const k = {

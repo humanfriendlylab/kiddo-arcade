@@ -111,7 +111,7 @@ export function create(ctx: MicrogameCtx): Microgame {
 
       if (res) {
         const word = { ok: 'Justo!', spill: 'Rebalsó!', short: 'Faltó', over: 'Te pasaste', timeout: 'Tiempo!' }[glass.outcome ?? 'timeout'];
-        r.text(word, 80, 14, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(20) });
+        r.text(word, 80, 14, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(20), maxW: 140 });
       } else if (t > ctx.msPerBeat || pouring) {
         const f = display.at(16);
         if (!pouring) r.text('Mantené apretado', 80, 214, C.CREAM, { align: 'center', outline: C.INK, font: f });

@@ -171,7 +171,7 @@ export function create(ctx: MicrogameCtx): Microgame {
 
       if (res && outcome) {
         if (outcome === 'golden') drawGlint(r, bx, by - 30, t);
-        r.text(resultLabel(outcome, judged ?? undefined), BX, 14, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(24) });
+        r.text(resultLabel(outcome, judged ?? undefined), BX, 14, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(24), maxW: 140 });
       }
     },
 

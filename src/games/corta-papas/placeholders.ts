@@ -75,7 +75,7 @@ registerPlaceholder('corta-papas/baston', (r, f) => {
 // Cuadros: arriba (levantado, listo) y abajo (golpe: el filo apoya en la linea de corte).
 function knife(r: Renderer, dy: number): void {
   const bx = (y: number) => 12 + (y - 50) * 0.07; // la hoja apenas inclinada hacia la mano
-  // brazo naranja de Quillito saliendo por abajo a la derecha
+  // brazo naranja de Kiddito saliendo por abajo a la derecha
   for (let y = 118 + dy; y < 150; y++) {
     const cx = 22 + (y - 118) * 0.35;
     r.rect(cx - 9, y, 18, 1, C.ORANGE);

@@ -21,7 +21,7 @@
 - **PNG-24 con transparencia**, sin perfil de color (Photoshop: *Exportar como* → PNG, desmarcá "Convertir a sRGB" / "Incrustar perfil").
 - **Medidas exactas** del catálogo. Si un recurso tiene varios cuadros (animación o estados), van **en una tira horizontal**, uno al lado del otro, **sin márgenes**, en el orden que indica el catálogo.
 - **Pixel art**: 1 píxel del archivo = 1 píxel del juego. Nada de suavizado ni antialiasing en los bordes (*Interpolación: por aproximación*). Salvo que el catálogo diga "alfa suave" (vidrio, líquido, humo), cada píxel es 100 % opaco o 100 % transparente.
-- El **pivote** (cruz roja de la guía) es el punto que el juego usa para ubicar el dibujo: por ejemplo, los pies de Quillito. Respetalo para que no "salte".
+- El **pivote** (cruz roja de la guía) es el punto que el juego usa para ubicar el dibujo: por ejemplo, los pies de Kiddito. Respetalo para que no "salte".
 - **No cambies medidas ni orden de cuadros** sin hablarlo con programación: cambian cómo se ubica el recurso.
 - Paleta: hay una guía de colores de marca (`production/graphics/kiddo-paleta.ase`). Podés salir de ella; el juego solo avisa.
 

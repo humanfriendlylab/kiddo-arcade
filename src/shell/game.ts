@@ -16,9 +16,10 @@ import { dim, drawTimer } from './hud';
 import { display } from '../assets/fonts';
 import { bake, capture, cartel, checkerBg, drawLives, inRect, irisOut, pauseRect, stageFrame, topBar, uiClock } from './ui';
 import { screenRect, stageRect, stageSize, type Rect } from './layout';
-import { Session, type RoundOutcome } from './session';
+import { Session, SPEED_BPM, type RoundOutcome } from './session';
+import { Tutorial } from './tutorial';
 import {
-  BOOT, LOGO_Y, Q, menuRects, nameRects, overRects, pauseRects, rankingRects, renderBoot, renderHowto, renderLoading, renderMenu,
+  BOOT, HF, LOGO_Y, Q, renderPresenta, menuRects, nameRects, overRects, pauseRects, rankingRects, renderBoot, renderLoading, renderMenu,
   renderNameEntry, renderOver, renderPause, renderPower, renderRanking, renderTitle, panel, type MenuItem,
 } from './screens';
 import { cycleChar, insertRank, loadRank, rankPosition, saveRank, type RankEntry } from './ranking';
@@ -63,9 +64,9 @@ class PlayCtx implements MicrogameCtx {
 }
 
 export type StateName =
-  | 'power' | 'boot' | 'loading' | 'title' | 'menu' | 'howto' | 'ranking' | 'iniciales'
+  | 'power' | 'boot' | 'hf' | 'loading' | 'title' | 'menu' | 'tutorial' | 'ranking' | 'iniciales'
   | 'hub' | 'play' | 'result' | 'speedup' | 'over' | 'pause';
-const NO_PAUSE: StateName[] = ['power', 'boot', 'loading', 'title', 'menu', 'howto', 'ranking', 'iniciales', 'over', 'pause'];
+const NO_PAUSE: StateName[] = ['power', 'boot', 'hf', 'loading', 'title', 'menu', 'ranking', 'iniciales', 'over', 'pause'];
 
 /**
  * Duraciones en beats. Referencia medida (docs/research/REFERENCIAS_VIDEO.md):
@@ -128,8 +129,13 @@ export class Shell {
   private zoomOut: Drawable | null = null;
   /** transicion de pantalla: se captura el cuadro anterior en el proximo render */
   private trans: { img: Drawable | null; t: number; iris: boolean } | null = null;
-  /** El menu viene del titulo: arranca con el salto de Quillito (sin transicion de pantalla). */
+  /** Ya sono el "ding" de la presentacion de Human Friendly. */
+  private hfDing = false;
+  /** El menu viene del titulo: arranca con el salto de Kiddito (sin transicion de pantalla). */
   private menuFromTitle = false;
+  /** tutorial en curso ("Como jugar") */
+  private tut: Tutorial | null = null;
+  private tutRounds = 0;
   readonly gestures = new GestureRecognizer({ tapSlop: 4, swipeMin: 12, tapMaxMs: 350, swipeMaxMs: 450 });
 
   constructor(readonly opts: ShellOptions) {
@@ -151,7 +157,7 @@ export class Shell {
    * 'iris': la nueva se abre en un circulo desde el logo del titulo (apertura del juego).
    */
   private go(s: StateName, screenTrans: boolean | 'iris' = false): void {
-    // del titulo al menu no hay transicion de pantalla: Quillito salta a su lugar (renderMenu)
+    // del titulo al menu no hay transicion de pantalla: Kiddito salta a su lugar (renderMenu)
     this.menuFromTitle = this.state === 'title' && s === 'menu';
     this.zoomOut = this.state === 'result' && this.stageShot ? this.stageShot : null;
     if (this.state !== 'result') this.stageShot = null;
@@ -171,6 +177,33 @@ export class Shell {
     this.next = null;
     this.paused = null;
     this.stageShot = null;
+    this.tut?.dispose();
+    this.tut = null;
+  }
+
+  /** Estado del tutorial para tests y depuracion. */
+  tutorialInfo(): { lesson: number; phase: string; page: number; pages: number; game: string | null; result: Result | null; choices: boolean } | null {
+    const u = this.tut;
+    return u && { lesson: u.lesson, phase: u.phase, page: u.page, pages: u.pages().length, game: u.current?.id ?? null, result: u.round?.ctx.result ?? null, choices: u.choicesOn() };
+  }
+
+  /** "Como jugar": Kiddito explica y se prueba cada microjuego sin reloj. */
+  private startTutorial(): void {
+    this.abandon();
+    this.tut = new Tutorial(
+      (id, beats) => this.makeRound(id, 0, beats, this.rng.fork(0x7e7 + (this.tutRounds++))),
+      (s) => this.onSfx(s),
+      () => this.onStopLoops(),
+    );
+    this.go('tutorial', true);
+  }
+
+  /** Microjuego listo para correr (sin el shell de la partida). `beats` null = su duracion normal. */
+  private makeRound(id: string, speed: Speed, beats: number | null, rng: Rng): Round {
+    const mod = GAMES[id];
+    if (!mod) throw new Error(`Microjuego desconocido: ${id}`);
+    const ctx = new PlayCtx(stageSize(this.opts.coreW), rng, speed, SPEED_BPM[speed], beats ?? mod.meta.beats, (s) => this.onSfx(s, id), (s, on) => this.onLoop(s, on, id));
+    return { id, mod, game: mod.create(ctx), ctx };
   }
 
   private startGame(): void {
@@ -197,9 +230,9 @@ export class Shell {
     this.fade = null;
     if (this.state !== 'pause') this.clock += STEP_MS;
     if (this.trans) { this.trans.t += STEP_MS; if (this.trans.t >= (this.trans.iris ? IRIS_MS : SCREEN_TRANS_MS)) this.trans = null; }
-    const MUSIC: StateName[] = ['title', 'menu', 'howto', 'ranking', 'iniciales', 'hub', 'play', 'result', 'speedup'];
+    const MUSIC: StateName[] = ['title', 'menu', 'tutorial', 'ranking', 'iniciales', 'hub', 'play', 'result', 'speedup'];
     this.musicOn = MUSIC.includes(this.state);
-    if (this.musicOn) this.musicBeat += STEP_MS / (['title', 'menu', 'howto', 'ranking', 'iniciales'].includes(this.state) ? 60000 / 140 : mpb);
+    if (this.musicOn) this.musicBeat += STEP_MS / (['title', 'menu', 'tutorial', 'ranking', 'iniciales'].includes(this.state) ? 60000 / 140 : mpb);
     /** boton presionado (para dibujarlo hundido) y boton tocado en este cuadro */
     const buttons = (rects: Rect[], onTap: (i: number) => void, onPress = false) => {
       const hit = (x: number, y: number) => rects.findIndex((b) => inRect(b, x, y));
@@ -222,8 +255,17 @@ export class Shell {
           this.chimed = true;
           this.onSfx('chime');
         }
-        // sin fundido plano: el fondo del juego se abre en un iris desde el logo
-        if (this.stateT >= BOOT.fade) this.go(this.loadProgress >= 1 ? 'title' : 'loading', 'iris');
+        // corte seco (destello blanco) a la presentacion de Human Friendly
+        if (this.stateT >= BOOT.fade) { this.hfDing = false; this.go('hf'); }
+        break;
+      case 'hf':
+        this.stateT += STEP_MS;
+        if (!this.hfDing && this.stateT >= HF.built) {
+          this.hfDing = true;
+          this.onSfx('presenta');
+        }
+        // se puede saltear con un toque; sin fundido plano: el titulo se abre en un iris
+        if (this.stateT >= HF.end || (tap && this.stateT > 300)) this.go(this.loadProgress >= 1 ? 'title' : 'loading', 'iris');
         break;
       case 'loading':
         this.stateT += STEP_MS;
@@ -239,14 +281,18 @@ export class Shell {
           const id = this.menuItems()[i].id;
           if (id === 'play') this.startGame();
           else if (id === 'ranking') { this.rankPos = null; this.rankFromGame = false; this.go('ranking', true); }
-          else if (id === 'howto') this.go('howto', true);
+          else if (id === 'howto') this.startTutorial();
           else { this.soundOn = !this.soundOn; this.onSoundToggle(this.soundOn); }
         });
         break;
-      case 'howto':
+      case 'tutorial': {
         this.stateT += STEP_MS;
-        if (tap) this.go('menu', true);
+        if (press && inRect(pauseRect(scr), press.x, press.y)) { this.pause(); break; }
+        const act = this.tut ? this.tut.tick(input, scr, stage) : 'menu';
+        if (act === 'play') this.startGame();
+        else if (act === 'menu') { this.abandon(); this.go('menu', true); }
         break;
+      }
       case 'ranking':
         this.stateT += STEP_MS;
         buttons(rankingRects(scr, this.rankFromGame), (i) => {
@@ -403,6 +449,9 @@ export class Shell {
         if (t < 150) renderPower(r, scr, t, true);
         else renderBoot(r, scr, t - 150);
         break;
+      case 'hf':
+        renderPresenta(r, scr, t);
+        break;
       case 'loading':
         renderLoading(r, scr, t, this.loadProgress);
         break;
@@ -412,8 +461,8 @@ export class Shell {
       case 'menu':
         renderMenu(r, scr, t, this.menuItems(), this.pressedBtn, this.menuFromTitle);
         break;
-      case 'howto':
-        renderHowto(r, scr);
+      case 'tutorial':
+        this.tut?.render(r, scr, stg, this.clock);
         break;
       case 'ranking':
         renderRanking(r, scr, t, this.rank, this.rankPos, this.rankFromGame, this.pressedBtn);
@@ -475,14 +524,14 @@ export class Shell {
     // tarjeta del pedido: cae al empezar el intermedio
     const drop = Math.round((1 - easeOutBack(clamp01(t / 300))) * -70);
     panel(r, scr.x + 16, scr.y + 10 + drop, scr.w - 32, 60);
-    r.text(`Pedido ${this.session.round + 1}`, cx, scr.y + 18 + drop + bounce, C.ORANGE, { align: 'center', font: display.at(24), outline: C.INK });
+    r.text(`Pedido ${this.session.round + 1}`, cx, scr.y + 18 + drop + bounce, C.ORANGE, { align: 'center', font: display.at(24), outline: C.INK, maxW: scr.w - 24 });
     const lostNow = this.outcome?.result === 'lose' && this.session.round > 0 && !speedup ? t : null;
     drawLives(r, scr.x + 30, scr.y + 60 + drop, this.session.lives, lostNow);
     r.text(String(this.session.score), scr.x + scr.w - 26, scr.y + 50 + drop, C.INK, { align: 'right', font: display.at(16) });
     const verbAt = (BEATS.hub - BEATS.hubVerb) * mpb;
     const zoomAt = (BEATS.hub - BEATS.zoom) * mpb;
     const showNext = !speedup && t >= verbAt && this.next;
-    // Quillito reacciona al ultimo pedido; cuando aparece la ventanilla se corre y la señala
+    // Kiddito reacciona al ultimo pedido; cuando aparece la ventanilla se corre y la señala
     const last = this.session.round === 0 ? null : this.outcome?.result;
     const alt = Math.floor(beat * 2) % 2;
     let pose: number = speedup ? (alt ? Q.festeja2 : Q.festeja1) : last === 'win' ? (alt ? Q.festeja2 : Q.festeja1) : last === 'lose' ? (alt ? Q.triste2 : Q.triste1) : alt ? Q.quieto2 : Q.quieto1;
@@ -493,7 +542,7 @@ export class Shell {
       pose = Q.senala;
     }
     r.ellipse(qx - 24, scr.y + 262, 48, 9, C.ORANGE_DARK);
-    r.img(gfx.get('characters/quillito'), qx, scr.y + 265 + bounce, { frame: pose, flipX: showNext ? true : false });
+    r.img(gfx.get('characters/kiddito'), qx, scr.y + 265 + bounce, { frame: pose, flipX: showNext ? true : false });
     if (showNext && this.next) {
       // ventanilla con el primer cuadro del proximo microjuego
       if (!this.next.preview) this.next.preview = bake(stg.w, stg.h, stg.w >> 1, stg.h >> 1, (rr) => this.next!.game.render(rr));
@@ -517,7 +566,7 @@ export class Shell {
       return;
     }
     if (speedup) cartel(r, cx, scr.y + 128, 'Hora pico!', t, mpb);
-    else r.text(this.session.round === 0 ? 'Arrancamos.' : 'Otro pedido.', cx, scr.y + 112, C.WHITE, { align: 'center', font: display.at(20), outline: C.INK });
+    else r.text(this.session.round === 0 ? 'Arrancamos.' : 'Otro pedido.', cx, scr.y + 112, C.WHITE, { align: 'center', font: display.at(20), outline: C.INK, maxW: scr.w - 10 });
   }
 
   private renderPlay(r: Renderer, scr: Rect, stg: Rect, showResult: boolean): void {

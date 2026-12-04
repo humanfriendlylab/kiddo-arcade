@@ -1,4 +1,4 @@
-// PROVISORIO. Quillito dibujado por codigo (v0.2), solo para generar los PNG
+// PROVISORIO. Kiddito dibujado por codigo (v0.2), solo para generar los PNG
 // provisorios hasta que la diseñadora entregue el personaje. Construido con formas a partir de las
 // proporciones del original de marca (imagenes_kiddo/kiddito.png, Group 6.png):
 // cabeza-bola "esponjosa" naranja con sombra azul festoneada, gorra con visera
@@ -146,4 +146,4 @@ export function drawKiddito(r: Renderer, pose: Pose): void {
 
 const POSES: Pose[] = ['idle', 'idleBlink', 'cheer', 'sad', 'run1', 'run2'];
 export const LEGACY_FRAME = Object.fromEntries(POSES.map((p, i) => [p, i])) as Record<Pose, number>;
-export const LEGACY_QUILLITO: Sprite = bake('shell/quillito-legacy', 44, 64, 0, POSES.length, (r, f) => drawKiddito(r, POSES[f]), 22, 63);
+export const LEGACY_KIDDITO: Sprite = bake('shell/kiddito-legacy', 44, 64, 0, POSES.length, (r, f) => drawKiddito(r, POSES[f]), 22, 63);

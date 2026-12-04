@@ -1,6 +1,6 @@
 // Registro central de graficos.
 // - assets/graphics/manifest.json describe cada recurso con un id estable.
-// - El juego pide recursos por id (gfx.get('quillito/run')), nunca por archivo.
+// - El juego pide recursos por id (gfx.get('kiddito/run')), nunca por archivo.
 // - Si un archivo falta o no cumple la especificacion, se usa un reemplazo
 //   provisorio funcional y se informa el problema (aviso en pantalla en desarrollo).
 // - La logica de juego NUNCA lee el tamaño de una imagen: hitboxes y puntos de

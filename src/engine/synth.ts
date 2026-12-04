@@ -124,6 +124,7 @@ export class ChipSynth {
       case 'round-win': seq('p25', [72, 76, 79, 84], 0.07, 0.16, 0.09); seq('wave', [48, 55], 0.14, 0.4); return 0.4;
       case 'round-lose': seq('p50', [67, 63, 60], 0.11, 0.15, 0.12); this.note('wave', 43, 0.4, 0.4, t + 0.22, 36); return 0.65;
       case 'chime': seq('p12', [88, 93], 0.11, 0.14, 0.5); seq('wave', [76, 81], 0.11, 0.25, 0.6); return 0.75;
+      case 'presenta': seq('p25', [76, 83, 88, 95], 0.06, 0.14, 0.08); seq('wave', [64, 71], 0.12, 0.3, 0.4); return 0.6;
       case 'select': case 'press': seq('p12', [84], 0.05, 0.12); return 0.08;
       case 'chop': case 'drop': case 'fold': this.note('noise', 70, 0.06, 0.3, t); return 0.08;
       case 'grab': seq('p25', [76], 0.04, 0.1); return 0.06;

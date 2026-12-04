@@ -178,10 +178,10 @@ export function create(ctx: MicrogameCtx): Microgame {
         const age = t - th.contactAt;
         if (age < 0 || age > 700) continue;
         const top = project({ x: S.bottleX, y: PICO_Y, z: BOTTLE.z });
-        r.text(`+${EXTRA_RING_POINTS}`, top.x, top.y - 22 - Math.round(age / 40), age < 90 ? C.WHITE : C.YELLOW, { align: 'center', outline: C.INK, font: display.at(16) });
+        r.text(`+${EXTRA_RING_POINTS}`, top.x, top.y - 22 - Math.round(age / 40), age < 90 ? C.WHITE : C.YELLOW, { align: 'center', outline: C.INK, font: display.at(16), maxW: 140 });
       }
 
-      // --- guante de Quillito con el aro en primer plano
+      // --- guante de Kiddito con el aro en primer plano
       const g = gfx.get('al-palito/guante');
       if (toss.hasRing() && !end) {
         const rising = Math.max(0, Math.min(1, 1 - (toss.readyAt - t) / S.reloadMs));
@@ -209,7 +209,7 @@ export function create(ctx: MicrogameCtx): Microgame {
       // --- resultado (refuerzo; el fondo y el aro ya lo cuentan)
       if (end) {
         const word = end === 'win' ? (['Adentro!', 'Doble!', 'Triple!'][toss.hits - 1] ?? 'Adentro!') : end === 'misses' ? 'Afuera!' : 'Tiempo!';
-        r.text(word, ctx.stage.w / 2, 30, end === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(20) });
+        r.text(word, ctx.stage.w / 2, 30, end === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(20), maxW: 140 });
       }
     },
 

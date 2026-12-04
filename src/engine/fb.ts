@@ -68,6 +68,8 @@ export interface TextOpts {
   outline?: number; // indice global del contorno de 1 px (8 vecinos)
   shadow?: number; // indice global de sombra (1 px abajo-derecha)
   font?: BitmapFont;
+  /** ancho maximo: si no entra, se usa la fuente mas chica que entre (`font.smaller`) */
+  maxW?: number;
 }
 
 export type MaskShape =
@@ -131,6 +133,24 @@ export class Renderer {
     this.cy0 = Math.max(0, this.oy);
     this.cx1 = Math.min(this.fb.w, this.ox + Math.round(w));
     this.cy1 = Math.min(this.fb.h, this.oy + Math.round(h));
+  }
+
+  /**
+   * Mosaico de consola (efecto de SNES): cada bloque de `b` px toma el color de su centro.
+   * Solo dentro del rectangulo (coordenadas de la vista) y del recorte actual.
+   */
+  mosaic(x: number, y: number, w: number, h: number, b: number): void {
+    b = Math.floor(b);
+    if (b <= 1) return;
+    const { pix, w: fw } = this.fb;
+    const X0 = Math.max(this.cx0, Math.round(x) + this.ox), Y0 = Math.max(this.cy0, Math.round(y) + this.oy);
+    const X1 = Math.min(this.cx1, Math.round(x + w) + this.ox), Y1 = Math.min(this.cy1, Math.round(y + h) + this.oy);
+    for (let by = Y0; by < Y1; by += b)
+      for (let bx = X0; bx < X1; bx += b) {
+        const sx = Math.min(X1 - 1, bx + (b >> 1)), sy = Math.min(Y1 - 1, by + (b >> 1));
+        const v = pix[sy * fw + sx];
+        for (let j = by; j < Math.min(Y1, by + b); j++) pix.fill(v, j * fw + bx, j * fw + Math.min(X1, bx + b));
+      }
   }
 
   get viewW(): number {
@@ -453,12 +473,19 @@ export class Renderer {
 
   /** Texto bitmap. y = borde superior del cuerpo de las letras. Devuelve el ancho. */
   text(str: string, x: number, y: number, c: number, o: TextOpts = {}): number {
-    const font = o.font ?? HUD_FONT;
+    let font = o.font ?? HUD_FONT;
     const s = font.upper ? str.toUpperCase() : str;
     // con contorno, 1 px mas entre letras: si no, los contornos vecinos se funden y la palabra se empasta
     const extra = o.outline !== undefined ? 1 : 0;
+    let w = this.measure(s, font, extra);
+    // no entra: misma fuente mas chica; el cuerpo queda centrado en el mismo renglon
+    const body0 = font.bodyHeight;
+    while (o.maxW !== undefined && w > o.maxW && font.smaller) {
+      font = font.smaller();
+      w = this.measure(s, font, extra);
+    }
+    y += Math.floor((body0 - font.bodyHeight) / 2);
     const sp = font.spacing + extra;
-    const w = this.measure(s, font, extra);
     let X = Math.round(x);
     if (o.align === 'center') X -= Math.floor(w / 2);
     else if (o.align === 'right') X -= w;
@@ -476,7 +503,22 @@ export class Renderer {
       }
     };
     if (o.outline !== undefined) {
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) pass(dx, dy, o.outline);
+      // contorno solo por fuera: los huecos de la e, la o o la a quedan del color de fondo
+      const col = o.outline;
+      let cx = X;
+      for (const ch of s) {
+        const g = font.glyph(ch);
+        if (ch === ' ' || !g) { cx += font.spaceWidth + sp; continue; }
+        const gx = Math.round(cx);
+        const m = outerOutline(g.bits, g.w, g.h);
+        this.bits(m, g.w + 2, g.h + 2, gx + (g.ox ?? 0) - 1, Y + (g.oy ?? 0) - 1, col);
+        const acc = font.accent(ch);
+        if (acc) {
+          const am = outerOutline(acc.mark.bits, acc.mark.w, acc.mark.h);
+          this.bits(am, acc.mark.w + 2, acc.mark.h + 2, gx + Math.floor((g.w - acc.mark.w) / 2) - 1, Y - acc.mark.h - 2, col);
+        }
+        cx += (g.adv ?? g.w) + sp;
+      }
     }
     if (o.shadow !== undefined) pass(1, 1, o.shadow);
     pass(0, 0, c);
@@ -486,6 +528,39 @@ export class Renderer {
   private bits(bits: Uint8Array, w: number, h: number, x: number, y: number, c: number): void {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (bits[j * w + i]) this.pset(x + i, y + j, c);
   }
+}
+
+const outlineCache = new WeakMap<Uint8Array, Uint8Array>();
+
+/**
+ * Contorno de 1 px (8 vecinos) de un bitmap, solo del lado de afuera: se marcan los
+ * pixeles vacios que tocan tinta y estan conectados con el borde (relleno por 4 vecinos
+ * desde afuera). Los huecos cerrados de las letras no se pintan. Mide (w+2) x (h+2).
+ */
+export function outerOutline(bits: Uint8Array, w: number, h: number): Uint8Array {
+  const hit = outlineCache.get(bits);
+  if (hit) return hit;
+  const W = w + 2, H = h + 2;
+  const ink = (i: number, j: number) => i >= 1 && j >= 1 && i <= w && j <= h && bits[(j - 1) * w + (i - 1)] === 1;
+  const out = new Uint8Array(W * H);
+  const seen = new Uint8Array(W * H);
+  const stack: number[] = [];
+  for (let i = 0; i < W; i++) stack.push(i, (H - 1) * W + i);
+  for (let j = 0; j < H; j++) stack.push(j * W, j * W + W - 1);
+  while (stack.length) {
+    const k = stack.pop()!;
+    if (seen[k]) continue;
+    const i = k % W, j = (k / W) | 0;
+    if (ink(i, j)) continue;
+    seen[k] = 1;
+    if (ink(i - 1, j) || ink(i + 1, j) || ink(i, j - 1) || ink(i, j + 1) || ink(i - 1, j - 1) || ink(i + 1, j - 1) || ink(i - 1, j + 1) || ink(i + 1, j + 1)) out[k] = 1;
+    if (i > 0) stack.push(k - 1);
+    if (i < W - 1) stack.push(k + 1);
+    if (j > 0) stack.push(k - W);
+    if (j < H - 1) stack.push(k + W);
+  }
+  outlineCache.set(bits, out);
+  return out;
 }
 
 function clampFrame(f: number, n: number): number {

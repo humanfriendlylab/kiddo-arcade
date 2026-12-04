@@ -102,10 +102,10 @@ export function create(ctx: MicrogameCtx): Microgame {
       drawMeter(r, ctx.stage.w, t, ctx.totalMs, win);
       if (res) {
         const word = outcome === 'golden' ? 'Justo!' : outcome === 'raw' ? 'Cruda' : 'Quemada';
-        r.text(word, 80, 34, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(24) });
+        r.text(word, 80, 34, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(24), maxW: 140 });
       } else if (t > ctx.msPerBeat) {
         const hint = live === 'raw' ? 'Esperá el dorado' : 'Ahora!';
-        r.text(hint, 80, 204, live === 'golden' ? C.YELLOW : C.CREAM, { align: 'center', outline: C.INK, font: display.at(16) });
+        r.text(hint, 80, 204, live === 'golden' ? C.YELLOW : C.CREAM, { align: 'center', outline: C.INK, font: display.at(16), maxW: 140 });
       }
     },
 
