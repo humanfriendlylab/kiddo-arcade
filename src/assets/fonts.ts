@@ -60,8 +60,8 @@ export class DisplayFont {
       ctx.fillStyle = '#fff';
       ctx.textBaseline = 'alphabetic';
       ctx.fillText(ch, 2, base);
-      const adv = Math.max(1, Math.round(ctx.measureText(ch).width));
-      const w = adv + 4;
+      const adv = Math.max(1, ctx.measureText(ch).width); // fraccionario: se acumula en float
+      const w = Math.ceil(adv) + 4;
       const data = ctx.getImageData(0, 0, w, H).data;
       const bits = new Uint8Array(w * H);
       for (let i = 0; i < w * H; i++) bits[i] = data[i * 4 + 3] >= 128 ? 1 : 0;
@@ -70,12 +70,12 @@ export class DisplayFont {
       return g;
     };
     ctx.font = font;
-    const space = Math.max(2, Math.round(ctx.measureText(' ').width));
+    const space = Math.max(2, ctx.measureText(' ').width);
     return {
       name: `display-${px}`,
       lineHeight: Math.round(px * 1.15),
       bodyHeight: cap,
-      spacing: 0,
+      spacing: 1, // 1 px entre letras: Lilita es muy pesada y sin aire se empasta
       spaceWidth: space,
       upper: false,
       glyph,

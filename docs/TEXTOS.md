@@ -1,0 +1,50 @@
+# Auditoría de textos
+
+Revisión de todos los textos en pantalla (diciembre 2026). El objetivo es que ninguna
+palabra se "empaste" a 1× en el celular y que el tono sea parejo.
+
+## Reglas
+- **Fuente de titulares** (`display.at(N)`, `src/assets/fonts.ts`) para toda palabra:
+  consignas, carteles, botones, avisos y resultados. Tamaños: 24 (resultado del
+  microjuego), 20 (consignas), 16 (avisos, botones y textos chicos).
+- **Pixelada 5×7** (`HUD_FONT`) solo para números chicos y carteles que son parte de la
+  escena (tickets, etiquetas de bolsas).
+- Separación de 1 px entre letras y avance acumulado en float: las letras ya no se
+  tocan ni bailan al moverse (`src/engine/fb.ts` `text()`/`measure()`).
+- Siempre con contorno INK cuando el texto va sobre el escenario o el fondo de damero.
+- Mayúsculas solo en la **consigna** (el grito tipo arcade: "DALA VUELTA!"). Todo lo
+  demás en minúscula con mayúscula inicial.
+- Voseo, corto, sin signos de apertura (`¿`, `¡`).
+
+## Cambios
+| Lugar | Antes | Ahora |
+|---|---|---|
+| Menú | Cómo se juega (no entraba en el botón) | Cómo jugar |
+| Hub | Dale, arrancamos. (no entraba en el cartel) | Arrancamos. / Otro pedido. |
+| Game over | puntos/pedidos siempre en plural | 1 punto · 1 pedido |
+| Arranque | KIDDO GAMES (5×7) | Kiddo Games (titulares 16) |
+| Título | SOLO EN KIDDO. (5×7) | Solo en Kiddo. (titulares 16) |
+| Barra de arriba | PEDIDO 07 (5×7) | Pedido 7 (titulares 16, contorno) |
+| Dale sabor | MOVÉ EL SALERO! / LISTO! / SE PASÓ! / LE FALTA SAL / MÁS! (5×7) | Mové el salero! / Listo! / Se pasó! / Le falta sal / Más! (titulares 16) |
+| Fachero | FACHERO! / NO VE NADA! (5×7 ampliada ×2) · CASI! / AHÍ NO! (5×7) | Fachero! / No ve nada! (titulares 24) · Casi! / Ahí no! (titulares 16) |
+| Vuelta justa | JUSTO! / CRUDA / QUEMADA (fuente grande vieja) · ESPERÁ EL DORADO / AHORA! (5×7) | Justo! / Cruda / Quemada (titulares 24) · Esperá el dorado / Ahora! (titulares 16) |
+| Hasta ahí | JUSTO! / REBALSÓ! / FALTÓ / TE PASASTE / TIEMPO! · MANTENÉ APRETADO / SOLTÁ! / SOLTÁ YA! | mismas palabras en minúscula |
+| Al palito | ADENTRO! / AFUERA! / TIEMPO! | Adentro! / Afuera! / Tiempo! |
+| Corta papas | LISTAS! / FALTARON · `+N` blanco sin contorno | Listas! / Faltaron · `+N` con contorno |
+| Envuelta | LISTA! / SE ENFRIÓ | Lista! / Se enfrió |
+| En su punto | EN SU PUNTO! / CRUDAS / PÁLIDAS / QUEMADAS / TARDE! | En su punto! / Crudas / Pálidas / Quemadas / Tarde! |
+| En qué bolsa | título "¿En qué bolsa?" | En qué bolsa? |
+
+## Pantallas nuevas
+- Pausa: **Pausa** · Seguir · Menú.
+- Fin de partida: **Se cerró la cocina** · Otra vuelta · Ranking · Menú.
+- Iniciales: **Nuevo récord** · Dejá tus iniciales · Listo.
+- Ranking: **Ranking** · Todavía no hay récords. Jugá y dejá tus iniciales.
+
+## Queda como está
+- Power ON/OFF del arranque (es una perilla, 5×7).
+- Tickets y etiquetas dentro de En qué bolsa y Sale esa (CHEESE, MELVIN, PARK, MIRÁ BIEN…):
+  son carteles de la escena, en 5×7 a propósito.
+- `src/i18n/es.ts`: textos de referencia que usan los tests unitarios.
+
+Pendiente de personas: revisión de tono con la guía de Kiddo y prueba de lectura en el local.

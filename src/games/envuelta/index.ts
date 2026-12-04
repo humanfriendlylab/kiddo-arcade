@@ -133,7 +133,7 @@ export function create(ctx: MicrogameCtx): Microgame {
 
       // Resultado: el fondo ya cambio de color; palabra corta arriba.
       if (res) {
-        const word = outcome === 'wrapped' ? 'LISTA!' : 'SE ENFRIÓ';
+        const word = outcome === 'wrapped' ? 'Lista!' : 'Se enfrió';
         r.text(word, CX, 14, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(24) });
       }
     },

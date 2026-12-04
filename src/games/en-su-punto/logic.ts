@@ -139,8 +139,8 @@ export function timeoutOutcome(f: Fryer, t: number): Outcome {
 
 /** Microcopy del resultado (tono Kiddo, sin signo de apertura). */
 export function resultLabel(o: Outcome, state?: FryState): string {
-  if (o === 'golden') return 'EN SU PUNTO!';
-  if (o === 'burnt') return 'QUEMADAS';
-  if (o === 'late') return 'TARDE!';
-  return state === 'intermedia' ? 'PÁLIDAS' : 'CRUDAS';
+  if (o === 'golden') return 'En su punto!';
+  if (o === 'burnt') return 'Quemadas';
+  if (o === 'late') return 'Tarde!';
+  return state === 'intermedia' ? 'Pálidas' : 'Crudas';
 }

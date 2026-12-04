@@ -7,11 +7,11 @@
 // quillito, lentes, estuche. Por codigo: aro punteado guia, brillitos, textos.
 // El objetivo sale del punto 'ojos' de fachero/quillito (manifiesto), no del dibujo.
 import type { Renderer } from '../../engine/fb';
-import { HUD_FONT } from '../../engine/font';
 import type { InputFrame } from '../../engine/input';
 import { C } from '../../engine/palette';
 import type { Microgame, MicrogameCtx, MicrogameModule } from '../../engine/types';
 import { gfx, type GraphicStore } from '../../assets/gfx';
+import { display } from '../../assets/fonts';
 import {
   canGrab, clampStage, GLASSES_START, judgeDrop, type Pt, QUILLITO, swayX, target, TOL,
 } from './logic';
@@ -118,10 +118,10 @@ export function create(ctx: MicrogameCtx): Microgame {
       }
 
       // Mensajes
-      if (placed) bigText(r, 'FACHERO!', w / 2, 54, C.YELLOW, 2, C.INK);
-      else if (timedOut) bigText(r, 'NO VE NADA!', w / 2, 54, C.RED, 2, C.INK);
+      if (placed) r.text('Fachero!', w / 2, 50, C.YELLOW, { align: 'center', outline: C.INK, font: display.at(24) });
+      else if (timedOut) r.text('No ve nada!', w / 2, 50, C.RED, { align: 'center', outline: C.INK, font: display.at(24) });
       else if (miss && t - miss.t < MISS_MS) {
-        r.text(miss.dist < tol * 2.5 ? 'CASI!' : 'AHÍ NO!', w / 2, 228, C.WHITE, { align: 'center', outline: C.INK });
+        r.text(miss.dist < tol * 2.5 ? 'Casi!' : 'Ahí no!', w / 2, 222, C.WHITE, { align: 'center', outline: C.INK, font: display.at(16) });
       }
     },
 
@@ -162,26 +162,6 @@ function drawSparkles(r: Renderer, cx: number, cy: number, dt: number): void {
     r.rect(x - 2, y, 5, 1, c);
     r.rect(x, y - 2, 1, 5, c);
   }
-}
-
-/** Texto bitmap escalado con contorno (el Renderer solo dibuja la fuente a 1x). */
-function bigText(r: Renderer, str: string, cx: number, y: number, c: number, s: number, outline?: number): void {
-  const f = HUD_FONT;
-  let w = 0;
-  for (const ch of str) w += ((ch === ' ' ? f.spaceWidth : f.glyph(ch)?.w ?? f.spaceWidth) + f.spacing) * s;
-  w -= f.spacing * s;
-  const pass = (o: number, col: number) => {
-    let x = Math.round(cx - w / 2);
-    for (const ch of str) {
-      const g = f.glyph(ch);
-      if (ch === ' ' || !g) { x += (f.spaceWidth + f.spacing) * s; continue; }
-      for (let j = 0; j < g.h; j++)
-        for (let i = 0; i < g.w; i++) if (g.bits[j * g.w + i]) r.rect(x + i * s - o, y + j * s - o, s + 2 * o, s + 2 * o, col);
-      x += (g.w + f.spacing) * s;
-    }
-  };
-  if (outline !== undefined) pass(1, outline);
-  pass(0, c);
 }
 
 const mod: MicrogameModule = { meta, create };

@@ -2,7 +2,7 @@
 // Graficos por id (assets/graphics/manifest.json): vuelta-justa/fondo, carne,
 // espatula, guante. Efectos por codigo: chisporroteo, humo, vuelta de canto, medidor.
 import { ellipseSpans, type Renderer } from '../../engine/fb';
-import { BIG_FONT } from '../../engine/font-big';
+import { display } from '../../assets/fonts';
 import { C, packABGR } from '../../engine/palette';
 import type { InputFrame } from '../../engine/input';
 import type { Microgame, MicrogameCtx, MicrogameModule } from '../../engine/types';
@@ -101,11 +101,11 @@ export function create(ctx: MicrogameCtx): Microgame {
       // --- medidor y estado
       drawMeter(r, ctx.stage.w, t, ctx.totalMs, win);
       if (res) {
-        const word = outcome === 'golden' ? 'JUSTO!' : outcome === 'raw' ? 'CRUDA' : 'QUEMADA';
-        r.text(word, 80, 34, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: BIG_FONT });
+        const word = outcome === 'golden' ? 'Justo!' : outcome === 'raw' ? 'Cruda' : 'Quemada';
+        r.text(word, 80, 34, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(24) });
       } else if (t > ctx.msPerBeat) {
-        const hint = live === 'raw' ? 'ESPERÁ EL DORADO' : 'AHORA!';
-        r.text(hint, 80, 212, live === 'golden' ? C.YELLOW : C.CREAM, { align: 'center', outline: C.INK });
+        const hint = live === 'raw' ? 'Esperá el dorado' : 'Ahora!';
+        r.text(hint, 80, 204, live === 'golden' ? C.YELLOW : C.CREAM, { align: 'center', outline: C.INK, font: display.at(16) });
       }
     },
 

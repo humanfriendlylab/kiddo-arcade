@@ -23,7 +23,7 @@ const TICKET_X = 80, TICKET_Y = 54; // ancla del ticket (la pinza)
 
 export const meta = {
   id: 'en-que-bolsa',
-  title: '¿En qué bolsa?',
+  title: 'En qué bolsa?',
   verb: 'RECORDÁ!',
   gesture: 'tap',
   beats: 8,

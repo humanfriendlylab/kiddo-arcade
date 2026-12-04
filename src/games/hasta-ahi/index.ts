@@ -110,13 +110,13 @@ export function create(ctx: MicrogameCtx): Microgame {
       if (glass.outcome === 'ok') drawShine(r, levelY(level), t - (endT ?? t));
 
       if (res) {
-        const word = { ok: 'JUSTO!', spill: 'REBALSÓ!', short: 'FALTÓ', over: 'TE PASASTE', timeout: 'TIEMPO!' }[glass.outcome ?? 'timeout'];
+        const word = { ok: 'Justo!', spill: 'Rebalsó!', short: 'Faltó', over: 'Te pasaste', timeout: 'Tiempo!' }[glass.outcome ?? 'timeout'];
         r.text(word, 80, 14, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(20) });
       } else if (t > ctx.msPerBeat || pouring) {
         const f = display.at(16);
-        if (!pouring) r.text('MANTENÉ APRETADO', 80, 214, C.CREAM, { align: 'center', outline: C.INK, font: f });
-        else if (state === 'hot') r.text('SOLTÁ!', 80, 214, Math.floor(t / 90) % 2 ? C.YELLOW : C.WHITE, { align: 'center', outline: C.INK, font: f });
-        else if (state === 'late') r.text('SOLTÁ YA!', 80, 214, C.RED, { align: 'center', outline: C.INK, font: f });
+        if (!pouring) r.text('Mantené apretado', 80, 214, C.CREAM, { align: 'center', outline: C.INK, font: f });
+        else if (state === 'hot') r.text('Soltá!', 80, 214, Math.floor(t / 90) % 2 ? C.YELLOW : C.WHITE, { align: 'center', outline: C.INK, font: f });
+        else if (state === 'late') r.text('Soltá ya!', 80, 214, C.RED, { align: 'center', outline: C.INK, font: f });
       }
     },
 

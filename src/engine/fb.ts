@@ -436,21 +436,29 @@ export class Renderer {
     }
   }
 
-  measure(str: string, font: BitmapFont = HUD_FONT): number {
+  /**
+   * Ancho del texto. Los avances pueden ser fraccionarios (fuentes rasterizadas): se
+   * acumulan en float y se redondea al final. `extra` = separacion adicional entre letras.
+   */
+  measure(str: string, font: BitmapFont = HUD_FONT, extra = 0): number {
     const s = font.upper ? str.toUpperCase() : str;
+    const sp = font.spacing + extra;
     let w = 0;
     for (const ch of s) {
       const g = font.glyph(ch);
-      w += (ch === ' ' || !g ? font.spaceWidth : g.adv ?? g.w) + font.spacing;
+      w += (ch === ' ' || !g ? font.spaceWidth : g.adv ?? g.w) + sp;
     }
-    return Math.max(0, w - font.spacing);
+    return Math.max(0, Math.round(w - sp));
   }
 
   /** Texto bitmap. y = borde superior del cuerpo de las letras. Devuelve el ancho. */
   text(str: string, x: number, y: number, c: number, o: TextOpts = {}): number {
     const font = o.font ?? HUD_FONT;
     const s = font.upper ? str.toUpperCase() : str;
-    const w = this.measure(s, font);
+    // con contorno, 1 px mas entre letras: si no, los contornos vecinos se funden y la palabra se empasta
+    const extra = o.outline !== undefined ? 1 : 0;
+    const sp = font.spacing + extra;
+    const w = this.measure(s, font, extra);
     let X = Math.round(x);
     if (o.align === 'center') X -= Math.floor(w / 2);
     else if (o.align === 'right') X -= w;
@@ -459,11 +467,12 @@ export class Renderer {
       let cx = X + dx;
       for (const ch of s) {
         const g = font.glyph(ch);
-        if (ch === ' ' || !g) { cx += font.spaceWidth + font.spacing; continue; }
-        this.bits(g.bits, g.w, g.h, cx + (g.ox ?? 0), Y + dy + (g.oy ?? 0), col);
+        if (ch === ' ' || !g) { cx += font.spaceWidth + sp; continue; }
+        const gx = Math.round(cx);
+        this.bits(g.bits, g.w, g.h, gx + (g.ox ?? 0), Y + dy + (g.oy ?? 0), col);
         const acc = font.accent(ch);
-        if (acc) this.bits(acc.mark.bits, acc.mark.w, acc.mark.h, cx + Math.floor((g.w - acc.mark.w) / 2), Y + dy - acc.mark.h - 1, col);
-        cx += (g.adv ?? g.w) + font.spacing;
+        if (acc) this.bits(acc.mark.bits, acc.mark.w, acc.mark.h, gx + Math.floor((g.w - acc.mark.w) / 2), Y + dy - acc.mark.h - 1, col);
+        cx += (g.adv ?? g.w) + sp;
       }
     };
     if (o.outline !== undefined) {

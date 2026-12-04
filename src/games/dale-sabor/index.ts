@@ -11,6 +11,7 @@ import { C } from '../../engine/palette';
 import type { InputFrame } from '../../engine/input';
 import type { Microgame, MicrogameCtx, MicrogameModule } from '../../engine/types';
 import { gfx } from '../../assets/gfx';
+import { display } from '../../assets/fonts';
 import { BANDS, ZONES, ZONE_W, clampX, evenness, sprinkle, status, zoneLevel } from './logic';
 import './placeholders';
 
@@ -138,12 +139,12 @@ export function create(ctx: MicrogameCtx): Microgame {
 
       ZONES.forEach((_, i) => drawBar(r, coneX(i), 185, cov[i], band));
 
-      let label = 'MOVÉ EL SALERO!', col: number = C.CREAM;
-      if (outcome === 'done') { label = 'LISTO!'; col = C.YELLOW; }
-      else if (outcome === 'over') { label = 'SE PASÓ!'; col = C.RED; }
-      else if (outcome === 'short') { label = 'LE FALTA SAL'; col = C.RED; }
-      else if (travel > 0) { label = 'MÁS!'; col = C.YELLOW; }
-      r.text(label, w / 2, 206, col, { align: 'center', outline: C.INK });
+      let label = 'Mové el salero!', col: number = C.CREAM;
+      if (outcome === 'done') { label = 'Listo!'; col = C.YELLOW; }
+      else if (outcome === 'over') { label = 'Se pasó!'; col = C.RED; }
+      else if (outcome === 'short') { label = 'Le falta sal'; col = C.RED; }
+      else if (travel > 0) { label = 'Más!'; col = C.YELLOW; }
+      r.text(label, w / 2, 202, col, { align: 'center', outline: C.INK, font: display.at(16) });
     },
 
     debug: () => ({ coverage: [...cov], band, outcome, overZone, travel, x: sx }),

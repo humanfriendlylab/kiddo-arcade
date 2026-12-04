@@ -132,7 +132,7 @@ export function create(ctx: MicrogameCtx): Microgame {
 
       // --- resultado
       if (res) {
-        const word = res === 'win' ? 'LISTAS!' : 'FALTARON';
+        const word = res === 'win' ? 'Listas!' : 'Faltaron';
         r.text(word, 80, 30, res === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(24) });
       }
     },
@@ -191,7 +191,7 @@ function drawTicket(r: Renderer, cutter: Cutter, t: number): void {
   if (done > g) {
     const bx = x + w - 4, by = y - 4;
     r.ellipse(bx - 2, by - 2, 16, 11, C.GREEN, C.INK);
-    r.text(`+${done - g}`, bx + 6, by, C.WHITE, { align: 'center' });
+    r.text(`+${done - g}`, bx + 6, by, C.WHITE, { align: 'center', outline: C.INK });
   }
 }
 

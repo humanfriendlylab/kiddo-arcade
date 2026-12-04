@@ -123,10 +123,10 @@ describe('en-su-punto: freir las papas', () => {
   });
 
   it('microcopy por resultado', () => {
-    expect(resultLabel('golden')).toBe('EN SU PUNTO!');
-    expect(resultLabel('raw')).toBe('CRUDAS');
-    expect(resultLabel('raw', 'intermedia')).toBe('PÁLIDAS');
-    expect(resultLabel('burnt')).toBe('QUEMADAS');
-    expect(resultLabel('late')).toBe('TARDE!');
+    expect(resultLabel('golden')).toBe('En su punto!');
+    expect(resultLabel('raw')).toBe('Crudas');
+    expect(resultLabel('raw', 'intermedia')).toBe('Pálidas');
+    expect(resultLabel('burnt')).toBe('Quemadas');
+    expect(resultLabel('late')).toBe('Tarde!');
   });
 });

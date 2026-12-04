@@ -194,7 +194,7 @@ export function create(ctx: MicrogameCtx): Microgame {
 
       // --- resultado (refuerzo; el fondo y el aro ya lo cuentan)
       if (end) {
-        const word = end === 'win' ? 'ADENTRO!' : end === 'misses' ? 'AFUERA!' : 'TIEMPO!';
+        const word = end === 'win' ? 'Adentro!' : end === 'misses' ? 'Afuera!' : 'Tiempo!';
         r.text(word, ctx.stage.w / 2, 30, end === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(20) });
       }
     },
