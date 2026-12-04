@@ -49,7 +49,7 @@ export function drawTimer(r: Renderer, area: Rect, t: number, total: number, msP
   }
 }
 
-/** Oscurece un area con dither (sin blending: solo indices de paleta). */
-export function dim(r: Renderer, rect: Rect, level = 10): void {
-  r.dither(rect.x, rect.y, rect.w, rect.h, C.INK, level);
+/** Oscurece un area con tinta translucida pareja (alpha 0..255). */
+export function dim(r: Renderer, rect: Rect, alpha = 150): void {
+  r.rectRGBA(rect.x, rect.y, rect.w, rect.h, ((r.color(C.INK) & 0xffffff) | (alpha << 24)) >>> 0);
 }

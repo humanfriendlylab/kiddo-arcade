@@ -15,7 +15,7 @@ import type { Microgame, MicrogameCtx, MicrogameModule } from '../../engine/type
 import { gfx } from '../../assets/gfx';
 import { display } from '../../assets/fonts';
 import {
-  BOTTLE, CAM, HAND, PICO_Y, RingToss, aimAt, handXAt, makeSetup, poseAt, project, type Throw, type Vec3,
+  BOTTLE, CAM, EXTRA_RING_POINTS, HAND, PICO_Y, RingToss, aimAt, handXAt, makeSetup, poseAt, project, type Throw, type Vec3,
 } from './logic';
 import './placeholders';
 
@@ -54,17 +54,18 @@ export function create(ctx: MicrogameCtx): Microgame {
   const finish = (e: End) => {
     end = e;
     ctx.sfx(e === 'win' ? 'win' : 'lose');
-    ctx.resolve(e === 'win' ? 'win' : 'lose', e === 'win' ? toss.bonus01 : 0);
+    ctx.resolve(e === 'win' ? 'win' : 'lose', e === 'win' ? toss.bonus01 : 0, e === 'win' ? toss.extraPoints() : 0);
   };
 
   return {
     update(input: InputFrame) {
       if (end) return;
       const t = ctx.t;
+      // cada aro que entra suma; se sigue tirando hasta que no queden aros o se acabe el reloj
       const ev = toss.update(t);
-      if (ev === 'hit') { ctx.sfx('emboca'); return finish('win'); }
-      if (ev === 'lose') return finish('misses');
-      if (ev === 'miss') ctx.sfx('miss');
+      if (ev === 'hit') ctx.sfx('emboca');
+      if (ev === 'miss' && !toss.outcome) ctx.sfx('miss');
+      if (toss.outcome) return finish(toss.outcome === 'hit' ? 'win' : 'misses');
       for (const e of input.events) {
         if (e.type !== 'press') continue;
         if (e.x < 0 || e.y < 0 || e.x >= ctx.stage.w || e.y >= ctx.stage.h) continue;
@@ -122,8 +123,10 @@ export function create(ctx: MicrogameCtx): Microgame {
         const dt = t - th.t0;
         if (th.kind === 'in' && phase !== 'air') {
           // oclusion: mitad de atras detras de la botella, mitad de adelante delante
-          items.push({ z: BOTTLE.z + 0.01, draw: () => ring(pos, FR.atras, 0, 1, shake) });
-          items.push({ z: BOTTLE.z - 0.01, draw: () => ring(pos, FR.adelante, 0, 1, shake) });
+          // los de arriba de la pila se dibujan despues (tapan al de abajo)
+          const o = th.stack * 0.001;
+          items.push({ z: BOTTLE.z + 0.01 - o, draw: () => ring(pos, FR.atras, 0, 1, shake) });
+          items.push({ z: BOTTLE.z - 0.01 - o, draw: () => ring(pos, FR.adelante, 0, 1, shake) });
           continue;
         }
         let spin = 0, squash = 1;
@@ -156,15 +159,26 @@ export function create(ctx: MicrogameCtx): Microgame {
 
       // --- aro de repuesto en la canasta del fondo (puntos del manifiesto): inclinado
       // como el labio de adelante, que tapa lo que queda debajo de esa linea
-      if (toss.spare() > 0) {
+      const spare = toss.spare();
+      if (spare > 0) {
         const [cx, cy] = gfx.point('al-palito/fondo', 'canasta');
         const [ax, ay] = gfx.point('al-palito/fondo', 'labio-izq');
         const [bx, by] = gfx.point('al-palito/fondo', 'labio-der');
         const m = (by - ay) / (bx - ax || 1);
         const L = ax - 40, R = bx + 40;
         r.pushMask({ poly: [L, 0, R, 0, R, ay + m * (R - ax), L, ay + m * (L - ax)] });
-        r.imgX(aro, cx, cy, { sx: 0.75, sy: 0.6, rot: Math.atan(m) });
+        // con dos de repuesto, el de atras asoma un poco mas arriba y corrido
+        for (let i = spare - 1; i >= 0; i--) r.imgX(aro, cx + i * 7, cy - i * 3, { sx: 0.75, sy: 0.6, rot: Math.atan(m) });
         r.popMask();
+      }
+
+      // --- +puntos de cada aro de mas que entra (sube y se desvanece)
+      for (const th of toss.throws) {
+        if (th.kind !== 'in' || th.stack < 1) continue;
+        const age = t - th.contactAt;
+        if (age < 0 || age > 700) continue;
+        const top = project({ x: S.bottleX, y: PICO_Y, z: BOTTLE.z });
+        r.text(`+${EXTRA_RING_POINTS}`, top.x, top.y - 22 - Math.round(age / 40), age < 90 ? C.WHITE : C.YELLOW, { align: 'center', outline: C.INK, font: display.at(16) });
       }
 
       // --- guante de Quillito con el aro en primer plano
@@ -194,7 +208,7 @@ export function create(ctx: MicrogameCtx): Microgame {
 
       // --- resultado (refuerzo; el fondo y el aro ya lo cuentan)
       if (end) {
-        const word = end === 'win' ? 'Adentro!' : end === 'misses' ? 'Afuera!' : 'Tiempo!';
+        const word = end === 'win' ? (['Adentro!', 'Doble!', 'Triple!'][toss.hits - 1] ?? 'Adentro!') : end === 'misses' ? 'Afuera!' : 'Tiempo!';
         r.text(word, ctx.stage.w / 2, 30, end === 'win' ? C.WHITE : C.CREAM, { align: 'center', outline: C.INK, font: display.at(20) });
       }
     },
@@ -210,6 +224,8 @@ export function create(ctx: MicrogameCtx): Microgame {
       kind: toss.throws.length ? toss.throws[toss.throws.length - 1].kind : null,
       throws: toss.throws.length,
       misses: toss.misses,
+      hits: toss.hits,
+      extra: toss.extraPoints(),
       outcome: end,
       bonus01: toss.bonus01,
     }),

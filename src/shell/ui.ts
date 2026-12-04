@@ -3,7 +3,7 @@
 // diseñadora reemplaza) + la fuente de titulares; la animacion es por codigo.
 import { gfx } from '../assets/gfx';
 import { display } from '../assets/fonts';
-import { Framebuffer, Renderer, type Drawable } from '../engine/fb';
+import { Framebuffer, Renderer, ellipseSpans, type Drawable } from '../engine/fb';
 import { C } from '../engine/palette';
 import type { Rect } from './layout';
 
@@ -17,10 +17,25 @@ export function sentence(s: string): string {
 }
 
 /** Fondo a cuadros de marca que se desplaza en diagonal (como el marco de WarioWare). */
-export function checkerBg(r: Renderer, x: number, y: number, w: number, h: number, t: number): void {
+/** Reloj comun del damero: el shell lo actualiza en cada cuadro. */
+export const uiClock = { t: 0 };
+
+/**
+ * Damero de marca. Anclado al framebuffer y con un solo reloj: el borde (fuera de la
+ * pantalla 9:16), los fondos y el piso son la misma trama continua, sin costuras.
+ */
+export function checkerBg(r: Renderer, x: number, y: number, w: number, h: number): void {
   const g = gfx.get('backgrounds/damero');
-  const o = Math.floor(t / 70);
-  r.imgRect(g, 0, 0, 0, g.frameW, g.frameH, x, y, w, h, o - x, o - y);
+  const o = Math.floor(uiClock.t / 70);
+  r.imgRect(g, 0, 0, 0, g.frameW, g.frameH, x, y, w, h, o + x, o + y);
+}
+
+/** Sombra suave (tinta translucida) para personajes apoyados en el piso. */
+export function softShadow(r: Renderer, cx: number, cy: number, w: number, h: number, alpha = 90): void {
+  const W = Math.round(w), H = Math.max(1, Math.round(h));
+  const sp = ellipseSpans(W, H), X = Math.round(cx - W / 2), Y = Math.round(cy - H / 2);
+  const c = ((r.color(C.INK) & 0xffffff) | (alpha << 24)) >>> 0;
+  for (let j = 0; j < H; j++) r.rectRGBA(X + sp[j * 2], Y + j, sp[j * 2 + 1] - sp[j * 2], 1, c);
 }
 
 /** Marco blanco redondeado alrededor del escenario (por fuera, 5 px). */
@@ -67,6 +82,23 @@ export function capture(r: Renderer, x: number, y: number, w: number, h: number)
     if (x1 > x0) px.set(src.subarray(Y * fw + x0, Y * fw + x1), j * w + (x0 - x));
   }
   return { img: { w, h, px }, frameW: w, frameH: h, frames: 1, ax: w >> 1, ay: h >> 1, alpha: 'opaque' };
+}
+
+/**
+ * Iris (apertura): copia `img` (cuadro anterior, framebuffer completo) solo afuera del
+ * circulo de radio `rad`, con un aro de tinta de 3 px en el borde.
+ */
+export function irisOut(r: Renderer, img: Drawable, cx: number, cy: number, rad: number): void {
+  const { pix, w: fw, h: fh } = r.fb, src = img.img.px, iw = img.img.w;
+  const ink = r.color(C.INK), rIn = rad * rad, rOut = (rad + 3) * (rad + 3);
+  for (let y = 0; y < Math.min(fh, img.img.h); y++) {
+    const dy = y + 0.5 - cy;
+    for (let x = 0; x < Math.min(fw, iw); x++) {
+      const dx = x + 0.5 - cx, d2 = dx * dx + dy * dy;
+      if (d2 > rOut) pix[y * fw + x] = src[y * iw + x];
+      else if (d2 > rIn) pix[y * fw + x] = ink;
+    }
+  }
 }
 
 /** Placa de consigna ya armada (9-slice + texto en tinta), cacheada por texto y por version del grafico. */
@@ -143,9 +175,9 @@ export function drawLives(r: Renderer, x: number, y: number, lives: number, lost
 
 /** Barra superior del juego: vidas (hamburguesas), numero de pedido y boton de pausa. */
 export function topBar(r: Renderer, scr: Rect, lives: number, order: number, lostAgeMs: number | null, pauseOn = true): void {
-  drawLives(r, scr.x + 13, scr.y + 26, lives, lostAgeMs);
-  r.text(`Pedido ${order}`, scr.x + 104, scr.y + 12, C.WHITE, { align: 'center', font: display.at(16), outline: C.INK });
-  if (pauseOn) r.img(gfx.get('ui/pausa'), scr.x + scr.w - 16, scr.y + 18);
+  drawLives(r, scr.x + 13, scr.y + 22, lives, lostAgeMs);
+  r.text(`Pedido ${order}`, scr.x + 104, scr.y + 8, C.WHITE, { align: 'center', font: display.at(16), outline: C.INK });
+  if (pauseOn) r.img(gfx.get('ui/pausa'), scr.x + scr.w - 16, scr.y + 14);
 }
 
 /** Rayos de sol (efecto por codigo, como las piezas graficas de Kiddo). Mapa de angulos cacheado. */

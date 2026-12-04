@@ -3,7 +3,7 @@ import { k, type KState } from '../helpers';
 
 type D = {
   aim: number; bottleX: number; tol: number; ready: boolean; flying: boolean; kind: string | null;
-  throws: number; misses: number; outcome: string | null; bonus01: number; flightMs: number;
+  throws: number; misses: number; hits: number; extra: number; outcome: string | null; bonus01: number; flightMs: number;
 };
 const CAP_BAND = 14; // logic.ts
 const d = (s: KState) => s.debug as unknown as D;
@@ -31,13 +31,15 @@ const onCap = (s: KState) => off(s) > d(s).tol + 3 && off(s) < d(s).tol + CAP_BA
 
 for (const speed of [0, 2]) {
   test.describe(`al-palito vel ${speed}`, () => {
-    test('lanzar alineado con el pico lo emboca y gana al llegar', async ({ page }) => {
+    test('lanzar alineado con el pico lo emboca; con un aro adentro gana al terminar el reloj', async ({ page }) => {
       await open(page, 41, speed);
       await startPlay(page);
       let s = await throwWhen(page, aligned);
       expect(d(s).flying).toBe(true);
       expect(d(s).kind).toBe('in');
-      expect(s.result).toBeNull(); // se resuelve cuando el aro llega al pico
+      s = await k.until(page, (s) => d(s).hits === 1);
+      expect(s.result).toBeNull(); // quedan aros: se puede seguir sumando
+      expect(d(s).flying).toBe(false);
       s = await k.until(page, (s) => s.result !== null);
       expect(s.result).toBe('win');
       expect(d(s).outcome).toBe('win');
@@ -48,7 +50,7 @@ for (const speed of [0, 2]) {
       expect(r.lives).toBe(3);
     });
 
-    test('dos fallos pierde (pasa de largo; despues del primero se recarga el aro)', async ({ page }) => {
+    test('dos fallos no terminan (queda un tercer aro); sin aciertos pierde', async ({ page }) => {
       await open(page, 42, speed);
       await startPlay(page);
       let s = await throwWhen(page, wide);
@@ -56,13 +58,34 @@ for (const speed of [0, 2]) {
       s = await k.until(page, (s) => d(s).misses === 1);
       expect(s.result).toBeNull();
       expect(d(s).ready).toBe(false); // el guante todavia sube con el otro aro
-      s = await throwWhen(page, wide);
-      expect(d(s).throws).toBe(2);
+      await throwWhen(page, wide);
+      s = await k.until(page, (s) => d(s).misses === 2);
+      expect(s.result).toBeNull(); // con 2 aros afuera todavia se puede embocar el tercero
+      s = await k.until(page, (s) => s.result !== null || d(s).ready);
+      if (s.result === null) {
+        s = await k.until(page, (s) => s.result !== null || (d(s).ready && wide(s)));
+        if (s.result === null) await tap(page);
+      }
       s = await k.until(page, (s) => s.result !== null);
       expect(s.result).toBe('lose');
-      expect(d(s).outcome).toBe('misses');
-      expect(d(s).misses).toBe(2);
-      expect(s.t).toBeLessThan(s.totalMs);
+      expect(['misses', 'timeout']).toContain(d(s).outcome);
+      expect(d(s).hits).toBe(0);
+    });
+
+    test('tres aros adentro: Triple, gana al caer el ultimo y suma puntos extra', async ({ page }) => {
+      await open(page, 48, speed);
+      await startPlay(page);
+      for (let i = 1; i <= 3; i++) {
+        await throwWhen(page, aligned);
+        await k.until(page, (s) => d(s).hits === i || s.result !== null);
+      }
+      const s = await k.until(page, (s) => s.result !== null);
+      expect(s.result).toBe('win');
+      expect(d(s).hits).toBe(3);
+      expect(d(s).extra).toBe(100);
+      expect(s.t).toBeLessThan(s.totalMs); // no espera al reloj: no quedan aros
+      const r = await k.until(page, (s) => s.state === 'result');
+      expect(r.score).toBeGreaterThanOrEqual(200);
     });
 
     test('pegar en la tapa cuenta como fallo; despues acierto gana', async ({ page }) => {

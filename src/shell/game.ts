@@ -14,14 +14,14 @@ import type { Microgame, MicrogameCtx, MicrogameModule, Result, Speed } from '..
 import { GAMES, GAME_IDS } from '../games/registry';
 import { dim, drawTimer } from './hud';
 import { display } from '../assets/fonts';
-import { bake, capture, cartel, checkerBg, drawLives, inRect, pauseRect, stageFrame, topBar } from './ui';
+import { bake, capture, cartel, checkerBg, drawLives, inRect, irisOut, pauseRect, stageFrame, topBar, uiClock } from './ui';
 import { screenRect, stageRect, stageSize, type Rect } from './layout';
 import { Session, type RoundOutcome } from './session';
 import {
-  BOOT, Q, menuRects, nameRects, overRects, pauseRects, rankingRects, renderBoot, renderHowto, renderLoading, renderMenu,
+  BOOT, LOGO_Y, Q, menuRects, nameRects, overRects, pauseRects, rankingRects, renderBoot, renderHowto, renderLoading, renderMenu,
   renderNameEntry, renderOver, renderPause, renderPower, renderRanking, renderTitle, panel, type MenuItem,
 } from './screens';
-import { cycleChar, insertRank, loadLastName, loadRank, rankPosition, saveLastName, saveRank, type RankEntry } from './ranking';
+import { cycleChar, insertRank, loadRank, rankPosition, saveRank, type RankEntry } from './ranking';
 import { gfx } from '../assets/gfx';
 
 export interface ShellOptions {
@@ -37,6 +37,7 @@ class PlayCtx implements MicrogameCtx {
   t = 0;
   result: Result | null = null;
   bonus = 0;
+  extra = 0;
   resolvedAt: number | null = null;
   constructor(
     readonly stage: { w: number; h: number },
@@ -50,10 +51,11 @@ class PlayCtx implements MicrogameCtx {
   get msPerBeat() { return 60000 / this.bpm; }
   get totalMs() { return this.beats * this.msPerBeat; }
   get beat() { return this.t / this.msPerBeat; }
-  resolve(r: Result, bonus01 = 0) {
+  resolve(r: Result, bonus01 = 0, extraPoints = 0) {
     if (this.result) return;
     this.result = r;
     this.bonus = bonus01;
+    this.extra = Math.max(0, Math.round(extraPoints));
     this.resolvedAt = this.t;
   }
   sfx(id: string) { this.sfxFn(id); }
@@ -73,6 +75,8 @@ const NO_PAUSE: StateName[] = ['power', 'boot', 'loading', 'title', 'menu', 'how
 export const BEATS = { hub: 4, hubVerb: 1.25, zoom: 0.6, instr: 1, afterResolve: 2, result: 3, speedup: 4 };
 /** ms de las transiciones del shell: pantalla que se va girando y escenario que se achica. */
 const SCREEN_TRANS_MS = 300, ZOOM_OUT_MS = 320;
+/** Apertura: el titulo se abre en un iris desde el logo. */
+const IRIS_MS = 560;
 /** Ventanilla del intermedio: escala y centro (relativo a la pantalla) del proximo microjuego. */
 const PREVIEW = { scale: 0.45, dx: -22, y: 190 };
 
@@ -110,7 +114,7 @@ export class Shell {
   rank: RankEntry[] = loadRank();
   private rankPos: number | null = null;
   private rankFromGame = false;
-  private name = loadLastName().split('');
+  private name = ['A', 'A', 'A'];
   private pressedBtn = -1;
   private pressedName: string | null = null;
   private chimed = false;
@@ -123,7 +127,9 @@ export class Shell {
   private stageShot: Drawable | null = null;
   private zoomOut: Drawable | null = null;
   /** transicion de pantalla: se captura el cuadro anterior en el proximo render */
-  private trans: { img: Drawable | null; t: number } | null = null;
+  private trans: { img: Drawable | null; t: number; iris: boolean } | null = null;
+  /** El menu viene del titulo: arranca con el salto de Quillito (sin transicion de pantalla). */
+  private menuFromTitle = false;
   readonly gestures = new GestureRecognizer({ tapSlop: 4, swipeMin: 12, tapMaxMs: 350, swipeMaxMs: 450 });
 
   constructor(readonly opts: ShellOptions) {
@@ -140,15 +146,20 @@ export class Shell {
     return new Session(this.rng.fork(0xa11), GAME_IDS, { game: this.opts.game, speed: this.opts.speed });
   }
 
-  /** Cambia de estado. `screenTrans`: la pantalla anterior se va girando y achicandose. */
-  private go(s: StateName, screenTrans = false): void {
+  /**
+   * Cambia de estado. `screenTrans`: la pantalla anterior se va girando y achicandose;
+   * 'iris': la nueva se abre en un circulo desde el logo del titulo (apertura del juego).
+   */
+  private go(s: StateName, screenTrans: boolean | 'iris' = false): void {
+    // del titulo al menu no hay transicion de pantalla: Quillito salta a su lugar (renderMenu)
+    this.menuFromTitle = this.state === 'title' && s === 'menu';
     this.zoomOut = this.state === 'result' && this.stageShot ? this.stageShot : null;
     if (this.state !== 'result') this.stageShot = null;
     this.state = s;
     this.stateT = 0;
     this.pressedBtn = -1;
     this.pressedName = null;
-    if (screenTrans) this.trans = { img: null, t: 0 };
+    if (screenTrans) this.trans = { img: null, t: 0, iris: screenTrans === 'iris' };
   }
 
   /** Corta la partida en curso (volver al menu). */
@@ -185,7 +196,7 @@ export class Shell {
     const mpb = this.msPerBeat;
     this.fade = null;
     if (this.state !== 'pause') this.clock += STEP_MS;
-    if (this.trans) { this.trans.t += STEP_MS; if (this.trans.t >= SCREEN_TRANS_MS) this.trans = null; }
+    if (this.trans) { this.trans.t += STEP_MS; if (this.trans.t >= (this.trans.iris ? IRIS_MS : SCREEN_TRANS_MS)) this.trans = null; }
     const MUSIC: StateName[] = ['title', 'menu', 'howto', 'ranking', 'iniciales', 'hub', 'play', 'result', 'speedup'];
     this.musicOn = MUSIC.includes(this.state);
     if (this.musicOn) this.musicBeat += STEP_MS / (['title', 'menu', 'howto', 'ranking', 'iniciales'].includes(this.state) ? 60000 / 140 : mpb);
@@ -211,16 +222,16 @@ export class Shell {
           this.chimed = true;
           this.onSfx('chime');
         }
-        if (this.stateT > BOOT.hold) this.fade = { level: ((this.stateT - BOOT.hold) / (BOOT.fade - BOOT.hold)) * 16, color: C.CREAM };
-        if (this.stateT >= BOOT.fade) this.go(this.loadProgress >= 1 ? 'title' : 'loading');
+        // sin fundido plano: el fondo del juego se abre en un iris desde el logo
+        if (this.stateT >= BOOT.fade) this.go(this.loadProgress >= 1 ? 'title' : 'loading', 'iris');
         break;
       case 'loading':
         this.stateT += STEP_MS;
-        if (this.loadProgress >= 1) this.go('title');
+        if (this.loadProgress >= 1) this.go('title', 'iris');
         break;
       case 'title':
         this.stateT += STEP_MS;
-        if (tap) { this.onSfx('select'); this.go('menu', true); }
+        if (tap) { this.onSfx('select'); this.go('menu'); }
         break;
       case 'menu':
         this.stateT += STEP_MS;
@@ -260,7 +271,6 @@ export class Shell {
           this.rank = res.list;
           this.rankPos = res.pos;
           saveRank(this.rank);
-          saveLastName(name);
           this.rankFromGame = true;
           this.go('ranking', true);
         }
@@ -291,7 +301,7 @@ export class Shell {
           if (this.outcome?.gameOver) {
             this.onSfx('gameover');
             this.rankPos = rankPosition(this.rank, this.session.score);
-            if (this.rankPos !== null) { this.name = loadLastName().split(''); this.go('iniciales'); }
+            if (this.rankPos !== null) { this.name = ['A', 'A', 'A']; this.go('iniciales'); }
             else this.go('over');
           } else if (this.outcome?.speedUp) { this.onSfx('speedup'); this.go('speedup'); }
           else this.go('hub');
@@ -361,7 +371,7 @@ export class Shell {
     const { ctx, id, game } = this.play!;
     const result = ctx.result!;
     const speed = this.session.speed;
-    const o = this.session.record(result, ctx.bonus);
+    const o = this.session.record(result, ctx.bonus, ctx.extra);
     this.outcome = { ...o, result };
     this.log.push({ id, speed, result, firstInputMs: this.firstInputMs, resolvedAt: ctx.resolvedAt, debug: game.debug?.() });
     this.onStopLoops();
@@ -377,9 +387,10 @@ export class Shell {
     const mpb = this.msPerBeat;
     r.resetView();
     // el framebuffer todavia tiene el cuadro anterior: es la pantalla que se va
-    if (this.trans && !this.trans.img) this.trans.img = capture(r, scr.x, scr.y, scr.w, scr.h);
+    if (this.trans && !this.trans.img) this.trans.img = this.trans.iris ? capture(r, 0, 0, fbW, fbH) : capture(r, scr.x, scr.y, scr.w, scr.h);
     // fuera de la pantalla 9:16 (telefonos mas largos o anchos): el mismo fondo de marca
-    checkerBg(r, 0, 0, fbW, fbH, this.clock);
+    uiClock.t = this.clock;
+    checkerBg(r, 0, 0, fbW, fbH);
     r.rect(scr.x, scr.y, scr.w, scr.h, C.INK);
 
     const view = this.state === 'pause' ? this.paused!.state : this.state;
@@ -399,7 +410,7 @@ export class Shell {
         renderTitle(r, scr, t, 60000 / 140, true);
         break;
       case 'menu':
-        renderMenu(r, scr, t, this.menuItems(), this.pressedBtn);
+        renderMenu(r, scr, t, this.menuItems(), this.pressedBtn, this.menuFromTitle);
         break;
       case 'howto':
         renderHowto(r, scr);
@@ -430,11 +441,17 @@ export class Shell {
     }
     if (this.state === 'pause') {
       r.resetView();
-      dim(r, scr, 10);
+      dim(r, { x: 0, y: 0, w: fbW, h: fbH });
       renderPause(r, scr, this.pressedBtn);
     }
     // transicion de pantalla: la anterior se achica girando sobre la nueva
-    if (this.trans?.img) {
+    if (this.trans?.img && this.trans.iris) {
+      // iris: la pantalla anterior queda afuera de un circulo que crece desde el logo
+      const k = clamp01(this.trans.t / IRIS_MS), cx = scr.x + scr.w / 2, cy = scr.y + LOGO_Y;
+      const far = Math.hypot(Math.max(cx, fbW - cx), Math.max(cy, fbH - cy)) + 4;
+      r.resetView();
+      irisOut(r, this.trans.img, cx, cy, far * k ** 1.7);
+    } else if (this.trans?.img) {
       const k = easeInOut(clamp01(this.trans.t / SCREEN_TRANS_MS));
       r.resetView();
       r.imgX(this.trans.img, scr.x + scr.w / 2, scr.y + scr.h / 2, { sx: 1 - k, sy: 1 - k, rot: -k * 1.2 });
@@ -454,7 +471,7 @@ export class Shell {
     const cx = scr.x + scr.w / 2;
     const beat = t / mpb;
     const bounce = beat % 1 < 0.2 ? -2 : 0;
-    checkerBg(r, scr.x, scr.y, scr.w, scr.h, this.clock);
+    checkerBg(r, scr.x, scr.y, scr.w, scr.h);
     // tarjeta del pedido: cae al empezar el intermedio
     const drop = Math.round((1 - easeOutBack(clamp01(t / 300))) * -70);
     panel(r, scr.x + 16, scr.y + 10 + drop, scr.w - 32, 60);
@@ -508,7 +525,7 @@ export class Shell {
     if (!p) return;
     const lostAge = showResult && this.outcome?.result === 'lose' ? this.stateT : null;
     r.resetView();
-    checkerBg(r, scr.x, scr.y, scr.w, scr.h, this.clock);
+    checkerBg(r, scr.x, scr.y, scr.w, scr.h);
     topBar(r, scr, this.session.lives, this.session.round + (showResult ? 0 : 1), lostAge);
     // Escenario del microjuego (entra con el zoom de la ventanilla del intermedio)
     r.setView(stg.x, stg.y, stg.w, stg.h);

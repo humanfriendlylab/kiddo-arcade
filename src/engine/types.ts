@@ -31,8 +31,11 @@ export interface MicrogameCtx {
   /** beat actual (float). */
   readonly beat: number;
   readonly result: Result | null;
-  /** Reporta el resultado. Solo la primera llamada cuenta. bonus01 en [0,1]. */
-  resolve(r: Result, bonus01?: number): void;
+  /**
+   * Reporta el resultado. Solo la primera llamada cuenta. bonus01 en [0,1].
+   * extraPoints: puntos que se suman a los del triunfo (p. ej. aros de mas en Al palito).
+   */
+  resolve(r: Result, bonus01?: number, extraPoints?: number): void;
   /** Dispara un evento sonoro. Se resuelve a '<juego>.<id>' o 'shared.<id>' (assets/audio/manifest.json). */
   sfx(id: string): void;
   /** Sonido continuo (fritura, chorro): on=true lo inicia, on=false lo corta. El shell lo corta al terminar la ronda. */

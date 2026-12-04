@@ -30,7 +30,7 @@ palabra se "empaste" a 1× en el celular y que el tono sea parejo.
 | Fachero | FACHERO! / NO VE NADA! (5×7 ampliada ×2) · CASI! / AHÍ NO! (5×7) | Fachero! / No ve nada! (titulares 24) · Casi! / Ahí no! (titulares 16) |
 | Vuelta justa | JUSTO! / CRUDA / QUEMADA (fuente grande vieja) · ESPERÁ EL DORADO / AHORA! (5×7) | Justo! / Cruda / Quemada (titulares 24) · Esperá el dorado / Ahora! (titulares 16) |
 | Hasta ahí | JUSTO! / REBALSÓ! / FALTÓ / TE PASASTE / TIEMPO! · MANTENÉ APRETADO / SOLTÁ! / SOLTÁ YA! | mismas palabras en minúscula |
-| Al palito | ADENTRO! / AFUERA! / TIEMPO! | Adentro! / Afuera! / Tiempo! |
+| Al palito | ADENTRO! / AFUERA! / TIEMPO! | Adentro! / Doble! / Triple! (según aros embocados) / Afuera! / Tiempo! · `+50` por cada aro de más |
 | Corta papas | LISTAS! / FALTARON · `+N` blanco sin contorno | Listas! / Faltaron · `+N` con contorno |
 | Envuelta | LISTA! / SE ENFRIÓ | Lista! / Se enfrió |
 | En su punto | EN SU PUNTO! / CRUDAS / PÁLIDAS / QUEMADAS / TARDE! | En su punto! / Crudas / Pálidas / Quemadas / Tarde! |

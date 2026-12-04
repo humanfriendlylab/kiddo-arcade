@@ -6,7 +6,7 @@ import { C, packABGR } from '../engine/palette';
 import { gfx } from '../assets/gfx';
 import { display } from '../assets/fonts';
 import type { Rect } from './layout';
-import { button, checkerBg, drawLives, sunburst, type ButtonState } from './ui';
+import { button, checkerBg, drawLives, softShadow, sunburst, type ButtonState } from './ui';
 
 /** Cuadros de Quillito grande por nombre (characters/quillito). */
 export const Q = { quieto1: 0, quieto2: 1, parpadeo: 2, festeja1: 3, festeja2: 4, triste1: 5, triste2: 6, senala: 7 } as const;
@@ -14,16 +14,16 @@ export const Q = { quieto1: 0, quieto2: 1, parpadeo: 2, festeja1: 3, festeja2: 4
 /**
  * Apertura (ms): encendido de pantalla, el logo cae con un degradado arcoiris
  * que se desplaza, un barrido blanco lo deja limpio de izquierda a derecha,
- * destello + campana, y fundido a crema.
+ * destello + campana; despues el titulo se abre en un iris desde su logo (game.ts).
  */
-export const BOOT = { on: 320, slideEnd: 1000, sweepStart: 1050, sweepEnd: 2150, chime: 2150, hold: 2900, fade: 3300 };
+export const BOOT = { on: 320, slideEnd: 1000, sweepStart: 1050, sweepEnd: 2150, chime: 2150, fade: 3150 };
 
 const ease = (k: number) => 1 - (1 - k) ** 3;
 const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 
 export function renderPower(r: Renderer, scr: Rect, t: number, on: boolean): void {
   const cx = scr.x + scr.w / 2, cy = scr.y + scr.h / 2;
-  r.rect(scr.x, scr.y, scr.w, scr.h, C.INK);
+  r.rect(0, 0, r.fb.w, r.fb.h, C.INK);
   // Interruptor ON/OFF (guino al poster KIDDOFF)
   r.rect(cx - 20, cy - 44, 40, 58, C.CREAM);
   r.frame(cx - 20, cy - 44, 40, 58, C.BLUE);
@@ -50,27 +50,28 @@ function rainbow(h: number): number {
 
 export function renderBoot(r: Renderer, scr: Rect, t: number): void {
   const cx = scr.x + scr.w / 2, cy = scr.y + Math.floor(scr.h / 2) - 10;
-  r.rect(scr.x, scr.y, scr.w, scr.h, C.INK);
+  const W = r.fb.w, H = r.fb.h; // de borde a borde: sin marco de damero en la apertura
+  r.rect(0, 0, W, H, C.INK);
   if (t < BOOT.on) {
     // encendido tipo pantalla: una linea que se abre
     const k = t / BOOT.on;
-    const h = Math.max(1, Math.round(scr.h * ease(k) * 0.5)) * 2;
-    r.rect(scr.x, cy - h / 2, scr.w, h, C.BLUE);
-    r.rect(scr.x, cy, scr.w, 1, C.WHITE);
+    const h = Math.max(1, Math.round(H * ease(k) * 0.5)) * 2;
+    r.rect(0, cy - h / 2, W, h, C.BLUE);
+    r.rect(0, cy, W, 1, C.WHITE);
     return;
   }
-  r.rect(scr.x, scr.y, scr.w, scr.h, C.BLUE);
+  r.rect(0, 0, W, H, C.BLUE);
   const g = gfx.get('brand/kiddtendo-logo');
   const k = Math.min(1, (t - BOOT.on) / (BOOT.slideEnd - BOOT.on));
   const bounce = t > BOOT.slideEnd ? Math.max(0, Math.round(Math.sin(((t - BOOT.slideEnd) / 130) * Math.PI) * 3 * Math.max(0, 1 - (t - BOOT.slideEnd) / 260))) : 0;
   const y = Math.round(scr.y - 40 + (cy - scr.y + 40) * ease(k)) - bounce;
   // barrido: borde del blanco que avanza de izquierda a derecha
   const sk = Math.max(0, Math.min(1, (t - BOOT.sweepStart) / (BOOT.sweepEnd - BOOT.sweepStart)));
-  const W = g.frameW, band = 26;
-  const front = -band + (W + band * 2) * easeInOut(sk);
+  const LW = g.frameW, band = 26;
+  const front = -band + (LW + band * 2) * easeInOut(sk);
   const x0 = Math.round(cx) - g.ax, y0 = y - g.ay;
   for (let j = 0; j < g.frameH; j++)
-    for (let i = 0; i < W; i++) {
+    for (let i = 0; i < LW; i++) {
       const v = g.img.px[j * g.img.w + i];
       if (v >>> 24 < 128) continue;
       let col: number;
@@ -95,7 +96,7 @@ export function renderBoot(r: Renderer, scr: Rect, t: number): void {
  */
 export function renderLoading(r: Renderer, scr: Rect, t: number, progress: number): void {
   const cx = scr.x + scr.w / 2, cy = scr.y + Math.floor(scr.h / 2);
-  checkerBg(r, scr.x, scr.y, scr.w, scr.h, t);
+  checkerBg(r, scr.x, scr.y, scr.w, scr.h);
   r.rect(scr.x + 20, cy - 70, scr.w - 40, 120, C.CREAM);
   r.frame(scr.x + 20, cy - 70, scr.w - 40, 120, C.INK);
   const burger = gfx.get('ui/carga-burger');
@@ -113,6 +114,9 @@ export function renderLoading(r: Renderer, scr: Rect, t: number, progress: numbe
  * Kiddo's cae de arriba, golpe con flash blanco y temblor, y queda en reposo con un
  * barrido de brillo + destellos que se repite (cuadros brillo-1..8).
  */
+/** El piso del titulo sube desde abajo en este tiempo (ms). */
+const FLOOR_RISE_MS = 520;
+
 export const TITLE = {
   star: [0, 300], minigame: [180, 460], mania: [320, 600], kiddos: [520, 800],
   slam: 800, flash: 100, shake: 260, idle: 1300, shineEvery: 2600, shineMs: 60,
@@ -160,32 +164,83 @@ export const LOGO_Y = 70;
 
 /** Fondo de rayos que nacen del centro del logo (celestes, como el cielo de Kiddo). */
 function logoRays(r: Renderer, scr: Rect, t: number): void {
-  sunburst(r, scr, scr.x + scr.w / 2, scr.y + LOGO_Y, t, C.SKY, C.SKY_LIGHT);
+  // en telefonos mas largos o anchos el cielo sigue hasta el borde (sin marco de damero)
+  const all = { x: 0, y: 0, w: r.fb.w, h: r.fb.h };
+  sunburst(r, all, scr.x + scr.w / 2, scr.y + LOGO_Y, t, C.SKY, C.SKY_LIGHT);
 }
 
+/** Los pies de Quillito (y su sombra) quedan adentro del piso, debajo del borde de tinta. */
+const FEET = 7;
+/** Parte de abajo del logo (brand/titulo: ancla 62, ultima fila 123 + 1 px del vaiven). */
+const LOGO_BOTTOM = LOGO_Y + 62;
+/** Cuanto puede meterse la gorra detras de la punta de la estrella del logo. */
+const LOGO_TUCK = 4;
+/** Altura de Quillito en el dibujo (de la gorra a los pies, filas 50..110 de 112). */
+const Q_HEIGHT = 61;
+/**
+ * Cuadros donde Quillito ya esta en el aire en el dibujo (festeja-1 tiene los pies 5 px
+ * mas arriba): la sombra se achica igual que en un salto por codigo.
+ */
+const Q_LIFT: Partial<Record<number, number>> = { [Q.festeja1]: 5 };
+
 /** Piso a cuadros con borde de tinta desde y hasta abajo. */
-function floor(r: Renderer, scr: Rect, fy: number, t = 0): void {
-  checkerBg(r, scr.x, fy, scr.w, scr.y + scr.h - fy, t);
-  r.rect(scr.x, fy, scr.w, 2, C.INK);
+function floor(r: Renderer, fy: number): void {
+  // de borde a borde del framebuffer: sigue en el margen de telefonos anchos o largos
+  checkerBg(r, 0, fy, r.fb.w, r.fb.h - fy);
+  r.rect(0, fy, r.fb.w, 2, C.INK);
 }
+
+/**
+ * Quillito parado en el piso: `feet` es la linea de apoyo (dentro del piso), `up` cuanto
+ * salta por codigo y `s` la escala. La sombra queda siempre en el piso, justo debajo de
+ * los pies, y se achica y aclara cuanto mas alto esta.
+ */
+function quillitoOnFloor(r: Renderer, x: number, feet: number, frame: number, s = 1, up = 0): void {
+  const lift = up + (Q_LIFT[frame] ?? 0) * s;
+  const w = Math.max(10, 40 * s - lift * 1.6), h = Math.min(10, 6 * s) * Math.max(0.5, 1 - lift / 60);
+  softShadow(r, x, feet, w, h, Math.round(Math.max(35, 90 - lift * 2.5)));
+  r.imgX(gfx.get('characters/quillito'), x, feet - up, { frame, sx: s });
+}
+
+/** Piso y Quillito del titulo: grande (x2) si entra entre el logo y el piso. */
+function titleLayout(scr: Rect): { fy: number; feet: number; s: number } {
+  const fy = scr.y + scr.h - 54;
+  const feet = fy + FEET;
+  const room = feet - (scr.y + LOGO_BOTTOM);
+  const s = room + LOGO_TUCK >= Q_HEIGHT * 2 ? 2 : room + LOGO_TUCK >= Q_HEIGHT * 1.5 ? 1.5 : 1;
+  return { fy, feet, s };
+}
+
+/** Piso del menu y lugar de Quillito (a la izquierda, a escala 1). */
+const menuFloor = (scr: Rect) => scr.y + scr.h - 30;
+const MENU_Q_X = 40;
 
 export function renderTitle(r: Renderer, scr: Rect, t: number, beatMs: number, showTap: boolean): void {
   const cx = scr.x + scr.w / 2;
   logoRays(r, scr, t);
   const bob = Math.floor(t / (beatMs / 2)) % 2;
-  drawTitle(r, cx, scr.y + LOGO_Y + (t >= TITLE.idle ? bob : 0), t);
-  const fy = scr.y + scr.h - 56;
-  floor(r, scr, fy);
+  // el piso sube desde abajo mientras se abre la pantalla
+  const rise = Math.round((1 - ease(Math.min(1, t / FLOOR_RISE_MS))) * 64);
+  const { fy: fy0, s } = titleLayout(scr);
+  const fy = fy0 + rise;
+  floor(r, fy);
   const blink = t % 3000 > 2850;
-  r.ellipse(cx - 22, fy - 3, 44, 7, C.BLUE_MID);
-  // Quillito entra de un salto despues del golpe del titulo
-  const hop = t < TITLE.slam ? 200 : t < TITLE.slam + 260 ? Math.round(Math.sin(((t - TITLE.slam) / 260) * Math.PI) * 10) : 0;
-  if (t >= TITLE.slam) r.img(gfx.get('characters/quillito'), cx, fy - hop, { frame: hop ? Q.festeja1 : blink ? Q.parpadeo : bob ? Q.quieto2 : Q.quieto1 });
-  if (showTap && t >= TITLE.idle) {
-    const s = 0.5 + 0.5 * Math.sin((t / beatMs) * Math.PI);
-    r.text('Tocá para jugar', cx, fy + 18, s > 0.25 ? C.WHITE : C.YELLOW, { align: 'center', font: display.at(20), outline: C.INK });
+  // Quillito entra de un salto despues del golpe del titulo; pies y sombra sobre el piso
+  const hop = t < TITLE.slam + 260 ? Math.round(Math.sin(((t - TITLE.slam) / 260) * Math.PI) * 10 * s) : 0;
+  if (t >= TITLE.slam) quillitoOnFloor(r, cx, fy + FEET, hop ? Q.festeja1 : blink ? Q.parpadeo : bob ? Q.quieto2 : Q.quieto1, s, hop);
+  // el logo va encima: la gorra de Quillito grande puede quedar detras de la punta de la estrella
+  drawTitle(r, cx, scr.y + LOGO_Y + (t >= TITLE.idle ? bob : 0), t);
+  titleTexts(r, scr, fy, t, beatMs, showTap && t >= TITLE.idle, rise);
+}
+
+/** "Toca para jugar" y "Solo en Kiddo." dentro del piso del titulo. */
+function titleTexts(r: Renderer, scr: Rect, fy: number, t: number, beatMs: number, tap: boolean, drop: number): void {
+  const cx = scr.x + scr.w / 2;
+  if (tap) {
+    const k = 0.5 + 0.5 * Math.sin((t / beatMs) * Math.PI);
+    r.text('Tocá para jugar', cx, fy + 15, k > 0.25 ? C.WHITE : C.YELLOW, { align: 'center', font: display.at(20), outline: C.INK });
   }
-  r.text('Solo en Kiddo.', cx, scr.y + scr.h - 18, C.CREAM, { align: 'center', font: display.at(16), outline: C.INK });
+  r.text('Solo en Kiddo.', cx, scr.y + scr.h - 17 + drop, C.CREAM, { align: 'center', font: display.at(16), outline: C.INK });
 }
 
 export interface MenuItem { id: 'play' | 'ranking' | 'howto' | 'sound'; label: string }
@@ -195,20 +250,40 @@ export function menuRects(scr: Rect): Rect[] {
   return [0, 1, 2, 3].map((i) => ({ x: scr.x + 78, y: scr.y + 136 + i * 31, w: 96, h: 26 }));
 }
 
-export function renderMenu(r: Renderer, scr: Rect, t: number, items: MenuItem[], pressed: number): void {
+/** Paso del titulo al menu (ms): Quillito salta de su lugar grande al del menu mientras baja el piso. */
+export const MENU_MORPH_MS = 640;
+
+export function renderMenu(r: Renderer, scr: Rect, t: number, items: MenuItem[], pressed: number, fromTitle = false): void {
   const cx = scr.x + scr.w / 2;
   logoRays(r, scr, t);
+  const fyM = menuFloor(scr);
+  const morph = fromTitle && t < MENU_MORPH_MS;
+  if (morph) {
+    // Quillito salta del centro (grande) a la izquierda (tamano del menu); el piso baja con el
+    // y los textos del titulo se hunden. Despega con el cuadro de salto y cae saludando.
+    const T = titleLayout(scr);
+    const k = t / MENU_MORPH_MS, e = easeInOut(k);
+    const fy = Math.round(T.fy + (fyM - T.fy) * e);
+    floor(r, fy);
+    // "Solo en Kiddo." se hunde hasta salir por abajo del framebuffer
+    titleTexts(r, scr, fy, t, 60000 / 140, false, Math.round(e * (r.fb.h - (scr.y + scr.h - 17))));
+    const x = cx + (scr.x + MENU_Q_X - cx) * e;
+    const s = T.s + (1 - T.s) * ease(k);
+    const up = Math.round(Math.sin(Math.PI * Math.min(1, k / 0.85)) * 34);
+    const frame = k < 0.08 ? Q.quieto1 : k < 0.85 ? Q.festeja1 : Q.festeja2;
+    quillitoOnFloor(r, x, fy + FEET, frame, s, up);
+  } else {
+    floor(r, fyM);
+    // Quillito a la izquierda: saluda y salta al pulso
+    const beat = t / (60000 / 140);
+    const hop = beat % 2 < 0.25 ? 3 : 0;
+    quillitoOnFloor(r, scr.x + MENU_Q_X, fyM + FEET, Math.floor(beat) % 2 ? Q.festeja2 : Q.festeja1, 1, hop);
+  }
   drawTitle(r, cx, scr.y + LOGO_Y, t, false);
-  const fy = scr.y + scr.h - 30;
-  floor(r, scr, fy);
-  // Quillito grande a la izquierda: saluda y salta al pulso
-  const beat = t / (60000 / 140);
-  const hop = beat % 2 < 0.25 ? 3 : 0;
-  r.ellipse(scr.x + 18, fy - 3, 44, 7, C.BLUE_MID);
-  r.img(gfx.get('characters/quillito'), scr.x + 40, fy - hop, { frame: Math.floor(beat) % 2 ? Q.festeja2 : Q.festeja1 });
-  // botones: entran escalonados desde la derecha con rebote
+  // botones: entran escalonados desde la derecha con rebote (desde el titulo, mientras Quillito salta)
+  const t0 = fromTitle ? MENU_MORPH_MS * 0.35 : 0;
   menuRects(scr).forEach((b, i) => {
-    const k = Math.max(0, Math.min(1, (t - 80 - i * 70) / 320));
+    const k = Math.max(0, Math.min(1, (t - t0 - 80 - i * 70) / 320));
     const dx = Math.round((1 - easeOutBack(k)) * 120);
     const st: ButtonState = pressed === i ? 'presionado' : 'normal';
     button(r, { ...b, x: b.x + dx }, items[i].label, st, i === 0);
@@ -218,7 +293,7 @@ export function renderMenu(r: Renderer, scr: Rect, t: number, items: MenuItem[],
 
 export function renderHowto(r: Renderer, scr: Rect): void {
   const cx = scr.x + scr.w / 2;
-  r.rect(scr.x, scr.y, scr.w, scr.h, C.CREAM);
+  r.rect(0, 0, r.fb.w, r.fb.h, C.CREAM);
   r.text('Cómo jugar', cx, scr.y + 16, C.ORANGE, { align: 'center', font: display.at(24), outline: C.INK });
   const f = display.at(16);
   const lines = ['Hacé lo que dice', 'antes de que Quillito', 'toque la campana.', '', 'Tocá, mantené,', 'deslizá o arrastrá.', '', 'Cada error se come', 'una burger.', '', 'Cada 3 pedidos,', 'hora pico.'];
@@ -260,7 +335,7 @@ export function overRects(scr: Rect): Rect[] {
 
 export function renderOver(r: Renderer, scr: Rect, t: number, score: number, orders: number, pressed: number): void {
   const cx = scr.x + scr.w / 2;
-  checkerBg(r, scr.x, scr.y, scr.w, scr.y + scr.h, t);
+  checkerBg(r, scr.x, scr.y, scr.w, scr.h);
   const drop = Math.round((1 - easeOutBack(Math.min(1, t / 380))) * -90);
   panel(r, scr.x + 16, scr.y + 22 + drop, scr.w - 32, 96);
   r.text('Se cerró la cocina', cx, scr.y + 32 + drop, C.ORANGE, { align: 'center', font: display.at(20), outline: C.INK });

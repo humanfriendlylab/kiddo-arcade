@@ -5,7 +5,8 @@
 // Kiddo Sauce. La direccion del tiro oscila de izquierda a derecha (sinusoide); el
 // toque lanza el aro en arco hacia el fondo. Si al soltarlo la puntería queda a
 // <= tolerancia del pico, el aro se emboca y baja hasta el hombro de la botella.
-// Si no, rebota en la tapa o pasa de largo y cae al mostrador. 2 aros = 2 intentos.
+// Si no, rebota en la tapa o pasa de largo y cae al mostrador. 3 aros: cada aro que
+// entra se apila sobre el anterior y suma puntos; gana con al menos uno adentro.
 //
 // Mundo: x lateral (0 = centro), y altura sobre el mostrador, z profundidad desde
 // el plano de la mano. Unidades: px de pantalla en el plano z = 0. Proyeccion:
@@ -59,7 +60,11 @@ export const PERIOD_BEATS: Record<Speed, number> = { 0: 3.5, 1: 3.25, 2: 3.25 };
 export const BOTTLE_OFFSET: [number, number] = [8, 36];
 /** Pasado la tolerancia, en esta franja el aro pega en la tapa y rebota. Mas lejos pasa de largo. */
 export const CAP_BAND = 14;
-export const MAX_RINGS = 2;
+export const MAX_RINGS = 3;
+/** Puntos extra por cada aro embocado despues del primero. */
+export const EXTRA_RING_POINTS = 50;
+/** Cada aro embocado queda apoyado sobre el anterior: px del sprite de la botella. */
+export const STACK_PX = 5;
 
 // ---------------------------------------------------------------- tiempos (beats)
 /** Vuelo de la mano al plano de la botella. */
@@ -159,6 +164,8 @@ export interface Throw {
   contactAt: number;
   /** cuando queda quieto */
   restAt: number;
+  /** aros que ya estaban embocados al lanzarlo (el nuevo se apoya encima) */
+  stack: number;
 }
 
 export type Phase = 'air' | 'threaded' | 'tumble' | 'rest';
@@ -198,7 +205,8 @@ export function poseAt(th: Throw, t: number, s: Setup): Pose {
   if (th.kind === 'in') {
     const q = clamp01((dt - s.flightMs) / s.settleMs);
     // cae con gravedad (q^2) y asienta con un rebotecito
-    const y = lerp(LAND_Y, HOMBRO_Y, q * q) + (q > 0.8 ? Math.sin(((q - 0.8) / 0.2) * Math.PI) * 3 : 0);
+    const restY = HOMBRO_Y + (th.stack * STACK_PX) / S_BOTTLE;
+    const y = lerp(LAND_Y, restY, q * q) + (q > 0.8 ? Math.sin(((q - 0.8) / 0.2) * Math.PI) * 3 : 0);
     return { pos: { x: s.bottleX, y, z: BOTTLE.z }, phase: q < 1 ? 'threaded' : 'rest', k: q };
   }
   // 'cap': pega en la tapa y sale despedido hacia el costado del fallo
@@ -217,14 +225,19 @@ export function poseAt(th: Throw, t: number, s: Setup): Pose {
 }
 
 // ---------------------------------------------------------------- estado del juego
-export type TossEvent = 'hit' | 'miss' | 'lose';
+export type TossEvent = 'hit' | 'miss';
 
 export class RingToss {
   /** Todos los aros lanzados (el ultimo puede estar en el aire). */
   throws: Throw[] = [];
   misses = 0;
+  /** Aros embocados (se apilan en la botella). */
+  hits = 0;
+  /** Se decide cuando no quedan aros (o con el reloj): 'hit' si embocó al menos uno. */
   outcome: 'hit' | 'lose' | null = null;
+  /** Promedio de alineacion de los aros embocados. */
   bonus01 = 0;
+  private bonusSum = 0;
   /** Desde cuando hay un aro listo en la mano. */
   readyAt = 0;
 
@@ -252,6 +265,11 @@ export class RingToss {
     return Math.max(0, MAX_RINGS - this.throws.length - (this.hasRing() ? 1 : 0));
   }
 
+  /** Puntos extra por los aros embocados despues del primero. */
+  extraPoints(): number {
+    return Math.max(0, this.hits - 1) * EXTRA_RING_POINTS;
+  }
+
   /** Lanza el aro. Devuelve null si no hay aro listo. */
   throw(t: number): Throw | null {
     if (!this.ready(t)) return null;
@@ -260,44 +278,37 @@ export class RingToss {
     const j = judge(aim, s);
     const contactAt = t + (j.kind === 'out' ? landP() : 1) * s.flightMs;
     const restAt = contactAt + (j.kind === 'in' ? s.settleMs : j.kind === 'cap' ? s.bounceMs : s.slideMs);
-    const th: Throw = { t0: t, hx: handXAt(t, s), aim, ...j, contactAt, restAt };
+    const th: Throw = { t0: t, hx: handXAt(t, s), aim, ...j, contactAt, restAt, stack: this.hits };
     this.throws.push(th);
     this.pending.add(th);
     return th;
   }
 
-  /** Resuelve contactos (pico, tapa, mostrador). */
+  /** Resuelve contactos (pico, tapa, mostrador). Si era el ultimo aro, decide el resultado. */
   update(t: number): TossEvent | null {
     const f = this.flying;
     if (this.outcome || !f || t < f.contactAt) return null;
     return this.contact(f, t);
   }
 
-  /** Timeout: si el aro en el aire va a entrar, cuenta como acierto; si no, pierde. */
+  /** Timeout: un acierto que viene en el aire cuenta; gana si embocó al menos uno. */
   timeout(t: number): 'hit' | 'lose' {
     if (this.outcome) return this.outcome;
     const f = this.flying;
-    if (f?.kind === 'in') {
-      this.contact(f, t);
-      return 'hit';
-    }
-    this.outcome = 'lose';
-    return 'lose';
+    if (f?.kind === 'in') this.contact(f, t);
+    this.outcome = this.hits > 0 ? 'hit' : 'lose';
+    return this.outcome;
   }
 
   private contact(f: Throw, t: number): TossEvent {
     this.pending.delete(f);
     if (f.kind === 'in') {
-      this.outcome = 'hit';
-      this.bonus01 = f.bonus01;
-      return 'hit';
-    }
-    this.misses++;
-    if (this.misses >= MAX_RINGS) {
-      this.outcome = 'lose';
-      return 'lose';
-    }
-    this.readyAt = Math.max(t, f.contactAt) + this.setup.reloadMs;
-    return 'miss';
+      this.hits++;
+      this.bonusSum += f.bonus01;
+      this.bonus01 = this.bonusSum / this.hits;
+    } else this.misses++;
+    if (this.throws.length >= MAX_RINGS) this.outcome = this.hits > 0 ? 'hit' : 'lose';
+    else this.readyAt = Math.max(t, f.contactAt) + this.setup.reloadMs;
+    return f.kind === 'in' ? 'hit' : 'miss';
   }
 }

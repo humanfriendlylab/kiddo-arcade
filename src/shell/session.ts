@@ -64,11 +64,11 @@ export class Session {
     return this.last;
   }
 
-  record(result: Result, bonus01 = 0): RoundOutcome {
+  record(result: Result, bonus01 = 0, extraPoints = 0): RoundOutcome {
     this.round++;
     let points = 0;
     if (result === 'win') {
-      points = WIN_POINTS + Math.round(BONUS_POINTS * Math.max(0, Math.min(1, bonus01)));
+      points = WIN_POINTS + Math.round(BONUS_POINTS * Math.max(0, Math.min(1, bonus01))) + Math.max(0, Math.round(extraPoints));
       this.score += points;
     } else {
       this.lives = Math.max(0, this.lives - 1);

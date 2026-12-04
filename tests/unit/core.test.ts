@@ -77,6 +77,10 @@ describe('sesion', () => {
     expect((8 * 60000) / SPEED_BPM[1]).toBe(3000);
     expect((8 * 60000) / SPEED_BPM[2]).toBe(2500);
   });
+  it('puntos extra del microjuego se suman al triunfo (aros de mas en Al palito)', () => {
+    expect(new Session(new Rng(1), ['a']).record('win', 0, 100).points).toBe(200);
+    expect(new Session(new Rng(1), ['a']).record('lose', 0, 100).points).toBe(0);
+  });
   it('3 vidas, puntaje y aceleracion cada SPEEDUP_EVERY rondas', () => {
     const s = new Session(new Rng(1), ['a', 'b']);
     expect(s.record('win', 1).points).toBe(150);

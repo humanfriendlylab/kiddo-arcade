@@ -3,7 +3,8 @@ import { Rng } from '../../../src/engine/rng';
 import type { Speed } from '../../../src/engine/types';
 import manifest from '../../../assets/graphics/games/al-palito/manifest.json';
 import {
-  AIM_AMP, BOTTLE, BOTTLE_OFFSET, CAM, CAP_BAND, COUNTER_BACK_Z, HAND, HOMBRO_Y, LAND_Y, MAX_RINGS, PERIOD_BEATS, PICO_Y,
+  AIM_AMP, BOTTLE, BOTTLE_OFFSET, CAM, CAP_BAND, COUNTER_BACK_Z, EXTRA_RING_POINTS, HAND, HOMBRO_Y, LAND_Y, MAX_RINGS, PERIOD_BEATS, PICO_Y,
+  STACK_PX, S_BOTTLE,
   RingToss, TOL, aimAt, arcY, handXAt, judge, landP, makeSetup, poseAt, project, scaleAt, worstWindowMs, type Setup,
 } from '../../../src/games/al-palito/logic';
 
@@ -51,10 +52,10 @@ describe('al-palito: proyeccion pseudo-3D', () => {
 });
 
 describe('al-palito: dificultad', () => {
-  it('tolerancia 24/21/19, periodo 3,5/3,25/3,25 beats, 2 aros', () => {
+  it('tolerancia 24/21/19, periodo 3,5/3,25/3,25 beats, 3 aros', () => {
     expect(TOL).toEqual({ 0: 24, 1: 21, 2: 19 });
     expect(PERIOD_BEATS).toEqual({ 0: 3.5, 1: 3.25, 2: 3.25 });
-    expect(MAX_RINGS).toBe(2);
+    expect(MAX_RINGS).toBe(3);
   });
 
   it.each(SPEEDS)('vel %i: la pasada mas rapida por el pico deja al menos 90 ms para tocar', (s) => {
@@ -169,21 +170,62 @@ describe('al-palito: trayectoria', () => {
 });
 
 describe('al-palito: intentos', () => {
-  it('acierto: gana cuando el aro llega al pico, no antes', () => {
-    const toss = new RingToss(setup({ phase: 0, bottleX: 0 })); // t=0: punteria 0
-    expect(toss.spare()).toBe(1);
-    const t = toss.throw(0)!;
-    expect(t.kind).toBe('in');
+  it('acierto: suma al llegar al pico y se sigue tirando con los aros que quedan', () => {
+    const s = setup({ phase: 0, bottleX: 0 }); // t=0: punteria 0 (periodo 1000)
+    const toss = new RingToss(s);
+    expect(toss.spare()).toBe(2);
+    const a = toss.throw(0)!;
+    expect(a.kind).toBe('in');
+    expect(a.stack).toBe(0);
     expect(toss.throw(10)).toBeNull(); // ya esta volando
-    expect(toss.spare()).toBe(1);
     expect(toss.update(399)).toBeNull();
     expect(toss.update(400)).toBe('hit');
-    expect(toss.outcome).toBe('hit');
+    expect(toss.hits).toBe(1);
+    expect(toss.outcome).toBeNull(); // quedan aros: no termina
     expect(toss.bonus01).toBeCloseTo(1);
+    expect(toss.hasRing()).toBe(true);
+    expect(toss.spare()).toBe(1);
+    expect(toss.ready(400 + s.reloadMs - 1)).toBe(false);
+    const b = toss.throw(1000)!; // de nuevo en 0
+    expect(b.stack).toBe(1);
+    expect(toss.update(b.contactAt)).toBe('hit');
+    expect(toss.extraPoints()).toBe(EXTRA_RING_POINTS);
+    const c = toss.throw(2000)!;
+    expect(c.stack).toBe(2);
+    expect(toss.update(c.contactAt)).toBe('hit');
+    expect(toss.outcome).toBe('hit'); // sin aros: se decide
+    expect(toss.hits).toBe(3);
+    expect(toss.extraPoints()).toBe(2 * EXTRA_RING_POINTS);
     expect(toss.hasRing()).toBe(false);
   });
 
-  it('dos fallos pierde; despues del primero el guante recarga el aro de la canasta', () => {
+  it('cada aro embocado se apoya sobre el anterior', () => {
+    const s = setup({ phase: 0, bottleX: 0 });
+    const toss = new RingToss(s);
+    const a = toss.throw(0)!;
+    toss.update(a.contactAt);
+    const b = toss.throw(1000)!;
+    const ra = poseAt(a, a.restAt + 1, s).pos.y, rb = poseAt(b, b.restAt + 1, s).pos.y;
+    expect(ra).toBeCloseTo(HOMBRO_Y);
+    expect(rb - ra).toBeCloseTo(STACK_PX / S_BOTTLE);
+    expect(HOMBRO_Y + ((MAX_RINGS - 1) * STACK_PX) / S_BOTTLE).toBeLessThan(PICO_Y); // la pila entra en el cuello
+  });
+
+  it('acierto y despues fallos: gana igual con un aro adentro', () => {
+    const s = setup({ phase: 0, bottleX: 0 });
+    const toss = new RingToss(s);
+    const a = toss.throw(0)!;
+    expect(toss.update(a.contactAt)).toBe('hit');
+    const b = toss.throw(1250)!; // punteria 64: pasa de largo
+    expect(b.kind).toBe('out');
+    expect(toss.update(b.contactAt)).toBe('miss');
+    const c = toss.throw(2250)!;
+    expect(toss.update(c.contactAt)).toBe('miss');
+    expect(toss.outcome).toBe('hit');
+    expect(toss.extraPoints()).toBe(0);
+  });
+
+  it('tres fallos pierde; despues de cada uno el guante recarga un aro de la canasta', () => {
     const s = setup({ phase: Math.PI / 2, bottleX: 0 }); // t=0: punteria 64, pasa de largo
     const toss = new RingToss(s);
     const a = toss.throw(0)!;
@@ -191,19 +233,20 @@ describe('al-palito: intentos', () => {
     expect(toss.update(a.contactAt - 1)).toBeNull();
     expect(toss.update(a.contactAt)).toBe('miss');
     expect(toss.misses).toBe(1);
-    expect(toss.spare()).toBe(0); // el de la canasta ya esta en la mano
+    expect(toss.spare()).toBe(1);
     expect(toss.hasRing()).toBe(true);
     expect(toss.ready(a.contactAt + s.reloadMs - 1)).toBe(false);
     expect(toss.throw(a.contactAt + 10)).toBeNull(); // todavia sube
-    const t2 = 1000; // periodo 1000: de nuevo en 64
-    expect(toss.ready(t2)).toBe(true);
-    const b = toss.throw(t2)!;
-    expect(toss.update(b.contactAt)).toBe('lose');
+    const b = toss.throw(1000)!; // periodo 1000: de nuevo en 64
+    expect(toss.update(b.contactAt)).toBe('miss');
+    expect(toss.outcome).toBeNull();
+    const c = toss.throw(2000)!;
+    expect(toss.update(c.contactAt)).toBe('miss');
     expect(toss.outcome).toBe('lose');
     expect(toss.throw(3000)).toBeNull();
   });
 
-  it('timeout: sin aro en el aire pierde; con acierto en el aire gana; con fallo en el aire pierde', () => {
+  it('timeout: sin aciertos pierde; con un acierto (o uno entrando en el aire) gana', () => {
     expect(new RingToss(setup()).timeout(0)).toBe('lose');
     const b = new RingToss(setup({ phase: 0 }));
     b.throw(0);
@@ -211,5 +254,8 @@ describe('al-palito: intentos', () => {
     const c = new RingToss(setup({ phase: Math.PI / 2 }));
     c.throw(0);
     expect(c.timeout(100)).toBe('lose');
+    const d = new RingToss(setup({ phase: 0 }));
+    d.update(d.throw(0)!.contactAt);
+    expect(d.timeout(900)).toBe('hit');
   });
 });

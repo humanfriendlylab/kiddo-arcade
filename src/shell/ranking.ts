@@ -13,7 +13,6 @@ export interface RankEntry {
 
 export const RANK_SIZE = 10;
 export const RANK_KEY = 'kiddo.ranking.v1';
-const LAST_NAME_KEY = 'kiddo.ranking.iniciales';
 export const NAME_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
 const valid = (e: unknown): e is RankEntry => {
@@ -72,24 +71,6 @@ export function saveRank(list: RankEntry[]): void {
     storage()?.setItem(RANK_KEY, JSON.stringify(list));
   } catch {
     /* sin lugar o bloqueado: el ranking queda solo en memoria */
-  }
-}
-
-/** Ultimas iniciales usadas (para no tipearlas de nuevo). */
-export function loadLastName(): string {
-  try {
-    const v = storage()?.getItem(LAST_NAME_KEY) ?? '';
-    return /^[A-Z0-9]{3}$/.test(v) ? v : 'AAA';
-  } catch {
-    return 'AAA';
-  }
-}
-
-export function saveLastName(name: string): void {
-  try {
-    storage()?.setItem(LAST_NAME_KEY, name);
-  } catch {
-    /* ignorado */
   }
 }
 
