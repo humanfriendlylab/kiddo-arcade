@@ -1,9 +1,11 @@
 // Shell: maquina de estados de la partida. Todo el tiempo del shell se mide en
 // beats al BPM de la velocidad actual (como WarioWare: acelerar = subir el tempo).
 //   power -> boot (Kiddtendo) -> loading -> title -> menu -> hub -> play -> result
-//   -> (speedup) -> hub ... -> over -> hub
-//   pause puede interrumpir hub / play / result / speedup y retoma exacto.
-import type { Renderer } from '../engine/fb';
+//   -> (speedup) -> hub ... -> (iniciales -> ranking | over) -> hub | menu
+//   pause puede interrumpir hub / play / result / speedup y retoma exacto (o vuelve al menu).
+// Transiciones: el intermedio muestra el proximo microjuego en una ventanilla que hace
+// zoom hasta ser el escenario; al terminar, el escenario se achica girando (zoom out).
+import type { Drawable, Renderer } from '../engine/fb';
 import { C } from '../engine/palette';
 import { GestureRecognizer, offsetFrame, type InputFrame, type RawEvent } from '../engine/input';
 import { STEP_MS } from '../engine/loop';
@@ -12,21 +14,15 @@ import type { Microgame, MicrogameCtx, MicrogameModule, Result, Speed } from '..
 import { GAMES, GAME_IDS } from '../games/registry';
 import { dim, drawTimer } from './hud';
 import { display } from '../assets/fonts';
-import { cartel, checkerBg, circlePoly, stageFrame, topBar } from './ui';
+import { bake, capture, cartel, checkerBg, drawLives, inRect, pauseRect, stageFrame, topBar } from './ui';
 import { screenRect, stageRect, stageSize, type Rect } from './layout';
 import { Session, type RoundOutcome } from './session';
-import { BOOT, Q, menuRects, renderBoot, renderHowto, renderLoading, renderMenu, renderPower, renderTitle, type MenuItem } from './screens';
+import {
+  BOOT, Q, menuRects, nameRects, overRects, pauseRects, rankingRects, renderBoot, renderHowto, renderLoading, renderMenu,
+  renderNameEntry, renderOver, renderPause, renderPower, renderRanking, renderTitle, panel, type MenuItem,
+} from './screens';
+import { cycleChar, insertRank, loadLastName, loadRank, rankPosition, saveLastName, saveRank, type RankEntry } from './ranking';
 import { gfx } from '../assets/gfx';
-
-export type StateName = 'power' | 'boot' | 'loading' | 'title' | 'menu' | 'howto' | 'hub' | 'play' | 'result' | 'speedup' | 'over' | 'pause';
-const NO_PAUSE: StateName[] = ['power', 'boot', 'loading', 'title', 'menu', 'howto', 'over', 'pause'];
-
-/**
- * Duraciones en beats. Referencia medida (docs/research/REFERENCIAS_VIDEO.md):
- * la consigna aparece grande al final del intermedio (~1,2 beats antes del juego)
- * y queda 1 beat superpuesta al juego ya activo.
- */
-export const BEATS = { hub: 4, hubVerb: 1.25, instr: 1, afterResolve: 2, result: 3, speedup: 4 };
 
 export interface ShellOptions {
   seed: number;
@@ -64,11 +60,33 @@ class PlayCtx implements MicrogameCtx {
   loop(id: string, on: boolean) { this.loopFn(id, on); }
 }
 
+export type StateName =
+  | 'power' | 'boot' | 'loading' | 'title' | 'menu' | 'howto' | 'ranking' | 'iniciales'
+  | 'hub' | 'play' | 'result' | 'speedup' | 'over' | 'pause';
+const NO_PAUSE: StateName[] = ['power', 'boot', 'loading', 'title', 'menu', 'howto', 'ranking', 'iniciales', 'over', 'pause'];
+
+/**
+ * Duraciones en beats. Referencia medida (docs/research/REFERENCIAS_VIDEO.md):
+ * la consigna aparece grande al final del intermedio (~1,2 beats antes del juego)
+ * y queda 1 beat superpuesta al juego ya activo.
+ */
+export const BEATS = { hub: 4, hubVerb: 1.25, zoom: 0.6, instr: 1, afterResolve: 2, result: 3, speedup: 4 };
+/** ms de las transiciones del shell: pantalla que se va girando y escenario que se achica. */
+const SCREEN_TRANS_MS = 300, ZOOM_OUT_MS = 320;
+/** Ventanilla del intermedio: escala y centro (relativo a la pantalla) del proximo microjuego. */
+const PREVIEW = { scale: 0.45, dx: -22, y: 190 };
+
+const easeOutBack = (k: number) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
+const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
+const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
+
+type Round = { id: string; mod: MicrogameModule; game: Microgame; ctx: PlayCtx };
+
 export class Shell {
   state: StateName = 'power';
   stateT = 0;
   session: Session;
-  play: { id: string; mod: MicrogameModule; game: Microgame; ctx: PlayCtx } | null = null;
+  play: Round | null = null;
   outcome: (RoundOutcome & { result: Result }) | null = null;
   /** Log de rondas para telemetria de debug (tiempo al primer input, resultado). */
   log: { id: string; speed: Speed; result: Result; firstInputMs: number | null; resolvedAt: number | null; debug?: Record<string, unknown> }[] = [];
@@ -88,11 +106,24 @@ export class Shell {
   loadProgress = 0;
   /** reloj de animacion del shell (no avanza en pausa) */
   clock = 0;
-  private menuPressed = -1;
+  /** ranking local (top 10) */
+  rank: RankEntry[] = loadRank();
+  private rankPos: number | null = null;
+  private rankFromGame = false;
+  private name = loadLastName().split('');
+  private pressedBtn = -1;
+  private pressedName: string | null = null;
   private chimed = false;
   private paused: { state: StateName; t: number } | null = null;
   private rng: Rng;
   private firstInputMs: number | null = null;
+  /** proximo microjuego ya creado (para la ventanilla del intermedio) y su vista previa */
+  private next: (Round & { preview: Drawable | null }) | null = null;
+  /** ultimo cuadro del escenario (se achica al salir del resultado) */
+  private stageShot: Drawable | null = null;
+  private zoomOut: Drawable | null = null;
+  /** transicion de pantalla: se captura el cuadro anterior en el proximo render */
+  private trans: { img: Drawable | null; t: number } | null = null;
   readonly gestures = new GestureRecognizer({ tapSlop: 4, swipeMin: 12, tapMaxMs: 350, swipeMaxMs: 450 });
 
   constructor(readonly opts: ShellOptions) {
@@ -109,28 +140,62 @@ export class Shell {
     return new Session(this.rng.fork(0xa11), GAME_IDS, { game: this.opts.game, speed: this.opts.speed });
   }
 
-  private go(s: StateName): void {
+  /** Cambia de estado. `screenTrans`: la pantalla anterior se va girando y achicandose. */
+  private go(s: StateName, screenTrans = false): void {
+    this.zoomOut = this.state === 'result' && this.stageShot ? this.stageShot : null;
+    if (this.state !== 'result') this.stageShot = null;
     this.state = s;
     this.stateT = 0;
+    this.pressedBtn = -1;
+    this.pressedName = null;
+    if (screenTrans) this.trans = { img: null, t: 0 };
+  }
+
+  /** Corta la partida en curso (volver al menu). */
+  private abandon(): void {
+    this.onStopLoops();
+    this.play?.game.dispose?.();
+    this.next?.game.dispose?.();
+    this.play = null;
+    this.next = null;
+    this.paused = null;
+    this.stageShot = null;
+  }
+
+  private startGame(): void {
+    this.abandon();
+    this.session = this.newSession();
+    this.outcome = null;
+    this.go('hub', true);
   }
 
   pause(): void {
     if (NO_PAUSE.includes(this.state)) return;
     this.paused = { state: this.state, t: this.stateT };
     this.onStopLoops();
-    this.go('pause');
+    this.state = 'pause';
+    this.pressedBtn = -1;
   }
 
   tick(raws: RawEvent[], stage: Rect, scr: Rect = stage): void {
     const input = this.gestures.process(raws, STEP_MS);
-    const pressed = input.events.some((e) => e.type === 'press');
+    const press = input.events.find((e) => e.type === 'press');
+    const pressed = !!press;
     const tap = input.events.find((e) => e.type === 'tap');
     const mpb = this.msPerBeat;
     this.fade = null;
     if (this.state !== 'pause') this.clock += STEP_MS;
-    const MUSIC: StateName[] = ['title', 'menu', 'howto', 'hub', 'play', 'result', 'speedup'];
+    if (this.trans) { this.trans.t += STEP_MS; if (this.trans.t >= SCREEN_TRANS_MS) this.trans = null; }
+    const MUSIC: StateName[] = ['title', 'menu', 'howto', 'ranking', 'iniciales', 'hub', 'play', 'result', 'speedup'];
     this.musicOn = MUSIC.includes(this.state);
-    if (this.musicOn) this.musicBeat += STEP_MS / (['title', 'menu', 'howto'].includes(this.state) ? 60000 / 140 : mpb);
+    if (this.musicOn) this.musicBeat += STEP_MS / (['title', 'menu', 'howto', 'ranking', 'iniciales'].includes(this.state) ? 60000 / 140 : mpb);
+    /** boton presionado (para dibujarlo hundido) y boton tocado en este cuadro */
+    const buttons = (rects: Rect[], onTap: (i: number) => void, onPress = false) => {
+      const hit = (x: number, y: number) => rects.findIndex((b) => inRect(b, x, y));
+      this.pressedBtn = input.pointer.down ? hit(input.pointer.downX, input.pointer.downY) : -1;
+      const ev = onPress ? press : tap;
+      if (ev) { const i = hit(ev.x, ev.y); if (i >= 0) { this.onSfx('select'); onTap(i); } }
+    };
     switch (this.state) {
       case 'power':
         this.stateT += STEP_MS;
@@ -155,43 +220,80 @@ export class Shell {
         break;
       case 'title':
         this.stateT += STEP_MS;
-        if (tap) { this.onSfx('select'); this.go('menu'); }
+        if (tap) { this.onSfx('select'); this.go('menu', true); }
         break;
-      case 'menu': {
+      case 'menu':
         this.stateT += STEP_MS;
-        const hit = (x: number, y: number) => menuRects(scr).findIndex((b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h);
-        this.menuPressed = input.pointer.down ? hit(input.pointer.downX, input.pointer.downY) : -1;
-        if (tap) {
-          const i = hit(tap.x, tap.y);
-          if (i === 0) { this.onSfx('select'); this.session = this.newSession(); this.go('hub'); }
-          else if (i === 1) { this.onSfx('select'); this.go('howto'); }
-          else if (i === 2) { this.soundOn = !this.soundOn; this.onSoundToggle(this.soundOn); this.onSfx('select'); }
+        buttons(menuRects(scr), (i) => {
+          const id = this.menuItems()[i].id;
+          if (id === 'play') this.startGame();
+          else if (id === 'ranking') { this.rankPos = null; this.rankFromGame = false; this.go('ranking', true); }
+          else if (id === 'howto') this.go('howto', true);
+          else { this.soundOn = !this.soundOn; this.onSoundToggle(this.soundOn); }
+        });
+        break;
+      case 'howto':
+        this.stateT += STEP_MS;
+        if (tap) this.go('menu', true);
+        break;
+      case 'ranking':
+        this.stateT += STEP_MS;
+        buttons(rankingRects(scr, this.rankFromGame), (i) => {
+          if (this.rankFromGame && i === 0) this.startGame();
+          else { this.abandon(); this.go('menu', true); }
+        });
+        break;
+      case 'iniciales': {
+        this.stateT += STEP_MS;
+        const R = nameRects(scr);
+        const which = (x: number, y: number): string | null => {
+          for (let i = 0; i < 3; i++) { if (inRect(R.up[i], x, y)) return `u${i}`; if (inRect(R.down[i], x, y)) return `d${i}`; }
+          return inRect(R.ok, x, y) ? 'ok' : null;
+        };
+        this.pressedName = input.pointer.down ? which(input.pointer.downX, input.pointer.downY) : null;
+        // las flechas responden al apoyar el dedo (rapido para pasar letras); Listo al soltar
+        if (press) { const w = which(press.x, press.y); if (w && w !== 'ok') { const i = Number(w[1]); this.name[i] = cycleChar(this.name[i], w[0] === 'u' ? 1 : -1); this.onSfx('tick'); } }
+        if (tap && which(tap.x, tap.y) === 'ok') {
+          this.onSfx('select');
+          const name = this.name.join('');
+          const res = insertRank(this.rank, { name, score: this.session.score, orders: this.session.round, at: Date.now() });
+          this.rank = res.list;
+          this.rankPos = res.pos;
+          saveRank(this.rank);
+          saveLastName(name);
+          this.rankFromGame = true;
+          this.go('ranking', true);
         }
         break;
       }
-      case 'howto':
-        this.stateT += STEP_MS;
-        if (tap) this.go('menu');
-        break;
       case 'pause':
-        if (pressed && this.paused) {
-          this.state = this.paused.state;
-          this.stateT = this.paused.t;
-          this.paused = null;
-        }
+        if (!this.paused) break;
+        buttons(pauseRects(scr), (i) => {
+          if (i === 0) { this.state = this.paused!.state; this.stateT = this.paused!.t; this.paused = null; this.pressedBtn = -1; }
+          else { this.abandon(); this.go('menu', true); }
+        }, true);
         break;
-      case 'hub':
+      case 'hub': {
         this.stateT += STEP_MS;
+        // la ventanilla necesita el proximo microjuego ya creado
+        if (!this.next && this.stateT >= (BEATS.hub - BEATS.hubVerb) * mpb) this.prepareRound();
         if (this.stateT >= BEATS.hub * mpb) this.startRound();
         break;
+      }
       case 'play':
+        if (press && inRect(pauseRect(scr), press.x, press.y)) { this.pause(); break; }
         this.tickPlay(offsetFrame(input, stage.x, stage.y));
         break;
       case 'result':
+        if (press && inRect(pauseRect(scr), press.x, press.y)) { this.pause(); break; }
         this.stateT += STEP_MS;
         if (this.stateT >= BEATS.result * mpb) {
-          if (this.outcome?.gameOver) { this.onSfx('gameover'); this.go('over'); }
-          else if (this.outcome?.speedUp) { this.onSfx('speedup'); this.go('speedup'); }
+          if (this.outcome?.gameOver) {
+            this.onSfx('gameover');
+            this.rankPos = rankPosition(this.rank, this.session.score);
+            if (this.rankPos !== null) { this.name = loadLastName().split(''); this.go('iniciales'); }
+            else this.go('over');
+          } else if (this.outcome?.speedUp) { this.onSfx('speedup'); this.go('speedup'); }
           else this.go('hub');
         }
         break;
@@ -201,15 +303,17 @@ export class Shell {
         break;
       case 'over':
         this.stateT += STEP_MS;
-        if (pressed && this.stateT > 800) {
-          this.session = this.newSession();
-          this.go('hub');
-        }
+        if (this.stateT > 500) buttons(overRects(scr), (i) => {
+          if (i === 0) this.startGame();
+          else if (i === 1) { this.rankPos = null; this.rankFromGame = true; this.go('ranking', true); }
+          else { this.abandon(); this.go('menu', true); }
+        }, true);
         break;
     }
   }
 
-  private startRound(): void {
+  /** Crea el proximo microjuego (sin correrlo) para mostrarlo en la ventanilla del intermedio. */
+  private prepareRound(): void {
     const id = this.session.nextGame();
     const mod = GAMES[id];
     if (!mod) throw new Error(`Microjuego desconocido: ${id}`);
@@ -222,8 +326,15 @@ export class Shell {
       (s) => this.onSfx(s, id),
       (s, on) => this.onLoop(s, on, id),
     );
+    this.next = { id, mod, game: mod.create(ctx), ctx, preview: null };
+  }
+
+  private startRound(): void {
+    if (!this.next) this.prepareRound();
+    const { id, mod, game, ctx } = this.next!;
+    this.next = null;
     this.play?.game.dispose?.();
-    this.play = { id, mod, game: mod.create(ctx), ctx };
+    this.play = { id, mod, game, ctx };
     this.firstInputMs = null;
     this.go('play');
   }
@@ -265,125 +376,154 @@ export class Shell {
     const stg = stageRect(scr, this.opts.coreW);
     const mpb = this.msPerBeat;
     r.resetView();
+    // el framebuffer todavia tiene el cuadro anterior: es la pantalla que se va
+    if (this.trans && !this.trans.img) this.trans.img = capture(r, scr.x, scr.y, scr.w, scr.h);
     // fuera de la pantalla 9:16 (telefonos mas largos o anchos): el mismo fondo de marca
     checkerBg(r, 0, 0, fbW, fbH, this.clock);
     r.rect(scr.x, scr.y, scr.w, scr.h, C.INK);
 
     const view = this.state === 'pause' ? this.paused!.state : this.state;
+    const t = this.state === 'pause' ? this.paused!.t : this.stateT;
     switch (view) {
       case 'power':
-        renderPower(r, scr, this.stateT, false);
+        renderPower(r, scr, t, false);
         break;
       case 'boot':
-        if (this.stateT < 150) renderPower(r, scr, this.stateT, true);
-        else renderBoot(r, scr, this.stateT - 150);
+        if (t < 150) renderPower(r, scr, t, true);
+        else renderBoot(r, scr, t - 150);
         break;
       case 'loading':
-        renderLoading(r, scr, this.stateT, this.loadProgress);
+        renderLoading(r, scr, t, this.loadProgress);
         break;
       case 'title':
-        renderTitle(r, scr, this.stateT, 60000 / 140, true);
+        renderTitle(r, scr, t, 60000 / 140, true);
         break;
       case 'menu':
-        renderMenu(r, scr, this.stateT, this.menuItems(), this.menuPressed);
+        renderMenu(r, scr, t, this.menuItems(), this.pressedBtn);
         break;
       case 'howto':
         renderHowto(r, scr);
         break;
+      case 'ranking':
+        renderRanking(r, scr, t, this.rank, this.rankPos, this.rankFromGame, this.pressedBtn);
+        break;
+      case 'iniciales':
+        renderNameEntry(r, scr, t, this.name.join(''), this.session.score, this.rankPos ?? 0, this.pressedName);
+        break;
       case 'hub':
       case 'speedup':
-        this.renderHub(r, scr, view === 'speedup', mpb);
+        this.renderHub(r, scr, stg, view === 'speedup', mpb, t);
         break;
       case 'play':
       case 'result':
         this.renderPlay(r, scr, stg, view === 'result');
         break;
       case 'over':
-        this.renderOver(r, scr);
+        renderOver(r, scr, t, this.session.score, this.session.round, this.pressedBtn);
         break;
+    }
+    // el ultimo cuadro del microjuego se achica girando hacia el intermedio / fin
+    if (this.zoomOut && t < ZOOM_OUT_MS && ['hub', 'speedup', 'over', 'iniciales'].includes(view)) {
+      const k = easeInOut(t / ZOOM_OUT_MS);
+      r.resetView();
+      r.imgX(this.zoomOut, stg.x + stg.w / 2, stg.y + stg.h / 2 + Math.round(k * 30), { sx: 1 - k * 0.98, sy: 1 - k * 0.98, rot: k * 1.4 });
     }
     if (this.state === 'pause') {
       r.resetView();
       dim(r, scr, 10);
-      const cx = scr.x + scr.w / 2, cy = scr.y + Math.floor(scr.h / 2);
-      r.text('Pausa.', cx, cy - 34, C.WHITE, { align: 'center', font: display.at(24), outline: C.INK });
-      r.text('La fila te espera.', cx, cy - 4, C.CREAM, { align: 'center', font: display.at(16), outline: C.INK });
-      r.text('Tocá para seguir', cx, cy + 26, C.YELLOW, { align: 'center', font: display.at(16), outline: C.INK });
+      renderPause(r, scr, this.pressedBtn);
+    }
+    // transicion de pantalla: la anterior se achica girando sobre la nueva
+    if (this.trans?.img) {
+      const k = easeInOut(clamp01(this.trans.t / SCREEN_TRANS_MS));
+      r.resetView();
+      r.imgX(this.trans.img, scr.x + scr.w / 2, scr.y + scr.h / 2, { sx: 1 - k, sy: 1 - k, rot: -k * 1.2 });
     }
   }
 
   private menuItems(): MenuItem[] {
     return [
       { id: 'play', label: 'Jugar' },
-      { id: 'howto', label: 'Cómo se juega' },
+      { id: 'ranking', label: '    Ranking' },
+      { id: 'howto', label: 'Cómo jugar' },
       { id: 'sound', label: `Sonido: ${this.soundOn ? 'sí' : 'no'}` },
     ];
   }
 
-  private renderHub(r: Renderer, scr: Rect, speedup: boolean, mpb: number): void {
+  private renderHub(r: Renderer, scr: Rect, stg: Rect, speedup: boolean, mpb: number, t: number): void {
     const cx = scr.x + scr.w / 2;
-    const beat = this.stateT / mpb;
+    const beat = t / mpb;
     const bounce = beat % 1 < 0.2 ? -2 : 0;
     checkerBg(r, scr.x, scr.y, scr.w, scr.h, this.clock);
-    // tarjeta del pedido
-    r.rect(scr.x + 16, scr.y + 22, scr.w - 32, 56, C.CREAM);
-    r.frame(scr.x + 16, scr.y + 22, scr.w - 32, 56, C.INK);
-    r.text(`Pedido ${this.session.round + 1}`, cx, scr.y + 30 + bounce, C.ORANGE, { align: 'center', font: display.at(24), outline: C.INK });
-    const h = gfx.get('ui/corazon');
-    for (let i = 0; i < 3; i++) r.img(h, cx - 10 + i * 10, scr.y + 64, { frame: i < this.session.lives ? 0 : 1 });
-    r.text(String(this.session.score), scr.x + scr.w - 22, scr.y + 61, C.INK, { align: 'right' });
-    // Quillito reacciona al ultimo pedido y marca el pulso
+    // tarjeta del pedido: cae al empezar el intermedio
+    const drop = Math.round((1 - easeOutBack(clamp01(t / 300))) * -70);
+    panel(r, scr.x + 16, scr.y + 10 + drop, scr.w - 32, 60);
+    r.text(`Pedido ${this.session.round + 1}`, cx, scr.y + 18 + drop + bounce, C.ORANGE, { align: 'center', font: display.at(24), outline: C.INK });
+    const lostNow = this.outcome?.result === 'lose' && this.session.round > 0 && !speedup ? t : null;
+    drawLives(r, scr.x + 30, scr.y + 60 + drop, this.session.lives, lostNow);
+    r.text(String(this.session.score), scr.x + scr.w - 26, scr.y + 50 + drop, C.INK, { align: 'right', font: display.at(16) });
+    const verbAt = (BEATS.hub - BEATS.hubVerb) * mpb;
+    const zoomAt = (BEATS.hub - BEATS.zoom) * mpb;
+    const showNext = !speedup && t >= verbAt && this.next;
+    // Quillito reacciona al ultimo pedido; cuando aparece la ventanilla se corre y la señala
     const last = this.session.round === 0 ? null : this.outcome?.result;
     const alt = Math.floor(beat * 2) % 2;
-    const pose = speedup ? (alt ? Q.festeja2 : Q.festeja1) : last === 'win' ? (alt ? Q.festeja2 : Q.festeja1) : last === 'lose' ? (alt ? Q.triste2 : Q.triste1) : alt ? Q.quieto2 : Q.quieto1;
-    r.ellipse(cx - 24, scr.y + 262, 48, 9, C.ORANGE_DARK);
-    r.img(gfx.get('characters/quillito'), cx, scr.y + 265 + bounce, { frame: pose });
-    // Consigna grande en el ultimo tramo del intermedio
-    const verbAt = (BEATS.hub - BEATS.hubVerb) * mpb;
-    if (!speedup && this.stateT >= verbAt) {
-      const verb = GAMES[this.session.peekNext()]?.meta.verb ?? '';
-      cartel(r, cx, scr.y + 128, verb, this.stateT - verbAt, mpb);
+    let pose: number = speedup ? (alt ? Q.festeja2 : Q.festeja1) : last === 'win' ? (alt ? Q.festeja2 : Q.festeja1) : last === 'lose' ? (alt ? Q.triste2 : Q.triste1) : alt ? Q.quieto2 : Q.quieto1;
+    let qx = cx;
+    if (showNext) {
+      const k = easeOutBack(clamp01((t - verbAt) / 180));
+      qx = Math.round(cx + k * 52);
+      pose = Q.senala;
+    }
+    r.ellipse(qx - 24, scr.y + 262, 48, 9, C.ORANGE_DARK);
+    r.img(gfx.get('characters/quillito'), qx, scr.y + 265 + bounce, { frame: pose, flipX: showNext ? true : false });
+    if (showNext && this.next) {
+      // ventanilla con el primer cuadro del proximo microjuego
+      if (!this.next.preview) this.next.preview = bake(stg.w, stg.h, stg.w >> 1, stg.h >> 1, (rr) => this.next!.game.render(rr));
+      const pop = easeOutBack(clamp01((t - verbAt) / 200));
+      const z = easeInOut(clamp01((t - zoomAt) / (BEATS.zoom * mpb)));
+      const s0 = PREVIEW.scale * pop;
+      const s = s0 + (1 - s0) * z;
+      const px = cx + PREVIEW.dx + (stg.x + stg.w / 2 - (cx + PREVIEW.dx)) * z;
+      const py = scr.y + PREVIEW.y + (stg.y + stg.h / 2 - (scr.y + PREVIEW.y)) * z;
+      if (s > 0.05) {
+        const w = Math.round(stg.w * s), h = Math.round(stg.h * s);
+        const fx = Math.round(px - w / 2), fy = Math.round(py - h / 2);
+        // marco blanco que termina siendo el marco del escenario
+        r.rect(fx - 6, fy - 6, w + 12, h + 12, C.INK);
+        r.rect(fx - 5, fy - 5, w + 10, h + 10, C.WHITE);
+        r.imgX(this.next.preview, px, py, { sx: s, sy: s });
+      }
+      // la consigna acompaña a la ventanilla y termina donde sigue durante el juego
+      const cy = scr.y + 116 + (stg.y + 40 - (scr.y + 116)) * z;
+      cartel(r, cx, Math.round(cy), this.next.mod.meta.verb, t - verbAt, mpb);
       return;
     }
-    if (speedup) cartel(r, cx, scr.y + 128, 'Hora pico!', this.stateT, mpb);
-    else r.text(this.session.round === 0 ? 'Dale, arrancamos.' : 'Atento...', cx, scr.y + 120, C.WHITE, { align: 'center', font: display.at(20), outline: C.INK });
+    if (speedup) cartel(r, cx, scr.y + 128, 'Hora pico!', t, mpb);
+    else r.text(this.session.round === 0 ? 'Arrancamos.' : 'Otro pedido.', cx, scr.y + 112, C.WHITE, { align: 'center', font: display.at(20), outline: C.INK });
   }
 
   private renderPlay(r: Renderer, scr: Rect, stg: Rect, showResult: boolean): void {
     const p = this.play;
     if (!p) return;
-    const lost = showResult && this.outcome?.result === 'lose';
+    const lostAge = showResult && this.outcome?.result === 'lose' ? this.stateT : null;
     r.resetView();
     checkerBg(r, scr.x, scr.y, scr.w, scr.h, this.clock);
-    topBar(r, scr, this.session.lives, this.session.round + (showResult ? 0 : 1), lost, this.clock);
-    // Escenario del microjuego; entra con un iris desde el centro (~0,25 s, medido en WarioWare)
-    const IRIS = 250;
-    const iris = !showResult && p.ctx.t < IRIS;
+    topBar(r, scr, this.session.lives, this.session.round + (showResult ? 0 : 1), lostAge);
+    // Escenario del microjuego (entra con el zoom de la ventanilla del intermedio)
     r.setView(stg.x, stg.y, stg.w, stg.h);
-    if (iris) r.pushMask({ poly: circlePoly(stg.w / 2, stg.h / 2, 8 + (Math.hypot(stg.w, stg.h) / 2) * (p.ctx.t / IRIS)) });
     p.game.render(r);
-    if (iris) r.popMask();
     r.resetView();
     stageFrame(r, stg);
+    if (showResult) this.stageShot = capture(r, stg.x - 6, stg.y - 6, stg.w + 12, stg.h + 12);
     // Consigna: sigue el cartel del intermedio durante el primer beat y se va de golpe
     if (!showResult && p.ctx.t < BEATS.instr * p.ctx.msPerBeat) cartel(r, stg.x + stg.w / 2, stg.y + 40, p.mod.meta.verb, 1000 + p.ctx.t, p.ctx.msPerBeat);
     // Temporizador inferior
     const bottom: Rect = { x: scr.x, y: stg.y + stg.h + 5, w: scr.w, h: scr.y + scr.h - (stg.y + stg.h + 5) };
     drawTimer(r, bottom, Math.min(p.ctx.t, p.ctx.totalMs), p.ctx.totalMs, p.ctx.msPerBeat, p.ctx.t >= p.ctx.totalMs);
     if (showResult && this.outcome?.result === 'win') {
-      r.text(`+${this.outcome.points}`, stg.x + stg.w - 6, stg.y + 6, C.YELLOW, { align: 'right', font: display.at(16), outline: C.INK });
+      const k = clamp01(this.stateT / 250);
+      r.text(`+${this.outcome.points}`, stg.x + stg.w - 6, stg.y + 6 - Math.round(easeOutBack(k) * 4), C.YELLOW, { align: 'right', font: display.at(20), outline: C.INK });
     }
-  }
-
-  private renderOver(r: Renderer, scr: Rect): void {
-    const cx = scr.x + scr.w / 2;
-    checkerBg(r, scr.x, scr.y, scr.w, scr.h, this.clock);
-    r.rect(scr.x + 16, scr.y + 40, scr.w - 32, 96, C.CREAM);
-    r.frame(scr.x + 16, scr.y + 40, scr.w - 32, 96, C.INK);
-    r.text('Uh. Otra vuelta?', cx, scr.y + 52, C.ORANGE, { align: 'center', font: display.at(20), outline: C.INK });
-    r.text(`${this.session.score} puntos`, cx, scr.y + 84, C.INK, { align: 'center', font: display.at(20) });
-    r.text('SOLO EN KIDDO.', cx, scr.y + 116, C.BLUE, { align: 'center' });
-    r.img(gfx.get('characters/quillito'), cx, scr.y + 265, { frame: Math.floor(this.stateT / 428) % 2 ? Q.triste2 : Q.triste1 });
-    if (this.stateT > 800 && Math.floor(this.stateT / 450) % 2 === 0) r.text('Tocá para reintentar', cx, scr.y + 280, C.WHITE, { align: 'center', font: display.at(16), outline: C.INK });
   }
 }

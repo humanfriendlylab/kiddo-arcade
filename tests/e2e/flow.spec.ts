@@ -82,3 +82,29 @@ test('el cuadro final es opaco y sin errores de mezcla', async ({ page }) => {
   await k.until(page, (s) => s.state === 'play' && s.t > 2000);
   expect(await page.evaluate(() => (window as any).__kiddo.fbOpaque())).toBe(true);
 });
+
+test('récord: iniciales -> ranking guardado -> menú', async ({ page }) => {
+  await k.open(page, `seed=21&${VJ}&speed=0`);
+  const s = await k.until(page, (s) => s.state === 'play');
+  // gana la primera ronda (tap en el centro de la ventana) y pierde las demás por tiempo
+  const c = s.debug!.windowCenter;
+  await page.evaluate((c) => { const a = (window as any).__kiddo; while (a.state().t < c) a.step(1); }, c);
+  await k.press(page, 80, 150);
+  await k.release(page, 80, 150);
+  await k.until(page, (s) => s.state === 'iniciales', 8000);
+  await k.step(page, 30);
+  const tap = async (x: number, y: number) => { await k.press(page, x, y); await k.step(page, 1); await k.release(page, x, y); await k.step(page, 2); };
+  // flecha de arriba de la primera letra (pantalla 48,130 = escenario 38,90): A -> B
+  await tap(38, 90);
+  // Listo (pantalla 90,246)
+  await tap(80, 206);
+  expect((await k.state(page)).state).toBe('ranking');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kiddo.ranking.v1') ?? '[]'));
+  expect(saved).toHaveLength(1);
+  expect(saved[0].name).toBe('BAA');
+  expect(saved[0].score).toBeGreaterThan(0);
+  // Menú (segundo botón, pantalla 130,296)
+  await k.step(page, 30);
+  await tap(120, 256);
+  expect((await k.state(page)).state).toBe('menu');
+});

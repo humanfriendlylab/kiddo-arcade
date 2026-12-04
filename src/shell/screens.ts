@@ -6,7 +6,7 @@ import { C, packABGR } from '../engine/palette';
 import { gfx } from '../assets/gfx';
 import { display } from '../assets/fonts';
 import type { Rect } from './layout';
-import { button, checkerBg, sunburst, type ButtonState } from './ui';
+import { button, checkerBg, drawLives, sunburst, type ButtonState } from './ui';
 
 /** Cuadros de Quillito grande por nombre (characters/quillito). */
 export const Q = { quieto1: 0, quieto2: 1, parpadeo: 2, festeja1: 3, festeja2: 4, triste1: 5, triste2: 6, senala: 7 } as const;
@@ -86,7 +86,7 @@ export function renderBoot(r: Renderer, scr: Rect, t: number): void {
     r.rect(sx - s, sy, s * 2 + 1, 1, C.WHITE);
     r.rect(sx, sy - s, 1, s * 2 + 1, C.WHITE);
   }
-  if (t > BOOT.chime) r.text('KIDDO GAMES', cx, cy + 26, C.SKY_LIGHT, { align: 'center' });
+  if (t > BOOT.chime) r.text('Kiddo Games', cx, cy + 22, C.SKY_LIGHT, { align: 'center', font: display.at(16) });
 }
 
 /**
@@ -155,51 +155,191 @@ export function drawTitle(r: Renderer, cx: number, cy: number, t: number, intro 
   r.img(g, cx + sx, cy + sy, { frame });
 }
 
+/** Centro del logo en titulo y menu: de ahi salen los rayos del fondo. */
+export const LOGO_Y = 70;
+
+/** Fondo de rayos que nacen del centro del logo (celestes, como el cielo de Kiddo). */
+function logoRays(r: Renderer, scr: Rect, t: number): void {
+  sunburst(r, scr, scr.x + scr.w / 2, scr.y + LOGO_Y, t, C.SKY, C.SKY_LIGHT);
+}
+
+/** Piso a cuadros con borde de tinta desde y hasta abajo. */
+function floor(r: Renderer, scr: Rect, fy: number, t = 0): void {
+  checkerBg(r, scr.x, fy, scr.w, scr.y + scr.h - fy, t);
+  r.rect(scr.x, fy, scr.w, 2, C.INK);
+}
+
 export function renderTitle(r: Renderer, scr: Rect, t: number, beatMs: number, showTap: boolean): void {
   const cx = scr.x + scr.w / 2;
-  sunburst(r, scr, cx, scr.y + 140, t, C.SKY, C.SKY_LIGHT);
+  logoRays(r, scr, t);
   const bob = Math.floor(t / (beatMs / 2)) % 2;
-  drawTitle(r, cx, scr.y + 74 + (t >= TITLE.idle ? bob : 0), t);
-  // piso a cuadros
+  drawTitle(r, cx, scr.y + LOGO_Y + (t >= TITLE.idle ? bob : 0), t);
   const fy = scr.y + scr.h - 56;
-  checkerBg(r, scr.x, fy, scr.w, scr.y + scr.h - fy, 0);
-  r.rect(scr.x, fy, scr.w, 2, C.INK);
+  floor(r, scr, fy);
   const blink = t % 3000 > 2850;
   r.ellipse(cx - 22, fy - 3, 44, 7, C.BLUE_MID);
-  r.img(gfx.get('characters/quillito'), cx, fy, { frame: blink ? Q.parpadeo : bob ? Q.quieto2 : Q.quieto1 });
+  // Quillito entra de un salto despues del golpe del titulo
+  const hop = t < TITLE.slam ? 200 : t < TITLE.slam + 260 ? Math.round(Math.sin(((t - TITLE.slam) / 260) * Math.PI) * 10) : 0;
+  if (t >= TITLE.slam) r.img(gfx.get('characters/quillito'), cx, fy - hop, { frame: hop ? Q.festeja1 : blink ? Q.parpadeo : bob ? Q.quieto2 : Q.quieto1 });
   if (showTap && t >= TITLE.idle) {
     const s = 0.5 + 0.5 * Math.sin((t / beatMs) * Math.PI);
     r.text('Tocá para jugar', cx, fy + 18, s > 0.25 ? C.WHITE : C.YELLOW, { align: 'center', font: display.at(20), outline: C.INK });
   }
-  r.text('SOLO EN KIDDO.', cx, scr.y + scr.h - 12, C.INK, { align: 'center', outline: C.CREAM });
+  r.text('Solo en Kiddo.', cx, scr.y + scr.h - 18, C.CREAM, { align: 'center', font: display.at(16), outline: C.INK });
 }
 
-export interface MenuItem { id: 'play' | 'howto' | 'sound'; label: string }
+export interface MenuItem { id: 'play' | 'ranking' | 'howto' | 'sound'; label: string }
 
+/** Botones del menu (a la derecha; Quillito ocupa la izquierda sobre el piso). */
 export function menuRects(scr: Rect): Rect[] {
-  return [0, 1, 2].map((i) => ({ x: scr.x + 26, y: scr.y + 132 + i * 34, w: scr.w - 52, h: 28 }));
+  return [0, 1, 2, 3].map((i) => ({ x: scr.x + 78, y: scr.y + 136 + i * 31, w: 96, h: 26 }));
 }
 
 export function renderMenu(r: Renderer, scr: Rect, t: number, items: MenuItem[], pressed: number): void {
   const cx = scr.x + scr.w / 2;
-  sunburst(r, scr, cx, scr.y + 140, t, C.SKY, C.SKY_LIGHT);
-  drawTitle(r, cx, scr.y + 66, t, false);
-  menuRects(scr).forEach((b, i) => {
-    const st: ButtonState = pressed === i ? 'presionado' : 'normal';
-    button(r, b, items[i].label, st, i === 0);
-  });
+  logoRays(r, scr, t);
+  drawTitle(r, cx, scr.y + LOGO_Y, t, false);
   const fy = scr.y + scr.h - 30;
-  checkerBg(r, scr.x, fy, scr.w, scr.y + scr.h - fy, 0);
-  r.rect(scr.x, fy, scr.w, 2, C.INK);
-  r.img(gfx.get('characters/quillito'), scr.x + scr.w - 30, fy + 4, { frame: Math.floor(t / 428) % 2 ? Q.festeja2 : Q.festeja1 });
+  floor(r, scr, fy);
+  // Quillito grande a la izquierda: saluda y salta al pulso
+  const beat = t / (60000 / 140);
+  const hop = beat % 2 < 0.25 ? 3 : 0;
+  r.ellipse(scr.x + 18, fy - 3, 44, 7, C.BLUE_MID);
+  r.img(gfx.get('characters/quillito'), scr.x + 40, fy - hop, { frame: Math.floor(beat) % 2 ? Q.festeja2 : Q.festeja1 });
+  // botones: entran escalonados desde la derecha con rebote
+  menuRects(scr).forEach((b, i) => {
+    const k = Math.max(0, Math.min(1, (t - 80 - i * 70) / 320));
+    const dx = Math.round((1 - easeOutBack(k)) * 120);
+    const st: ButtonState = pressed === i ? 'presionado' : 'normal';
+    button(r, { ...b, x: b.x + dx }, items[i].label, st, i === 0);
+    if (items[i].id === 'ranking') r.img(gfx.get('ui/trofeo'), b.x + dx + 12, b.y + 20);
+  });
 }
 
 export function renderHowto(r: Renderer, scr: Rect): void {
   const cx = scr.x + scr.w / 2;
   r.rect(scr.x, scr.y, scr.w, scr.h, C.CREAM);
-  r.text('Cómo se juega', cx, scr.y + 20, C.ORANGE, { align: 'center', font: display.at(24), outline: C.INK });
+  r.text('Cómo jugar', cx, scr.y + 16, C.ORANGE, { align: 'center', font: display.at(24), outline: C.INK });
   const f = display.at(16);
-  const lines = ['Hacé lo que dice', 'la pantalla antes de', 'que Quillito toque', 'la campana.', '', 'Tocá · Mantené', 'Deslizá · Arrastrá', '', '3 vidas.', 'Cada 3 pedidos:', 'hora pico.'];
-  lines.forEach((l, i) => r.text(l, cx, scr.y + 62 + i * (f.lineHeight + 2), C.INK, { align: 'center', font: f }));
-  r.text('Tocá para volver', cx, scr.y + scr.h - 30, C.BLUE, { align: 'center', font: f });
+  const lines = ['Hacé lo que dice', 'antes de que Quillito', 'toque la campana.', '', 'Tocá, mantené,', 'deslizá o arrastrá.', '', 'Cada error se come', 'una burger.', '', 'Cada 3 pedidos,', 'hora pico.'];
+  let y = scr.y + 54;
+  for (const l of lines) {
+    if (!l) { y += f.lineHeight >> 1; continue; }
+    r.text(l, cx, y, C.INK, { align: 'center', font: f });
+    y += f.lineHeight;
+  }
+  drawLives(r, cx - 17, y + 30, 3);
+  r.text('Tocá para volver', cx, scr.y + scr.h - 18, C.BLUE, { align: 'center', font: f });
+}
+
+/** Panel crema con borde (tarjetas de pausa, fin y ranking). */
+export function panel(r: Renderer, x: number, y: number, w: number, h: number): void {
+  const g = gfx.get('ui/boton');
+  r.nine(g, 0, g.spec.nineSlice ?? [6, 6, 8, 6], x, y, w, h);
+}
+
+/** Botones de pausa: Seguir (donde estaba "tocá para seguir") y Menú. */
+export function pauseRects(scr: Rect): Rect[] {
+  return [0, 1].map((i) => ({ x: scr.x + 30, y: scr.y + 128 + i * 36, w: scr.w - 60, h: 28 }));
+}
+
+export function renderPause(r: Renderer, scr: Rect, pressed: number): void {
+  const cx = scr.x + scr.w / 2;
+  panel(r, scr.x + 18, scr.y + 66, scr.w - 36, 146);
+  r.text('Pausa', cx, scr.y + 78, C.ORANGE, { align: 'center', font: display.at(24), outline: C.INK });
+  r.text('La fila te espera.', cx, scr.y + 104, C.INK, { align: 'center', font: display.at(16) });
+  const [a, b] = pauseRects(scr);
+  button(r, a, 'Seguir', pressed === 0 ? 'presionado' : 'normal', true);
+  button(r, b, 'Menú', pressed === 1 ? 'presionado' : 'normal');
+}
+
+/** Fin de partida: Otra vuelta, Ranking y Menú. */
+export function overRects(scr: Rect): Rect[] {
+  return [0, 1, 2].map((i) => ({ x: scr.x + 30, y: scr.y + 128 + i * 34, w: scr.w - 60, h: 28 }));
+}
+
+export function renderOver(r: Renderer, scr: Rect, t: number, score: number, orders: number, pressed: number): void {
+  const cx = scr.x + scr.w / 2;
+  checkerBg(r, scr.x, scr.y, scr.w, scr.y + scr.h, t);
+  const drop = Math.round((1 - easeOutBack(Math.min(1, t / 380))) * -90);
+  panel(r, scr.x + 16, scr.y + 22 + drop, scr.w - 32, 96);
+  r.text('Se cerró la cocina', cx, scr.y + 32 + drop, C.ORANGE, { align: 'center', font: display.at(20), outline: C.INK });
+  r.text(`${score} ${score === 1 ? 'punto' : 'puntos'}`, cx, scr.y + 60 + drop, C.INK, { align: 'center', font: display.at(24) });
+  r.text(`${orders} ${orders === 1 ? 'pedido' : 'pedidos'}`, cx, scr.y + 88 + drop, C.SLATE, { align: 'center', font: display.at(16) });
+  if (t > 500) overRects(scr).forEach((b, i) => button(r, b, ['Otra vuelta', 'Ranking', 'Menú'][i], pressed === i ? 'presionado' : 'normal', i === 0));
+  r.img(gfx.get('characters/quillito'), cx, scr.y + scr.h, { frame: Math.floor(t / 428) % 2 ? Q.triste2 : Q.triste1 });
+}
+
+/** Ruedas de iniciales: flecha arriba, letra, flecha abajo (3 columnas) y boton Listo. */
+export function nameRects(scr: Rect): { up: Rect[]; down: Rect[]; ok: Rect } {
+  const cx = scr.x + scr.w / 2;
+  const col = (i: number) => cx - 17 + (i - 1) * 42;
+  return {
+    up: [0, 1, 2].map((i) => ({ x: col(i), y: scr.y + 118, w: 34, h: 24 })),
+    down: [0, 1, 2].map((i) => ({ x: col(i), y: scr.y + 186, w: 34, h: 24 })),
+    ok: { x: scr.x + 40, y: scr.y + 232, w: scr.w - 80, h: 28 },
+  };
+}
+
+function arrow(r: Renderer, b: Rect, up: boolean, on: boolean): void {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  const s = up ? -1 : 1;
+  r.fillPoly([cx - 9, cy - 4 * s, cx + 9, cy - 4 * s, cx, cy + 6 * s], C.INK);
+  r.fillPoly([cx - 6, cy - 3 * s, cx + 6, cy - 3 * s, cx, cy + 4 * s], on ? C.YELLOW : C.ORANGE);
+}
+
+export function renderNameEntry(r: Renderer, scr: Rect, t: number, name: string, score: number, pos: number, pressed: string | null): void {
+  const cx = scr.x + scr.w / 2;
+  logoRays(r, scr, t);
+  panel(r, scr.x + 12, scr.y + 18, scr.w - 24, 270);
+  // fila "trofeo + Puesto N" centrada
+  const f16 = display.at(16), place = `Puesto ${pos + 1}`, rowW = 24 + r.measure(place, f16);
+  r.img(gfx.get('ui/trofeo'), cx - rowW / 2 + 10, scr.y + 46 + (Math.floor(t / 214) % 2));
+  r.text(place, cx - rowW / 2 + 24, scr.y + 30, C.ORANGE_DARK, { align: 'left', font: f16 });
+  r.text('Nuevo récord', cx, scr.y + 52, C.ORANGE, { align: 'center', font: display.at(20), outline: C.INK });
+  r.text(`${score} ${score === 1 ? 'punto' : 'puntos'}`, cx, scr.y + 78, C.INK, { align: 'center', font: f16 });
+  r.text('Dejá tus iniciales', cx, scr.y + 96, C.SLATE, { align: 'center', font: f16 });
+  const R = nameRects(scr);
+  for (let i = 0; i < 3; i++) {
+    arrow(r, R.up[i], true, pressed === `u${i}`);
+    arrow(r, R.down[i], false, pressed === `d${i}`);
+    const b = { x: R.up[i].x, y: scr.y + 146, w: 34, h: 36 };
+    r.rect(b.x, b.y, b.w, b.h, C.INK);
+    r.rect(b.x + 2, b.y + 2, b.w - 4, b.h - 4, C.WHITE);
+    const f = display.at(24);
+    r.text(name[i], b.x + b.w / 2, b.y + Math.floor((b.h - f.bodyHeight) / 2), C.BLUE, { align: 'center', font: f });
+  }
+  button(r, R.ok, 'Listo', pressed === 'ok' ? 'presionado' : 'normal', true);
+}
+
+/** Tabla de ranking. `fromGame`: botones Otra vuelta / Menú; si no, Volver. */
+export function rankingRects(scr: Rect, fromGame: boolean): Rect[] {
+  return fromGame
+    ? [0, 1].map((i) => ({ x: scr.x + 12 + i * 80, y: scr.y + scr.h - 38, w: 76, h: 28 }))
+    : [{ x: scr.x + 40, y: scr.y + scr.h - 38, w: scr.w - 80, h: 28 }];
+}
+
+export function renderRanking(r: Renderer, scr: Rect, t: number, list: { name: string; score: number }[], highlight: number | null, fromGame: boolean, pressed: number): void {
+  const cx = scr.x + scr.w / 2;
+  logoRays(r, scr, t);
+  panel(r, scr.x + 8, scr.y + 10, scr.w - 16, 262);
+  r.img(gfx.get('ui/trofeo'), scr.x + 30, scr.y + 38);
+  r.text('Ranking', cx + 10, scr.y + 20, C.ORANGE, { align: 'center', font: display.at(24), outline: C.INK });
+  const f = display.at(16);
+  if (!list.length) {
+    ['Todavía no hay récords.', 'Jugá y dejá', 'tus iniciales.'].forEach((l, i) => r.text(l, cx, scr.y + 110 + i * 20, C.INK, { align: 'center', font: f }));
+  }
+  list.forEach((e, i) => {
+    const y = scr.y + 54 + i * 20;
+    const k = Math.max(0, Math.min(1, (t - i * 40) / 200)); // filas que entran en cascada
+    if (k <= 0) return;
+    const dx = Math.round((1 - k) * 40);
+    if (i === highlight && Math.floor(t / 300) % 2 === 0) r.rect(scr.x + 14, y - 3, scr.w - 28, 18, C.YELLOW);
+    const col = i < 3 ? [C.ORANGE, C.BLUE, C.ORANGE_DARK][i] : C.INK;
+    r.text(`${i + 1}.`, scr.x + 36 + dx, y, col, { align: 'right', font: f });
+    r.text(e.name, scr.x + 44 + dx, y, C.INK, { align: 'left', font: f });
+    r.text(String(e.score), scr.x + scr.w - 20 + dx, y, C.INK, { align: 'right', font: f });
+  });
+  const labels = fromGame ? ['Jugar', 'Menú'] : ['Volver'];
+  rankingRects(scr, fromGame).forEach((b, i) => button(r, b, labels[i], pressed === i ? 'presionado' : 'normal', i === 0));
 }
