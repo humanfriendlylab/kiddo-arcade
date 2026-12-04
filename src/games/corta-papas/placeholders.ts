@@ -71,7 +71,7 @@ registerPlaceholder('corta-papas/baston', (r, f) => {
 });
 
 // ------------------------------------------------------------------ cuchillo + guante
-// Cuadro 40x150, ancla (12,50) = filo del cuchillo sobre la linea media de la papa.
+// Cuadro 48x150, ancla (12,50) = filo del cuchillo sobre la linea media de la papa.
 // Cuadros: arriba (levantado, listo) y abajo (golpe: el filo apoya en la linea de corte).
 function knife(r: Renderer, dy: number): void {
   const bx = (y: number) => 12 + (y - 50) * 0.07; // la hoja apenas inclinada hacia la mano
@@ -113,29 +113,30 @@ function knife(r: Renderer, dy: number): void {
 registerPlaceholder('corta-papas/cuchillo', (r, f) => knife(r, f === 0 ? -9 : 0));
 
 // ------------------------------------------------------------------ guante que sostiene
-// Cuadro 44x44, ancla (20,22) = borde izquierdo de la papa sobre su linea media.
+// Cuadro 60x44, ancla (36,22) = borde izquierdo de la papa sobre su linea media.
+// La manga ocupa los 16+ px de la izquierda: arranca fuera del escenario.
 // Cuadros: agarra (dedos sobre la punta izquierda) y suelta (mano abierta, levantada).
 registerPlaceholder('corta-papas/guante', (r, f) => {
-  const up = f === 1 ? -6 : 0;
+  const up = f === 1 ? -6 : 0, X = 16;
   // brazo naranja que entra desde la izquierda
-  r.rect(0, 22 + up, 8, 16, C.ORANGE);
-  r.rect(0, 33 + up, 8, 5, C.ORANGE_DARK);
-  r.rect(0, 21 + up, 8, 1, C.INK);
-  r.rect(0, 38 + up, 8, 1, C.INK);
-  r.ellipse(4, 18 + up, 12, 24, C.WHITE, C.INK); // puño
-  r.ellipse(8, 8 + up, 22, 28, C.WHITE, C.INK); // palma (del lado de atras de la papa)
+  r.rect(0, 22 + up, X + 8, 16, C.ORANGE);
+  r.rect(0, 33 + up, X + 8, 5, C.ORANGE_DARK);
+  r.rect(0, 21 + up, X + 8, 1, C.INK);
+  r.rect(0, 38 + up, X + 8, 1, C.INK);
+  r.ellipse(X + 4, 18 + up, 12, 24, C.WHITE, C.INK); // puño
+  r.ellipse(X + 8, 8 + up, 22, 28, C.WHITE, C.INK); // palma (del lado de atras de la papa)
   if (f === 0) {
     // tres dedos apoyados arriba de la papa, apuntando a la derecha
     for (let i = 0; i < 3; i++) {
       const y = 9 + i * 7;
-      r.ellipse(18, y, 20 - i * 2, 8, C.WHITE, C.INK);
-      r.rect(20, y + 5, 12 - i * 2, 1, C.CREAM);
+      r.ellipse(X + 18, y, 20 - i * 2, 8, C.WHITE, C.INK);
+      r.rect(X + 20, y + 5, 12 - i * 2, 1, C.CREAM);
     }
-    r.ellipse(14, 30, 12, 9, C.WHITE, C.INK); // pulgar abajo
+    r.ellipse(X + 14, 30, 12, 9, C.WHITE, C.INK); // pulgar abajo
   } else {
-    for (let i = 0; i < 3; i++) r.ellipse(14 + i * 7, 0 + i, 8, 14, C.WHITE, C.INK); // dedos abiertos
+    for (let i = 0; i < 3; i++) r.ellipse(X + 14 + i * 7, 0 + i, 8, 14, C.WHITE, C.INK); // dedos abiertos
   }
-  r.rect(12, 14 + up, 2, 10, C.CREAM);
+  r.rect(X + 12, 14 + up, 2, 10, C.CREAM);
 });
 
 // ------------------------------------------------------------------ tabla
