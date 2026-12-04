@@ -107,16 +107,59 @@ export function renderLoading(r: Renderer, scr: Rect, t: number, progress: numbe
   r.rect(scr.x + 32, cy + 30, Math.round((scr.w - 64) * progress), 4, C.ORANGE);
 }
 
-function logoBlock(r: Renderer, cx: number, y: number, bob: number): void {
-  r.img(gfx.get('brand/kiddo-sello'), cx, y + 48 + bob);
-  r.text('ARCADE', cx, y + 100, C.WHITE, { align: 'center', font: display.at(24), outline: C.INK });
+/**
+ * Titulo animado KIDDO'S MINIGAME MANIA (brand/titulo), en ms desde que aparece:
+ * la estrella explota girando, MINIGAME entra de la izquierda, MANIA de la derecha,
+ * Kiddo's cae de arriba, golpe con flash blanco y temblor, y queda en reposo con un
+ * barrido de brillo + destellos que se repite (cuadros brillo-1..8).
+ */
+export const TITLE = {
+  star: [0, 300], minigame: [180, 460], mania: [320, 600], kiddos: [520, 800],
+  slam: 800, flash: 100, shake: 260, idle: 1300, shineEvery: 2600, shineMs: 60,
+} as const;
+const TF = { completo: 0, estrella: 1, kiddos: 2, minigame: 3, mania: 4, silueta: 5, brillo: 6, brillos: 8 } as const;
+const clamp01 = (k: number) => Math.max(0, Math.min(1, k));
+const easeOutBack = (k: number) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
+
+/** Dibuja el titulo centrado en (cx, cy). `t` = ms desde que aparece; sin intro arranca en reposo. */
+export function drawTitle(r: Renderer, cx: number, cy: number, t: number, intro = true): void {
+  const g = gfx.get('brand/titulo');
+  if (!intro) t += TITLE.idle;
+  if (t < TITLE.slam) {
+    const k = clamp01((t - TITLE.star[0]) / (TITLE.star[1] - TITLE.star[0]));
+    if (k > 0) r.imgX(g, cx, cy, { frame: TF.estrella, sx: Math.max(0.05, easeOutBack(k)), rot: (1 - k) * -0.7 });
+    const slide = (frame: number, [a, b]: readonly [number, number], dx: number, dy: number) => {
+      if (t < a) return;
+      const e = 1 - easeOutBack(clamp01((t - a) / (b - a)));
+      r.img(g, Math.round(cx + dx * e), Math.round(cy + dy * e), { frame });
+    };
+    slide(TF.minigame, TITLE.minigame, -190, 0);
+    slide(TF.mania, TITLE.mania, 190, 0);
+    slide(TF.kiddos, TITLE.kiddos, 0, -110);
+    return;
+  }
+  const since = t - TITLE.slam;
+  // temblor del golpe: 2 px que se apagan
+  const amp = since < TITLE.shake ? Math.round(2 * (1 - since / TITLE.shake)) : 0;
+  const sx = amp * (Math.floor(since / 33) % 2 ? 1 : -1), sy = amp * (Math.floor(since / 50) % 2 ? -1 : 1);
+  if (since < TITLE.flash) {
+    r.img(g, cx + sx, cy + sy, { frame: TF.estrella });
+    r.img(g, cx + sx, cy + sy, { frame: TF.silueta });
+    return;
+  }
+  let frame: number = TF.completo;
+  if (t >= TITLE.idle) {
+    const ph = (t - TITLE.idle) % TITLE.shineEvery;
+    if (ph < TF.brillos * TITLE.shineMs) frame = TF.brillo + Math.floor(ph / TITLE.shineMs);
+  }
+  r.img(g, cx + sx, cy + sy, { frame });
 }
 
 export function renderTitle(r: Renderer, scr: Rect, t: number, beatMs: number, showTap: boolean): void {
   const cx = scr.x + scr.w / 2;
   sunburst(r, scr, cx, scr.y + 140, t, C.SKY, C.SKY_LIGHT);
   const bob = Math.floor(t / (beatMs / 2)) % 2;
-  logoBlock(r, cx, scr.y + 12, bob);
+  drawTitle(r, cx, scr.y + 74 + (t >= TITLE.idle ? bob : 0), t);
   // piso a cuadros
   const fy = scr.y + scr.h - 56;
   checkerBg(r, scr.x, fy, scr.w, scr.y + scr.h - fy, 0);
@@ -124,7 +167,7 @@ export function renderTitle(r: Renderer, scr: Rect, t: number, beatMs: number, s
   const blink = t % 3000 > 2850;
   r.ellipse(cx - 22, fy - 3, 44, 7, C.BLUE_MID);
   r.img(gfx.get('characters/quillito'), cx, fy, { frame: blink ? Q.parpadeo : bob ? Q.quieto2 : Q.quieto1 });
-  if (showTap) {
+  if (showTap && t >= TITLE.idle) {
     const s = 0.5 + 0.5 * Math.sin((t / beatMs) * Math.PI);
     r.text('Tocá para jugar', cx, fy + 18, s > 0.25 ? C.WHITE : C.YELLOW, { align: 'center', font: display.at(20), outline: C.INK });
   }
@@ -140,7 +183,7 @@ export function menuRects(scr: Rect): Rect[] {
 export function renderMenu(r: Renderer, scr: Rect, t: number, items: MenuItem[], pressed: number): void {
   const cx = scr.x + scr.w / 2;
   sunburst(r, scr, cx, scr.y + 140, t, C.SKY, C.SKY_LIGHT);
-  logoBlock(r, cx, scr.y + 4, 0);
+  drawTitle(r, cx, scr.y + 66, t, false);
   menuRects(scr).forEach((b, i) => {
     const st: ButtonState = pressed === i ? 'presionado' : 'normal';
     button(r, b, items[i].label, st, i === 0);

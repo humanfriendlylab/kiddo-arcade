@@ -47,6 +47,38 @@
       "placeholderFrom": "production/graphics/references/brand/kiddo-sello.png"
     },
     {
+      "id": "brand/titulo",
+      "file": "brand/titulo.png",
+      "size": [
+        180,
+        124
+      ],
+      "frames": 14,
+      "frameNames": [
+        "completo",
+        "estrella",
+        "kiddos",
+        "minigame",
+        "mania",
+        "silueta",
+        "brillo-1",
+        "brillo-2",
+        "brillo-3",
+        "brillo-4",
+        "brillo-5",
+        "brillo-6",
+        "brillo-7",
+        "brillo-8"
+      ],
+      "anchor": [
+        90,
+        62
+      ],
+      "game": "shell",
+      "role": "Título animado KIDDO'S MINIGAME MANIA para título y menú. Capas en su lugar final (mismo encuadre): estrella, kiddos, minigame y mania entran por separado en la intro (posiciones por código); silueta = letras en blanco para el flash del golpe; brillo-1..8 = loop idle (barrido de brillo + destellos) que se repite cada ~2,5 s; completo = reposo. Ancla en el centro (la estrella escala y gira alrededor de ese punto). Todo debe caber en 180x124 (la estrella puede tocar los bordes).",
+      "status": "provisional"
+    },
+    {
       "id": "characters/quillito",
       "file": "characters/quillito/quillito.png",
       "size": [

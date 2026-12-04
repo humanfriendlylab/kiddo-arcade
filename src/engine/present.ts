@@ -29,8 +29,19 @@ export class Presenter {
   private img: ImageData | null = null;
   private u32: Uint32Array | null = null;
   private listeners: ((l: Layout) => void)[] = [];
+  /**
+   * Filtro dither OPCIONAL, apagado por defecto. Solo existe con ?dither[=niveles]&dm=2|4|8;
+   * ahi la tecla D lo prende y apaga para comparar.
+   */
+  dither: { levels: number; matrix: number } | null = null;
 
   constructor(readonly canvas: HTMLCanvasElement, readonly coreW: number, readonly minH: number) {
+    const q = new URLSearchParams(location.search);
+    if (q.has('dither')) {
+      const cfg = { levels: Math.max(2, Number(q.get('dither')) || 6), matrix: [2, 4, 8].includes(Number(q.get('dm'))) ? Number(q.get('dm')) : 4 };
+      this.dither = cfg;
+      window.addEventListener('keydown', (e) => { if (e.key === 'd' || e.key === 'D') this.dither = this.dither ? null : cfg; });
+    }
     this.ctx = canvas.getContext('2d', { alpha: false })!;
     this.off = document.createElement('canvas');
     this.offCtx = this.off.getContext('2d', { alpha: false })!;
@@ -95,6 +106,7 @@ export class Presenter {
     const l = this.layout;
     if (!this.img || !this.u32 || fb.w !== l.fbW || fb.h !== l.fbH) return;
     this.u32.set(fb.pix);
+    if (this.dither) ditherOrdered(this.img.data, l.fbW, l.fbH, this.dither.levels, this.dither.matrix);
     this.offCtx.putImageData(this.img, 0, 0);
     const ctx = this.ctx;
     ctx.imageSmoothingEnabled = false;
@@ -119,5 +131,37 @@ export class Presenter {
   /** Copia del framebuffer a resolucion nativa (para capturas de prueba). */
   nativeDataURL(): string {
     return this.off.toDataURL('image/png');
+  }
+}
+
+// ------------------------------------------------------------------ dither
+// Dither ordenado (Bayer) a resolucion de framebuffer: cada celda del patron es
+// 1 px de juego, asi la trama respeta la escala entera del pixel art. Cuantiza
+// cada canal a `levels` niveles con el umbral de la matriz (2x2, 4x4 u 8x8).
+const BAYER: Record<number, Float32Array> = {};
+function bayer(n: number): Float32Array {
+  if (BAYER[n]) return BAYER[n];
+  let m = [[0]];
+  for (let s = 1; s < n; s *= 2) {
+    const k = m.length, nm: number[][] = Array.from({ length: k * 2 }, () => new Array(k * 2).fill(0));
+    for (let y = 0; y < k; y++) for (let x = 0; x < k; x++) {
+      const v = m[y][x] * 4;
+      nm[y][x] = v; nm[y][x + k] = v + 2; nm[y + k][x] = v + 3; nm[y + k][x + k] = v + 1;
+    }
+    m = nm;
+  }
+  const out = new Float32Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) out[y * n + x] = (m[y][x] + 0.5) / (n * n) - 0.5;
+  return (BAYER[n] = out);
+}
+
+export function ditherOrdered(d: Uint8ClampedArray, w: number, h: number, levels: number, n: number): void {
+  const t = bayer(n), step = 255 / (levels - 1), mask = n - 1;
+  for (let y = 0; y < h; y++) {
+    const row = (y & mask) * n;
+    for (let x = 0; x < w; x++) {
+      const o = t[row + (x & mask)] * step, i = (y * w + x) * 4;
+      for (let c = 0; c < 3; c++) d[i + c] = Math.round(Math.round((d[i + c] + o) / step) * step);
+    }
   }
 }

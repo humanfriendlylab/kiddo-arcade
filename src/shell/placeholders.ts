@@ -109,3 +109,16 @@ registerPlaceholder('ui/carga-burger', (r, f) => {
   if (f >= 4) { for (let x = 6; x < 50; x += 6) r.ellipse(x, 23, 8, 5, C.GREEN, C.INK); }
   if (f >= 5) { r.ellipse(6, 6, 44, 22, 16 + 13, C.INK); r.rect(10, 22, 36, 3, 16 + 13); r.pset(18, 12, C.WHITE); r.pset(28, 10, C.WHITE); r.pset(36, 13, C.WHITE); }
 });
+
+// Titulo animado (brand/titulo): estrella rosa y tres franjas por palabra. Solo respaldo;
+// el borrador IA real sale de production/graphics/ia/_recetas/titulo.cjs.
+registerPlaceholder('brand/titulo', (r, f) => {
+  if (f === 0 || f === 1 || f >= 6) r.ellipse(10, 6, 160, 112, C.RED, C.INK);
+  const words: [number, number, number, number, number][] = [[44, 14, 92, 24, C.WHITE], [8, 42, 164, 34, C.YELLOW], [28, 78, 124, 32, C.ORANGE]];
+  words.forEach(([x, y, w, h, c], i) => {
+    if (f === 1 || (f >= 2 && f <= 4 && f - 2 !== i)) return;
+    r.rect(x, y, w, h, f === 5 ? C.WHITE : c);
+    r.frame(x, y, w, h, C.INK);
+  });
+  if (f >= 6) r.rect(20 + (f - 6) * 20, 42, 4, 68, C.WHITE);
+});
